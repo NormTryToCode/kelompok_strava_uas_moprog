@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/home/daily_challenge_page.dart';
+import 'package:kelompok_strava_uas_moprog/features/home/data/daily_challenge_target_data.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 class DailyChallengeWidget extends StatefulWidget {
@@ -11,8 +12,8 @@ class DailyChallengeWidget extends StatefulWidget {
 }
 
 class _DailyChallengeWidgetState extends State<DailyChallengeWidget> {
-  static const double _targetKm = 2.5;
-  double _currentKm = 1.0;
+  double _targetKm = getTodayDistance();
+  double _currentKm = 0;
 
   Future<void> _openChallengePage() async {
     final updatedKm = await Navigator.of(context).push<double>(
