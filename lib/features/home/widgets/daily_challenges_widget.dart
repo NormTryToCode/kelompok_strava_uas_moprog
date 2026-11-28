@@ -70,8 +70,8 @@ class _DailyChallengeWidgetState extends State<DailyChallengeWidget> {
                   ),
                 ),
                 const SizedBox(height: 3),
-                const Text(
-                  'Run 2.5 km',
+                Text(
+                  "Run ${_targetKm.toStringAsFixed(0)} km",
                   style: TextStyle(
                     color: Styles.textPrimary,
                     fontSize: 16,
