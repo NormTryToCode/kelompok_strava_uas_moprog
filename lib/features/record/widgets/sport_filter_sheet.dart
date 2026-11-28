@@ -7,6 +7,8 @@ Future<RecordSportItem?> showSportFilterSheet(
   BuildContext context, {
   required RecordSportItem selectedSport,
   List<RecordSportItem> topSports = const [],
+  List<String>? allowedCategories,
+  String title = 'Filter by Sport',
 }) {
   return showModalBottomSheet<RecordSportItem>(
     context: context,
@@ -15,6 +17,33 @@ Future<RecordSportItem?> showSportFilterSheet(
     builder: (_) => _SportFilterSheet(
       selectedSport: selectedSport,
       topSports: topSports,
+      allowedCategories: allowedCategories,
+      title: title,
+      isMultiSelect: false,
+      initialSelectedIds: {selectedSport.id},
+    ),
+  );
+}
+
+/// Opens a multi-select resizable Filter by Sport sheet (e.g. for Add Gear Default Sports).
+Future<List<RecordSportItem>?> showMultiSportFilterSheet(
+  BuildContext context, {
+  required Set<String> selectedSportIds,
+  List<String>? allowedCategories,
+  List<RecordSportItem> topSports = const [],
+  String title = 'Filter by Sport',
+}) {
+  return showModalBottomSheet<List<RecordSportItem>>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) => _SportFilterSheet(
+      selectedSport: RecordSportCatalog.allSports.first,
+      topSports: topSports,
+      allowedCategories: allowedCategories,
+      title: title,
+      isMultiSelect: true,
+      initialSelectedIds: selectedSportIds,
     ),
   );
 }
@@ -22,10 +51,18 @@ Future<RecordSportItem?> showSportFilterSheet(
 class _SportFilterSheet extends StatefulWidget {
   final RecordSportItem selectedSport;
   final List<RecordSportItem> topSports;
+  final List<String>? allowedCategories;
+  final String title;
+  final bool isMultiSelect;
+  final Set<String> initialSelectedIds;
 
   const _SportFilterSheet({
     required this.selectedSport,
     required this.topSports,
+    required this.allowedCategories,
+    required this.title,
+    required this.isMultiSelect,
+    required this.initialSelectedIds,
   });
 
   @override
@@ -35,6 +72,13 @@ class _SportFilterSheet extends StatefulWidget {
 class _SportFilterSheetState extends State<_SportFilterSheet> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
+  late Set<String> _selectedIds;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedIds = Set<String>.from(widget.initialSelectedIds);
+  }
 
   @override
   void dispose() {
@@ -45,13 +89,17 @@ class _SportFilterSheetState extends State<_SportFilterSheet> {
   @override
   Widget build(BuildContext context) {
     final normalizedQuery = _query.trim().toLowerCase();
+    final allowed = widget.allowedCategories;
+
     final filteredTopSports = widget.topSports.where((sport) {
+      if (allowed != null && !allowed.contains(sport.category)) return false;
       if (normalizedQuery.isEmpty) return true;
       return sport.name.toLowerCase().contains(normalizedQuery);
     }).toList();
 
     final filteredCategories = <RecordSportCategory>[];
     for (final category in RecordSportCatalog.categories) {
+      if (allowed != null && !allowed.contains(category.title)) continue;
       final matches = category.sports.where((sport) {
         if (normalizedQuery.isEmpty) return true;
         return sport.name.toLowerCase().contains(normalizedQuery) ||
@@ -99,10 +147,10 @@ class _SportFilterSheetState extends State<_SportFilterSheet> {
                   padding: const EdgeInsets.fromLTRB(20, 8, 8, 8),
                   child: Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'Filter by Sport',
-                          style: TextStyle(
+                          widget.title,
+                          style: const TextStyle(
                             color: Styles.textPrimary,
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
@@ -189,6 +237,39 @@ class _SportFilterSheetState extends State<_SportFilterSheet> {
                     ],
                   ),
                 ),
+                if (widget.isMultiSelect)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                    child: Container(
+                      height: 46,
+                      decoration: Styles.buttonDecoration(
+                        radius: Radii.button,
+                        withGlow: true,
+                      ),
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(Radii.button),
+                          onTap: () {
+                            final selected = RecordSportCatalog.allSports
+                                .where((s) => _selectedIds.contains(s.id))
+                                .toList();
+                            Navigator.of(context).pop(selected);
+                          },
+                          child: const Center(
+                            child: Text(
+                              'Done',
+                              style: TextStyle(
+                                color: Styles.textPrimary,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -212,7 +293,9 @@ class _SportFilterSheetState extends State<_SportFilterSheet> {
   }
 
   Widget _buildSportTile(RecordSportItem sport) {
-    final isSelected = sport.id == widget.selectedSport.id;
+    final isSelected = widget.isMultiSelect
+        ? _selectedIds.contains(sport.id)
+        : sport.id == widget.selectedSport.id;
     return ListTile(
       dense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 8),
@@ -232,10 +315,30 @@ class _SportFilterSheetState extends State<_SportFilterSheet> {
           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
         ),
       ),
-      trailing: isSelected
-          ? const Icon(Icons.check, color: Styles.primaryLight, size: 18)
-          : null,
-      onTap: () => Navigator.of(context).pop(sport),
+      trailing: widget.isMultiSelect
+          ? Icon(
+              isSelected
+                  ? Icons.check_box_rounded
+                  : Icons.check_box_outline_blank_rounded,
+              color: isSelected ? Styles.primaryLight : Styles.textMuted,
+              size: 20,
+            )
+          : (isSelected
+                ? const Icon(Icons.check, color: Styles.primaryLight, size: 18)
+                : null),
+      onTap: () {
+        if (widget.isMultiSelect) {
+          setState(() {
+            if (_selectedIds.contains(sport.id)) {
+              _selectedIds.remove(sport.id);
+            } else {
+              _selectedIds.add(sport.id);
+            }
+          });
+        } else {
+          Navigator.of(context).pop(sport);
+        }
+      },
     );
   }
 }

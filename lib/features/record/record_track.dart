@@ -6,13 +6,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/map/widgets/user_location_marker.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/models/gps_tracking_filter.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/record_sport_catalog.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/models/recorded_activity_model.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/models/route_camera_helper.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/providers/record_sport_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/save_activity_page.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/widgets/activity_analysis_charts.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/map_overlay_sheets.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/sport_filter_sheet.dart';
 import 'package:latlong2/latlong.dart';
 
-/// Live activity recording framework screen with map, telemetry bar, and resizable controls.
+enum _TrackingPhase { idle, recording, paused }
+
+/// Live activity recording screen with map, GPS tracking, timer, and resizable controls.
 class RecordTrackPage extends ConsumerStatefulWidget {
   final String? initialSportName;
   final bool autoStart;
@@ -40,16 +47,29 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
   LatLng? _userPosition;
   StreamSubscription<Position>? _positionSub;
   bool _follow = true;
+  bool _isMapReady = false;
+  double _viewportHeight = 600.0;
 
   RecordSportItem? _pendingInitialSport;
-  late bool _isRecording;
+  _TrackingPhase _phase = _TrackingPhase.idle;
+  Timer? _timer;
+  DateTime? _startedAt;
+  int _movingSeconds = 0;
+  int _elapsedSeconds = 0;
+  double _distanceKm = 0;
+  double _currentSpeedKmh = 0;
+  double _elevationGainM = 0;
+  double? _elevationAnchorM;
+  LatLng? _lastRecordedPoint;
+  DateTime? _lastRecordedAt;
+  final List<TrackPoint> _routePoints = [];
+
   bool _isTelemetryFullScreen = false;
   double _sheetFraction = _collapsedFraction;
 
   @override
   void initState() {
     super.initState();
-    _isRecording = widget.autoStart;
     if (widget.initialSportName != null) {
       final initial = RecordSportCatalog.byName(widget.initialSportName!);
       if (ref.read(selectedRecordSportProvider).id != initial.id) {
@@ -63,12 +83,107 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
         });
       }
     }
+    if (widget.autoStart) {
+      _startRecording();
+    }
   }
 
   @override
   void dispose() {
+    _timer?.cancel();
     _positionSub?.cancel();
     super.dispose();
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() {
+        _elapsedSeconds++;
+        if (_phase == _TrackingPhase.recording) {
+          _movingSeconds++;
+        }
+      });
+    });
+  }
+
+  void _startRecording() {
+    _startedAt ??= DateTime.now();
+    _phase = _TrackingPhase.recording;
+    _seedInitialAnchorPoint();
+    _startTimer();
+  }
+
+  void _pauseRecording() {
+    setState(() {
+      _phase = _TrackingPhase.paused;
+      _lastRecordedPoint = null;
+      _lastRecordedAt = null;
+      _currentSpeedKmh = 0;
+    });
+  }
+
+  void _resumeRecording() {
+    setState(() {
+      _phase = _TrackingPhase.recording;
+      _seedInitialAnchorPoint();
+    });
+    _startTimer();
+  }
+
+  void _seedInitialAnchorPoint() {
+    final pos = _userPosition;
+    if (pos == null) return;
+    final now = DateTime.now();
+    _lastRecordedPoint = pos;
+    _lastRecordedAt = now;
+    if (_routePoints.isEmpty) {
+      _routePoints.add(
+        TrackPoint(
+          lat: pos.latitude,
+          lng: pos.longitude,
+          elevationM: _elevationAnchorM ?? 0,
+          timestamp: now,
+          distanceKm: _distanceKm,
+          speedKmh: 0,
+          paceMinPerKm: 0,
+          powerWatts: 0,
+          cadenceSpm: 0,
+        ),
+      );
+    }
+  }
+
+  Future<void> _finishAndOpenSave(RecordSportItem selectedSport) async {
+    _timer?.cancel();
+    final draft = RecordedActivityDraft(
+      sportName: selectedSport.name,
+      startedAt: _startedAt ?? DateTime.now(),
+      movingTime: Duration(seconds: _movingSeconds),
+      elapsedTime: Duration(seconds: _elapsedSeconds),
+      distanceKm: _distanceKm,
+      elevationGainM: _elevationGainM,
+      routePoints: List<TrackPoint>.from(_routePoints),
+      anchorLat: _userPosition?.latitude,
+      anchorLng: _userPosition?.longitude,
+    );
+
+    final result = await Navigator.of(context).push<SaveActivityBackResult>(
+      MaterialPageRoute<SaveActivityBackResult>(
+        builder: (_) => SaveActivityPage(
+          draft: draft,
+          mapOverride: widget.mapOverride,
+        ),
+      ),
+    );
+
+    if (!mounted) return;
+    if (result == SaveActivityBackResult.resume) {
+      _resumeRecording();
+    } else if (result == SaveActivityBackResult.discarded) {
+      Navigator.of(context).pop();
+    }
   }
 
   Future<bool> _ensurePermission() async {
@@ -96,20 +211,35 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
     if (!widget.enableLiveLocation || _positionSub != null) return;
     if (!await _ensurePermission()) return;
 
+    // Warm up initial fix immediately so short walks capture start coordinates.
+    try {
+      final lastKnown = await Geolocator.getLastKnownPosition();
+      if (lastKnown != null && mounted) {
+        _handlePositionUpdate(lastKnown);
+      }
+    } catch (_) {}
+
+    try {
+      final current = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.best,
+        ),
+      );
+      if (mounted) {
+        _handlePositionUpdate(current);
+      }
+    } catch (_) {}
+
     try {
       _positionSub = Geolocator.getPositionStream(
         locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
+          accuracy: LocationAccuracy.best,
           distanceFilter: 2,
         ),
       ).listen(
         (pos) {
           if (!mounted) return;
-          final latLng = LatLng(pos.latitude, pos.longitude);
-          setState(() => _userPosition = latLng);
-          if (_follow) {
-            _mapController.move(latLng, _mapController.camera.zoom);
-          }
+          _handlePositionUpdate(pos);
         },
         onError: (e) {
           _positionSub?.cancel();
@@ -122,8 +252,130 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
     }
   }
 
+  void _handlePositionUpdate(Position pos) {
+    if (!GpsTrackingFilter.isAcceptableFix(accuracyMeters: pos.accuracy)) {
+      return;
+    }
+
+    final latLng = LatLng(pos.latitude, pos.longitude);
+    final now = DateTime.now();
+    final RecordSportItem currentSport =
+        _pendingInitialSport ?? ref.read(selectedRecordSportProvider);
+    final sportName = currentSport.name;
+
+    setState(() {
+      _userPosition = latLng;
+
+      if (_phase == _TrackingPhase.recording) {
+        final prev = _lastRecordedPoint;
+        final prevAt = _lastRecordedAt;
+
+        if (prev != null && prevAt != null) {
+          final deltaMeters = const Distance().as(
+            LengthUnit.Meter,
+            prev,
+            latLng,
+          );
+          final deltaSeconds =
+              now.difference(prevAt).inMilliseconds / 1000.0;
+
+          if (deltaMeters < GpsTrackingFilter.minMoveNoiseMeters &&
+              pos.accuracy > 10.0) {
+            return;
+          }
+          if (!GpsTrackingFilter.isPlausibleJump(
+            deltaMeters: deltaMeters,
+            deltaSeconds: deltaSeconds,
+            sportName: sportName,
+          )) {
+            return;
+          }
+
+          _distanceKm += deltaMeters / 1000.0;
+          _currentSpeedKmh = GpsTrackingFilter.computeSpeedKmh(
+            gpsSpeedMs: pos.speed,
+            deltaMeters: deltaMeters,
+            deltaSeconds: deltaSeconds,
+            previousSpeedKmh: _currentSpeedKmh,
+          );
+        } else {
+          _currentSpeedKmh = pos.speed >= 0.2 ? pos.speed * 3.6 : 0.0;
+        }
+
+        if (_elevationAnchorM == null) {
+          _elevationAnchorM = pos.altitude;
+        } else {
+          final diff = pos.altitude - _elevationAnchorM!;
+          if (diff >= GpsTrackingFilter.elevationHysteresisMeters) {
+            _elevationGainM += diff;
+            _elevationAnchorM = pos.altitude;
+          } else if (diff <= -GpsTrackingFilter.elevationHysteresisMeters) {
+            _elevationAnchorM = pos.altitude;
+          }
+        }
+
+        final pace = _currentSpeedKmh > 0.3 ? 60.0 / _currentSpeedKmh : 0.0;
+        _routePoints.add(
+          TrackPoint(
+            lat: pos.latitude,
+            lng: pos.longitude,
+            elevationM: pos.altitude,
+            timestamp: now,
+            distanceKm: _distanceKm,
+            speedKmh: _currentSpeedKmh,
+            paceMinPerKm: pace,
+            powerWatts: GpsTrackingFilter.estimatePowerWatts(
+              speedKmh: _currentSpeedKmh,
+              sportName: sportName,
+            ),
+            cadenceSpm: GpsTrackingFilter.estimateCadenceSpm(
+              speedKmh: _currentSpeedKmh,
+              sportName: sportName,
+            ),
+          ),
+        );
+        _lastRecordedPoint = latLng;
+        _lastRecordedAt = now;
+      }
+    });
+
+    if (_follow) {
+      _fitCameraToCurrentPath();
+    }
+  }
+
+  void _fitCameraToCurrentPath() {
+    if (!_isMapReady || !_follow || !mounted) return;
+    final points = <LatLng>[
+      for (final p in _routePoints) LatLng(p.lat, p.lng),
+    ];
+    if (points.isEmpty && _userPosition != null) {
+      points.add(_userPosition!);
+    }
+    if (points.isEmpty) return;
+
+    final padding = RouteCameraHelper.computeVisiblePadding(
+      screenHeight: _viewportHeight,
+      topInset: MediaQuery.paddingOf(context).top,
+      bottomCoveredFraction: _sheetFraction,
+      horizontal: 36,
+      topBarHeight: 68,
+    );
+    final maxZoom = points.length >= 2
+        ? RouteCameraHelper.defaultMaxRouteZoom
+        : RouteCameraHelper.singlePointMaxZoom;
+
+    _mapController.fitCamera(
+      RouteCameraHelper.buildCameraFit(
+        points: points,
+        padding: padding,
+        maxZoom: maxZoom,
+      ),
+    );
+  }
+
   void _recenter() {
-    if (_userPosition == null) {
+    if (_userPosition == null && _routePoints.isEmpty) {
       if (widget.enableLiveLocation) {
         _startTracking();
       } else {
@@ -132,7 +384,7 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
       return;
     }
     setState(() => _follow = true);
-    _mapController.move(_userPosition!, 16);
+    _fitCameraToCurrentPath();
   }
 
   void _showMessage(String text) {
@@ -174,10 +426,23 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
           ? _collapsedFraction
           : _expandedFraction;
     });
+    if (_follow) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _fitCameraToCurrentPath();
+      });
+    }
   }
 
   String get _gpsStatusLabel =>
       _userPosition == null ? 'Acquiring GPS' : 'GPS Ready';
+
+  String get _formattedTime =>
+      formatDurationClock(Duration(seconds: _movingSeconds));
+
+  String get _formattedDistance => '${_distanceKm.toStringAsFixed(2)} km';
+
+  String get _formattedSpeed =>
+      _currentSpeedKmh > 0 ? _currentSpeedKmh.toStringAsFixed(1) : '--.-';
 
   @override
   Widget build(BuildContext context) {
@@ -193,6 +458,7 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
       body: LayoutBuilder(
         builder: (context, constraints) {
           final totalHeight = constraints.maxHeight;
+          _viewportHeight = totalHeight;
           final totalBottomHeight = totalHeight * _sheetFraction;
           final menuHeight = (totalBottomHeight - _telemetryBarHeight).clamp(
             110.0,
@@ -283,8 +549,15 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
       mapController: _mapController,
       options: MapOptions(
         initialCenter: const LatLng(-6.2088, 106.8456),
-        initialZoom: 14,
-        onMapReady: widget.enableLiveLocation ? _startTracking : null,
+        initialZoom: 16,
+        maxZoom: 19,
+        onMapReady: () {
+          _isMapReady = true;
+          if (widget.enableLiveLocation) {
+            _startTracking();
+          }
+          _fitCameraToCurrentPath();
+        },
         onPositionChanged: (camera, hasGesture) {
           if (hasGesture && _follow) {
             setState(() => _follow = false);
@@ -297,6 +570,18 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
           userAgentPackageName: 'com.example.kelompok_strava_uas_moprog',
           maxNativeZoom: 19,
         ),
+        if (_routePoints.length >= 2)
+          PolylineLayer(
+            polylines: [
+              Polyline(
+                points: [
+                  for (final p in _routePoints) LatLng(p.lat, p.lng),
+                ],
+                strokeWidth: 4.5,
+                color: Styles.primaryLight,
+              ),
+            ],
+          ),
         if (_userPosition != null)
           MarkerLayer(
             markers: [
@@ -387,24 +672,24 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                     ),
                   ],
                 ),
-                const Row(
+                Row(
                   children: [
                     Expanded(
                       child: _TelemetryMetricCell(
                         label: 'Time',
-                        value: '00:00',
+                        value: _formattedTime,
                       ),
                     ),
                     Expanded(
                       child: _TelemetryMetricCell(
                         label: 'Distance',
-                        value: '0.00 km',
+                        value: _formattedDistance,
                       ),
                     ),
                     Expanded(
                       child: _TelemetryMetricCell(
                         label: 'Speed (km/h)',
-                        value: '--.-',
+                        value: _formattedSpeed,
                       ),
                     ),
                   ],
@@ -456,6 +741,11 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                         ? _expandedFraction
                         : _collapsedFraction;
                   });
+                  if (_follow) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      _fitCameraToCurrentPath();
+                    });
+                  }
                 },
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
@@ -476,7 +766,7 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                   horizontal: 16,
                   vertical: 4,
                 ),
-                child: _buildThreeColumnActionBar(selectedSport),
+                child: _buildBottomControls(selectedSport),
               ),
               if (showExtraItems)
                 Expanded(
@@ -511,6 +801,131 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
         ),
       ),
     );
+  }
+
+  Widget _buildBottomControls(RecordSportItem selectedSport) {
+    switch (_phase) {
+      case _TrackingPhase.idle:
+        return _buildThreeColumnActionBar(selectedSport);
+      case _TrackingPhase.recording:
+        return SizedBox(
+          width: double.infinity,
+          height: 54,
+          child: Container(
+            decoration: Styles.buttonDecoration(
+              radius: Radii.button,
+              withGlow: true,
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(Radii.button),
+                onTap: _pauseRecording,
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.pause_rounded,
+                      color: Styles.textPrimary,
+                      size: 26,
+                    ),
+                    SizedBox(width: 8),
+                    Text(
+                      'Pause',
+                      style: TextStyle(
+                        color: Styles.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      case _TrackingPhase.paused:
+        return Row(
+          children: [
+            Expanded(
+              child: SizedBox(
+                height: 54,
+                child: Container(
+                  decoration: Styles.buttonDecoration(
+                    radius: Radii.button,
+                    withGlow: true,
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(Radii.button),
+                      onTap: _resumeRecording,
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.play_arrow_rounded,
+                            color: Styles.textPrimary,
+                            size: 24,
+                          ),
+                          SizedBox(width: 6),
+                          Text(
+                            'Resume',
+                            style: TextStyle(
+                              color: Styles.textPrimary,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: SizedBox(
+                height: 54,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Styles.surfaceElevated,
+                    borderRadius: BorderRadius.circular(Radii.button),
+                    border: Border.all(color: Styles.borderStrong),
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(Radii.button),
+                      onTap: () => _finishAndOpenSave(selectedSport),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.stop_rounded,
+                            color: Styles.textPrimary,
+                            size: 24,
+                          ),
+                          SizedBox(width: 6),
+                          Text(
+                            'Finish',
+                            style: TextStyle(
+                              color: Styles.textPrimary,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+    }
   }
 
   Widget _buildThreeColumnActionBar(RecordSportItem selectedSport) {
@@ -551,7 +966,7 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
           child: Center(
             child: Semantics(
               button: true,
-              label: _isRecording ? 'Pause recording' : 'Start recording',
+              label: 'Start recording',
               child: Container(
                 width: 58,
                 height: 58,
@@ -563,11 +978,9 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                   color: Colors.transparent,
                   child: InkWell(
                     customBorder: const CircleBorder(),
-                    onTap: () => setState(() => _isRecording = !_isRecording),
-                    child: Icon(
-                      _isRecording
-                          ? Icons.pause_rounded
-                          : Icons.play_arrow_rounded,
+                    onTap: () => setState(_startRecording),
+                    child: const Icon(
+                      Icons.play_arrow_rounded,
                       color: Styles.textPrimary,
                       size: 32,
                     ),
@@ -659,12 +1072,12 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                 ],
               ),
             ),
-            const Expanded(
+            Expanded(
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
+                    const Text(
                       'TIME',
                       style: TextStyle(
                         color: Styles.textSecondary,
@@ -673,10 +1086,10 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                         letterSpacing: 1.2,
                       ),
                     ),
-                    SizedBox(height: 8),
+                    const SizedBox(height: 8),
                     Text(
-                      '00:00',
-                      style: TextStyle(
+                      _formattedTime,
+                      style: const TextStyle(
                         color: Styles.textPrimary,
                         fontSize: 56,
                         fontWeight: FontWeight.w800,
@@ -687,7 +1100,7 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
               ),
             ),
             const Divider(color: Styles.divider, height: 1),
-            const Expanded(
+            Expanded(
               child: Row(
                 children: [
                   Expanded(
@@ -695,7 +1108,7 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
+                          const Text(
                             'DISTANCE (KM)',
                             style: TextStyle(
                               color: Styles.textSecondary,
@@ -704,10 +1117,10 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                               letterSpacing: 1.0,
                             ),
                           ),
-                          SizedBox(height: 8),
+                          const SizedBox(height: 8),
                           Text(
-                            '0.00',
-                            style: TextStyle(
+                            _distanceKm.toStringAsFixed(2),
+                            style: const TextStyle(
                               color: Styles.textPrimary,
                               fontSize: 40,
                               fontWeight: FontWeight.w800,
@@ -717,13 +1130,13 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                       ),
                     ),
                   ),
-                  VerticalDivider(color: Styles.divider, width: 1),
+                  const VerticalDivider(color: Styles.divider, width: 1),
                   Expanded(
                     child: Center(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
+                          const Text(
                             'SPEED (KM/H)',
                             style: TextStyle(
                               color: Styles.textSecondary,
@@ -732,10 +1145,10 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                               letterSpacing: 1.0,
                             ),
                           ),
-                          SizedBox(height: 8),
+                          const SizedBox(height: 8),
                           Text(
-                            '--.-',
-                            style: TextStyle(
+                            _formattedSpeed,
+                            style: const TextStyle(
                               color: Styles.textPrimary,
                               fontSize: 40,
                               fontWeight: FontWeight.w800,
@@ -754,7 +1167,7 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                 border: Border(top: BorderSide(color: Styles.borderStrong)),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: _buildThreeColumnActionBar(selectedSport),
+              child: _buildBottomControls(selectedSport),
             ),
           ],
         ),

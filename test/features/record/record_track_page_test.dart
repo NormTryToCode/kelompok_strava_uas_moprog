@@ -48,16 +48,25 @@ void main() {
     expect(find.text('Share live location'), findsNothing);
   });
 
-  testWidgets('autoStart starts in recording state and play/pause toggles icon',
+  testWidgets(
+      'autoStart starts recording with Pause button and Pause reveals Resume and Finish',
       (tester) async {
     await tester.pumpWidget(_wrapTrack(autoStart: true));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 200));
 
+    expect(find.text('Pause'), findsOneWidget);
     expect(find.byIcon(Icons.pause_rounded), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.pause_rounded));
-    await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
+    await tester.tap(find.text('Pause'));
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.text('Resume'), findsOneWidget);
+    expect(find.text('Finish'), findsOneWidget);
+
+    await tester.tap(find.text('Resume'));
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.text('Pause'), findsOneWidget);
   });
 
   testWidgets('tapping drag handle expands resizable menu to show extra options',
