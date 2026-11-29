@@ -41,27 +41,25 @@ class FirestoreActivityStore implements ActivityStore {
   static const String docId = defaultStorageUserId;
 
   final ActivityStore _fallback;
-  final FirestoreReadAll? _readAll;
-  final FirestoreSaveDoc? _saveDoc;
+  final FirestoreReadAll? readAll;
+  final FirestoreSaveDoc? saveDoc;
   final String Function() _userId;
 
   FirestoreActivityStore({
     ActivityStore? fallback,
-    FirestoreReadAll? readAll,
-    FirestoreSaveDoc? saveDoc,
+    this.readAll,
+    this.saveDoc,
     String Function()? userId,
   })  : _userId = userId ?? resolveStorageUserId,
-        _fallback = fallback ?? PrefsActivityStore(userId: userId),
-        _readAll = readAll,
-        _saveDoc = saveDoc;
+        _fallback = fallback ?? PrefsActivityStore(userId: userId);
 
   Future<List<JsonMap>> _getAll(String collection) {
-    final reader = _readAll ?? DatabaseService.instance.getAll;
+    final reader = readAll ?? DatabaseService.instance.getAll;
     return reader(collection);
   }
 
   Future<void> _save(String collection, String id, JsonMap data) {
-    final writer = _saveDoc ?? DatabaseService.instance.save;
+    final writer = saveDoc ?? DatabaseService.instance.save;
     return writer(collection, id, data);
   }
 
