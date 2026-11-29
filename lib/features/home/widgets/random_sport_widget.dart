@@ -33,13 +33,13 @@ class _RandomSportWidgetState extends State<RandomSportWidget> {
         child: Column( 
           mainAxisSize: MainAxisSize.min,
           children:[
-            Text("Get a Random Sport", 
+            Text("Get a Random Sport to do today", 
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
             SizedBox(height: 18),
             Icon(
               currentSport['icon'], 
               size: 64,             
-              color: Colors.amber,  
+              color: Styles.primary,  
             ),
             SizedBox(height: 2,),
             Text(currentSport['name']),
@@ -48,7 +48,15 @@ class _RandomSportWidgetState extends State<RandomSportWidget> {
                 setState(() {
                   currentSport = getRandomSport();
                 });
-              }, child: Text("okay", style: TextStyle(fontWeight: FontWeight.bold)))
+              }, 
+              style: ElevatedButton.styleFrom(
+                  backgroundColor: Styles.canvas,
+                  foregroundColor: Colors.white,
+                  shape: const StadiumBorder(),                   
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                ),
+              child: Text("Choose For Me", 
+                  style: TextStyle(fontWeight: FontWeight.bold)))
             ]
           )
         ),
