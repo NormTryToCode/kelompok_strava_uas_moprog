@@ -64,7 +64,7 @@ class _DailyChallengeWidgetState extends State<DailyChallengeWidget> {
                   'DAILY CHALLENGE',
                   style: TextStyle(
                     color: isCompleted ? Styles.success : Styles.primaryLight,
-                    fontSize: 10.5,
+                    fontSize: 12,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.9,
                   ),
@@ -74,16 +74,16 @@ class _DailyChallengeWidgetState extends State<DailyChallengeWidget> {
                   "Run ${_targetKm.toStringAsFixed(0)} km",
                   style: TextStyle(
                     color: Styles.textPrimary,
-                    fontSize: 16,
+                    fontSize: 18,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${_currentKm.toStringAsFixed(1)} / ${_targetKm.toStringAsFixed(1)} km • Keep your streak alive',
+                  '${_currentKm.toStringAsFixed(1)} / ${_targetKm.toStringAsFixed(1)} km',
                   style: const TextStyle(
                     color: Styles.textSecondary,
-                    fontSize: 12,
+                    fontSize: 14,
                   ),
                 ),
                 const SizedBox(height: 8),

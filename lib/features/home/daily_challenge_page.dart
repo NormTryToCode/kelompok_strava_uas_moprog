@@ -194,9 +194,9 @@ class _DailyChallengePageState extends State<DailyChallengePage> {
                           Text(
                             _isCompleted
                                 ? 'Daily challenge completed! Streak secured.'
-                                : '${remainingKm.toStringAsFixed(1)} km left to keep your streak alive',
+                                : '${remainingKm.toStringAsFixed(1)} km left to keep your streak alive',         
                             style: const TextStyle(
-                              fontSize: 12.5,
+                              fontSize: 14,
                               color: Styles.textSecondary,
                             ),
                           ),
