@@ -261,6 +261,16 @@ class _CreateFeedPostPageState extends ConsumerState<CreateFeedPostPage> {
                       height: 200,
                       width: double.infinity,
                       fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(
+                        height: 120,
+                        width: double.infinity,
+                        color: Styles.surfaceElevated,
+                        alignment: Alignment.center,
+                        child: const Text(
+                          'Unable to preview selected photo',
+                          style: TextStyle(color: Styles.textSecondary),
+                        ),
+                      ),
                     ),
                   ),
                   Positioned(
