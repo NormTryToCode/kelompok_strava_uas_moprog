@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kelompok_strava_uas_moprog/core/theme/app_brand.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/auth/auth_gate.dart';
 import 'package:kelompok_strava_uas_moprog/features/auth/auth_service.dart';
@@ -17,6 +18,7 @@ Future<void> main() async {
   runApp(
     ProviderScope(
       child: MaterialApp(
+        title: AppBrand.name,
         debugShowCheckedModeBanner: false,
         theme: ThemeData.dark(useMaterial3: true).copyWith(
           scaffoldBackgroundColor: Styles.canvas,
