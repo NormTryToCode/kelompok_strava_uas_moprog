@@ -4,6 +4,7 @@ import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/relationship/models/user_profile.dart';
 import 'package:kelompok_strava_uas_moprog/features/relationship/pages/conversation_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/relationship/repositories/user_repository.dart';
+import 'package:kelompok_strava_uas_moprog/features/relationship/widgets/initial_avatar.dart';
 
 class NewChatPage extends StatefulWidget {
   final String title;
@@ -96,13 +97,7 @@ class _NewChatPageState extends State<NewChatPage> {
                         itemBuilder: (context, i) {
                           final u = users[i];
                           return ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor: Styles.accent,
-                              child: Text(
-                                u.name.isNotEmpty ? u.name[0] : '?',
-                                style: const TextStyle(color: Colors.white),
-                              ),
-                            ),
+                            leading: InitialAvatar(name: u.name),
                             title: Text(
                               u.name,
                               style: const TextStyle(color: Colors.white),
