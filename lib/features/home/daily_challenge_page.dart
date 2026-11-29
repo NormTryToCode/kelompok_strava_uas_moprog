@@ -3,13 +3,14 @@ import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/shared/widgets/app_header.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
+
 class DailyChallengePage extends StatefulWidget {
   final double initialDistanceKm;
   final double targetDistanceKm;
 
   const DailyChallengePage({
     super.key,
-    this.initialDistanceKm = 1.0,
+    this.initialDistanceKm = 0.0,
     this.targetDistanceKm = 2.5,
   });
 
