@@ -337,6 +337,7 @@ class _MapPageState extends State<MapPage> {
                   ),
               ],
             ),
+            _groupMarkers(),
             if (_userPosition != null)
               MarkerLayer(
                 markers: [
@@ -359,7 +360,6 @@ class _MapPageState extends State<MapPage> {
             onChanged: (type) => setState(() => _filter = type),
           ),
         ),
-        _groupMarkers(),
         Positioned(
           left: 0,
           right: 0,
