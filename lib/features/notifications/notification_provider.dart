@@ -90,6 +90,12 @@ class NotificationsNotifier extends Notifier<List<NotificationItem>> {
     unawaited(_persist(state));
   }
 
+  void clearAll() {
+    if (state.isEmpty) return;
+    state = const <NotificationItem>[];
+    unawaited(_persist(state));
+  }
+
   void restore(NotificationItem item, int index) {
     if (state.any((e) => e.id == item.id)) return;
     final position =

@@ -52,6 +52,48 @@ class NotificationsPage extends ConsumerWidget {
     }
   }
 
+  Future<void> _confirmClearAll(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Styles.surface,
+        title: const Text(
+          'Clear all notifications?',
+          style: TextStyle(
+            color: Styles.textPrimary,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        content: const Text(
+          'This removes all activity and social notifications from your list.',
+          style: TextStyle(color: Styles.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: Styles.textSecondary),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text(
+              'Clear',
+              style: TextStyle(
+                color: Styles.danger,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      ref.read(notificationsProvider.notifier).clearAll();
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final list = ref.watch(notificationsProvider);
@@ -71,73 +113,96 @@ class NotificationsPage extends ConsumerWidget {
               onPressed: notifier.markAllAsRead,
               child: const Text('Mark all read'),
             ),
+          if (list.isNotEmpty)
+            IconButton(
+              tooltip: 'Clear all notifications',
+              icon: const Icon(
+                Icons.delete_sweep_outlined,
+                color: Styles.textSecondary,
+              ),
+              onPressed: () => _confirmClearAll(context, ref),
+            ),
         ],
       ),
-      body: list.isEmpty && pendingInvites.isEmpty
-          ? const Center(
-              child: Text(
-                'No notifications yet',
-                style: TextStyle(color: Styles.textSecondary, fontSize: 18),
-              ),
-            )
-          : ListView(
-              children: [
-                if (pendingInvites.isNotEmpty) ...[
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
+      body: RefreshIndicator(
+        color: Styles.primary,
+        backgroundColor: Styles.surface,
+        onRefresh: () => notifier.load(),
+        child: list.isEmpty && pendingInvites.isEmpty
+            ? ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: const [
+                  SizedBox(height: 180),
+                  Center(
                     child: Text(
-                      'CLUB INVITATIONS',
-                      style: TextStyle(
-                        color: Styles.primaryLight,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.6,
-                      ),
+                      'No notifications yet',
+                      style:
+                          TextStyle(color: Styles.textSecondary, fontSize: 18),
                     ),
                   ),
-                  for (final invite in pendingInvites)
-                    _ClubInviteCard(
-                      invite: invite,
-                      onAccept: () => _acceptInvite(context, ref, invite),
-                      onDecline: () => _declineInvite(context, ref, invite),
+                ],
+              )
+            : ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: [
+                  if (pendingInvites.isNotEmpty) ...[
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
+                      child: Text(
+                        'CLUB INVITATIONS',
+                        style: TextStyle(
+                          color: Styles.primaryLight,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.6,
+                        ),
+                      ),
+                    ),
+                    for (final invite in pendingInvites)
+                      _ClubInviteCard(
+                        invite: invite,
+                        onAccept: () => _acceptInvite(context, ref, invite),
+                        onDecline: () => _declineInvite(context, ref, invite),
+                      ),
+                  ],
+                  for (var i = 0; i < list.length; i++)
+                    Dismissible(
+                      key: ValueKey(list[i].id),
+                      direction: DismissDirection.endToStart,
+                      background: Container(
+                        alignment: Alignment.centerRight,
+                        padding: const EdgeInsets.only(right: 24),
+                        color: Styles.danger,
+                        child: const Icon(
+                          Icons.delete_outline,
+                          color: Styles.textPrimary,
+                        ),
+                      ),
+                      onDismissed: (_) {
+                        final removed = list[i];
+                        final index = i;
+                        notifier.remove(removed.id);
+                        messenger
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            SnackBar(
+                              content: const Text('Notification removed'),
+                              action: SnackBarAction(
+                                label: 'Undo',
+                                onPressed: () =>
+                                    notifier.restore(removed, index),
+                              ),
+                            ),
+                          );
+                      },
+                      child: NotificationTile(
+                        item: list[i],
+                        onTap: () => notifier.markAsRead(list[i].id),
+                      ),
                     ),
                 ],
-                for (var i = 0; i < list.length; i++)
-                  Dismissible(
-                    key: ValueKey(list[i].id),
-                    direction: DismissDirection.endToStart,
-                    background: Container(
-                      alignment: Alignment.centerRight,
-                      padding: const EdgeInsets.only(right: 24),
-                      color: Styles.danger,
-                      child: const Icon(
-                        Icons.delete_outline,
-                        color: Styles.textPrimary,
-                      ),
-                    ),
-                    onDismissed: (_) {
-                      final removed = list[i];
-                      final index = i;
-                      notifier.remove(removed.id);
-                      messenger
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(
-                          SnackBar(
-                            content: const Text('Notification removed'),
-                            action: SnackBarAction(
-                              label: 'Undo',
-                              onPressed: () => notifier.restore(removed, index),
-                            ),
-                          ),
-                        );
-                    },
-                    child: NotificationTile(
-                      item: list[i],
-                      onTap: () => notifier.markAsRead(list[i].id),
-                    ),
-                  ),
-              ],
-            ),
+              ),
+      ),
     );
   }
 }
