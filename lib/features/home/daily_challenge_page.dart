@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/shared/widgets/app_header.dart';
+import 'package:kelompok_strava_uas_moprog/features/home/data/daily_challenge_target_data.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
-
 
 class DailyChallengePage extends StatefulWidget {
   final double initialDistanceKm;
   final double targetDistanceKm;
 
-  const DailyChallengePage({
+  DailyChallengePage({
     super.key,
     this.initialDistanceKm = 0.0,
-    this.targetDistanceKm = 2.5,
-  });
+    double? targetDistanceKm, 
+  }) : targetDistanceKm = targetDistanceKm ?? getTodayDistance();
 
   @override
   State<DailyChallengePage> createState() => _DailyChallengePageState();
@@ -20,8 +20,13 @@ class DailyChallengePage extends StatefulWidget {
 
 class _DailyChallengePageState extends State<DailyChallengePage> {
   late double _currentKm;
-
-  static const List<double> _milestones = [0.5, 1.0, 1.5, 2.0, 2.5];
+  
+  List<double> get _milestones {
+    final stepSize = widget.targetDistanceKm / 5;
+    return [
+      for (int i = 1; i <= 5; i++) stepSize * i,
+    ];
+  }  
 
   @override
   void initState() {
