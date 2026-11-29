@@ -18,6 +18,7 @@ import 'package:kelompok_strava_uas_moprog/features/groups/providers/club_provid
 import 'package:kelompok_strava_uas_moprog/features/groups/providers/event_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/map/widgets/map_layer_toggles.dart';
 import 'package:kelompok_strava_uas_moprog/features/map/widgets/place_marker.dart';
+import 'package:kelompok_strava_uas_moprog/features/map/utils/spot_ranking.dart';
 import 'dart:async';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 
@@ -41,12 +42,6 @@ class _MapPageState extends State<MapPage> {
   static const _cacheMaxAge = Duration(days: 30);
 
   // data API (lebih baru) diutamakan, snapshot selalu ikut sebagai cadangan
-  List<PlaceSpot> get _allSpots {
-    final seen = <String>{};
-    return [..._remote, ..._snapshot]
-        .where((s) => seen.add('${s.type.name}:${s.name}'))
-        .toList();
-  }
   SpotType? _filter;
   bool _showClubs = true;
   bool _showEvents = true;
@@ -202,30 +197,6 @@ class _MapPageState extends State<MapPage> {
     }
   }
 
-  double? _distanceTo(PlaceSpot spot) {
-    final user = _userPosition;
-    if (user == null) return null;
-    return const Distance().as(LengthUnit.Meter, user, spot.position);
-  }
-
-  List<PlaceSpot> get _visibleSpots {
-    final spots =
-        _allSpots.where((s) => _filter == null || s.type == _filter).toList();
-
-    int byDistance(PlaceSpot a, PlaceSpot b) =>
-        (_distanceTo(a) ?? 0).compareTo(_distanceTo(b) ?? 0);
-
-    if (_userPosition != null) spots.sort(byDistance);
-    if (_filter != null) return spots.take(15).toList();
-
-    // tampilan "Semua": sisihkan jatah untuk sepeda agar tidak tenggelam
-    final runs = spots.where((s) => s.type == SpotType.run).take(10);
-    final bikes = spots.where((s) => s.type == SpotType.bike).take(5);
-    final mixed = [...runs, ...bikes];
-    if (_userPosition != null) mixed.sort(byDistance);
-    return mixed;
-  }
-
   void _focusSpot(PlaceSpot spot) {
     setState(() => _follow = false);
     _mapController.move(spot.position, 16);
@@ -307,7 +278,7 @@ class _MapPageState extends State<MapPage> {
   }
   @override
   Widget build(BuildContext context) {
-    final spots = _visibleSpots;
+    final spots = pickVisibleSpots(mergeSpots(_remote, _snapshot), filter: _filter, user: _userPosition);
     return Stack(
       children: [
         FlutterMap(
@@ -375,7 +346,7 @@ class _MapPageState extends State<MapPage> {
                 width: 220,
                 child: SpotCard(
                   spot: spots[i],
-                  distanceMeters: _distanceTo(spots[i]),
+                  distanceMeters: distanceMeters(_userPosition, spots[i]),
                   onTap: () => _focusSpot(spots[i]),
                 ),
               ),
