@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+import 'package:kelompok_strava_uas_moprog/features/home/data/daily_challenge_target_data.dart';
 import 'package:kelompok_strava_uas_moprog/features/home/data/gamble_activity_data.dart';
 
 class RandomSportWidget extends StatefulWidget {
@@ -10,11 +11,20 @@ class RandomSportWidget extends StatefulWidget {
 }
 
 class _RandomSportWidgetState extends State<RandomSportWidget> {
+
+  late Map<String, dynamic> currentSport;
+
+  @override
+  void initState() {
+    super.initState();
+    currentSport = getRandomSport(); // Pick random sport on load
+  }
+
   @override
   Widget build(BuildContext context) {
     return Center(child : Container(
       width: 300,
-      height: 200,
+      height: 300,
       decoration: Styles.cardDecoration(
         withGlow: true,
         borderColor: Styles.borderStrong,
@@ -26,8 +36,19 @@ class _RandomSportWidgetState extends State<RandomSportWidget> {
             Text("Get a Random Sport", 
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
             SizedBox(height: 18),
-
-            Text(getRandomSport())
+            Icon(
+              currentSport['icon'], 
+              size: 64,             
+              color: Colors.amber,  
+            ),
+            SizedBox(height: 2,),
+            Text(currentSport['name']),
+            SizedBox(height: 4,),
+            ElevatedButton(onPressed: (){
+                setState(() {
+                  currentSport = getRandomSport();
+                });
+              }, child: Text("okay", style: TextStyle(fontWeight: FontWeight.bold)))
             ]
           )
         ),
