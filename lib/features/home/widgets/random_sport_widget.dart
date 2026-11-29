@@ -23,7 +23,10 @@ class _RandomSportWidgetState extends State<RandomSportWidget> {
         child: Column( 
           mainAxisSize: MainAxisSize.min,
           children:[
-            Text("Get a Random Sport", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text("Get a Random Sport", 
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+            SizedBox(height: 18),
+
             Text(getRandomSport())
             ]
           )
