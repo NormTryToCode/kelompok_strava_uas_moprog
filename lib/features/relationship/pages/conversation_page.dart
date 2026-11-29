@@ -5,6 +5,8 @@ import 'package:kelompok_strava_uas_moprog/features/relationship/models/chat_mes
 import 'package:kelompok_strava_uas_moprog/features/relationship/repositories/chat_repository.dart';
 import 'package:kelompok_strava_uas_moprog/features/relationship/widgets/chat_bubble.dart';
 import 'package:kelompok_strava_uas_moprog/features/relationship/widgets/message_input.dart';
+import 'package:kelompok_strava_uas_moprog/features/relationship/utils/chat_time.dart';
+import 'package:kelompok_strava_uas_moprog/features/relationship/widgets/date_separator.dart';
 
 class ConversationPage extends StatefulWidget {
   final String peerUid;
@@ -81,8 +83,21 @@ class _ConversationPageState extends State<ConversationPage> {
                   reverse: true,
                   itemCount: messages.length,
                   itemBuilder: (context, i) {
-                    final m = messages[messages.length - 1 - i];
-                    return ChatBubble(text: m.text, isMine: m.isMine(_myUid));
+                    final index = messages.length - 1 - i;
+                    final m = messages[index];
+                    final prev = index > 0 ? messages[index - 1] : null;
+                    final showDate =
+                        prev == null || !isSameDay(prev.sentAt, m.sentAt);
+                    return Column(
+                      children: [
+                        if (showDate) DateSeparator(label: dayLabel(m.sentAt)),
+                        ChatBubble(
+                          text: m.text,
+                          isMine: m.isMine(_myUid),
+                          time: formatClock(m.sentAt),
+                        ),
+                      ],
+                    );
                   },
                 );
               },

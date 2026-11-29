@@ -4,8 +4,14 @@ import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 class ChatBubble extends StatelessWidget {
   final String text;
   final bool isMine;
+  final String time;
 
-  const ChatBubble({super.key, required this.text, required this.isMine});
+  const ChatBubble({
+    super.key,
+    required this.text,
+    required this.isMine,
+    required this.time,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +27,22 @@ class ChatBubble extends StatelessWidget {
           color: isMine ? Styles.accent : Styles.surface,
           borderRadius: BorderRadius.circular(16),
         ),
-        child: Text(text, style: const TextStyle(color: Colors.white)),
+        child: IntrinsicWidth(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(text, style: const TextStyle(color: Colors.white)),
+              const SizedBox(height: 4),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  time,
+                  style: const TextStyle(color: Colors.white70, fontSize: 11),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
