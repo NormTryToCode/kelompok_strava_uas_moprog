@@ -22,7 +22,8 @@ class _RandomSportWidgetState extends State<RandomSportWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Center(child : Container(
+    return Center(
+    child : Container(
       width: 300,
       height: 300,
       decoration: Styles.cardDecoration(
