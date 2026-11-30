@@ -1,8 +1,10 @@
 import 'dart:io';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kelompok_strava_uas_moprog/core/database/database_service.dart';
+import 'package:kelompok_strava_uas_moprog/core/database/storage_user_id.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/app_brand.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:path_provider/path_provider.dart';
@@ -73,7 +75,8 @@ class _FeedbackViewState extends ConsumerState<FeedbackView> {
 
   Future<File> get _localFile async {
     final path = await _localPath;
-    return File('$path/text_storage.txt');
+    final uid = resolveStorageUserId();
+    return File('$path/feedback_draft_$uid.txt');
   }
 
   @override
@@ -104,6 +107,8 @@ class _FeedbackViewState extends ConsumerState<FeedbackView> {
   Future<void> _handleSendFeedback() async {
     FocusManager.instance.primaryFocus?.unfocus();
 
+    final User? currentUser = FirebaseAuth.instance.currentUser;
+    final String uid = resolveStorageUserId();
     final String athleteName = ref.read(athleteProfileProvider).fullName;
     final String ratingLabel =
       _selectedOption >= 0 ? _options[_selectedOption].label : 'Unrated';
@@ -115,13 +120,19 @@ class _FeedbackViewState extends ConsumerState<FeedbackView> {
     } catch (_) {}
 
     try {
-      final String docId = 'fb_${DateTime.now().millisecondsSinceEpoch}';
-      await DatabaseService.instance.save('athlete_feedbacks', docId, {
-        'athleteName': athleteName,
-        'rating': ratingLabel,
-        'comment': comment,
-        'submittedAt': DateTime.now().toIso8601String(),
-      });
+      final String docId = 'fb_${uid}_${DateTime.now().millisecondsSinceEpoch}';
+      await FirebaseFirestore.instance
+        .collection('athlete_feedbacks')
+        .doc(docId)
+        .set({
+          'userId': uid,
+          'email': currentUser?.email ?? '',
+          'athleteName': athleteName,
+          'rating': ratingLabel,
+          'comment': comment,
+          'submittedAt': FieldValue.serverTimestamp(),
+        })
+        .timeout(const Duration(seconds: 10));
     } catch (_) {
       if (mounted) {
         ProfileSnackbarHelper.showInfo(
