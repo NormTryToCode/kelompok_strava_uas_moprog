@@ -12,14 +12,14 @@ import 'package:kelompok_strava_uas_moprog/features/register/widgets/register_se
 import 'package:kelompok_strava_uas_moprog/features/register/widgets/register_terms_sheet.dart';
 import 'package:kelompok_strava_uas_moprog/shared/widgets/checkbox_widget.dart';
 
-class RegisterWidget extends ConsumerStatefulWidget {
-  const RegisterWidget({super.key});
+class RegisterForm extends ConsumerStatefulWidget {
+  const RegisterForm({super.key});
 
   @override
-  ConsumerState<RegisterWidget> createState() => _RegisterWidgetState();
+  ConsumerState<RegisterForm> createState() => _RegisterFormState();
 }
 
-class _RegisterWidgetState extends ConsumerState<RegisterWidget> {
+class _RegisterFormState extends ConsumerState<RegisterForm> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _nameController = TextEditingController();
@@ -96,53 +96,53 @@ class _RegisterWidgetState extends ConsumerState<RegisterWidget> {
     return AuthCard(
       child: Form(
         key: _formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const AuthHeader(
-                    title: 'Register As New User',
-                    subtitle: 'Start your first step with us.',
-                  ),
-                  const SizedBox(height: 24),
-                  RegisterCredentialsFields(
-                    emailController: _emailController,
-                    nameController: _nameController,
-                    passwordController: _passwordController,
-                    confirmPasswordController: _confirmPasswordController,
-                    onSubmitted: state.isBusy ? null : _submitEmailRegister,
-                  ),
-                  const SizedBox(height: 6),
-                  Theme(
-                    data: Theme.of(context)
-                        .copyWith(visualDensity: VisualDensity.compact),
-                    child: CheckBoxWidget(
-                      checkBoxText: "I agree to the ",
-                      linkText: "Terms & Services",
-                      onLinkTap: _showTermsSheet,
-                      value: state.agreedToTerms,
-                      onChanged: controller.setAgreedToTerms,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  AuthPrimaryButton(
-                    label: 'Register',
-                    isLoading: state.isRegisterLoading,
-                    onPressed: state.isBusy ? null : _submitEmailRegister,
-                  ),
-                  const SizedBox(height: 20),
-                  const AuthOrDivider(),
-                  const SizedBox(height: 20),
-                  GoogleAuthButton(
-                    label: 'Register with Google',
-                    isLoading: state.isGoogleLoading,
-                    onPressed: state.isBusy ? null : _submitGoogleRegister,
-                  ),
-                  const SizedBox(height: 16),
-                  RegisterSecondaryActions(
-                    onLoginTap: state.isBusy ? null : _goToLogin,
-                  ),
-                ],
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const AuthHeader(
+              title: 'Register As New User',
+              subtitle: 'Start your first step with us.',
+            ),
+            const SizedBox(height: 24),
+            RegisterCredentialsFields(
+              emailController: _emailController,
+              nameController: _nameController,
+              passwordController: _passwordController,
+              confirmPasswordController: _confirmPasswordController,
+              onSubmitted: state.isBusy ? null : _submitEmailRegister,
+            ),
+            const SizedBox(height: 6),
+            Theme(
+              data: Theme.of(context)
+                  .copyWith(visualDensity: VisualDensity.compact),
+              child: CheckBoxWidget(
+                checkBoxText: 'I agree to the ',
+                linkText: 'Terms & Services',
+                onLinkTap: _showTermsSheet,
+                value: state.agreedToTerms,
+                onChanged: controller.setAgreedToTerms,
               ),
+            ),
+            const SizedBox(height: 18),
+            AuthPrimaryButton(
+              label: 'Register',
+              isLoading: state.isRegisterLoading,
+              onPressed: state.isBusy ? null : _submitEmailRegister,
+            ),
+            const SizedBox(height: 20),
+            const AuthOrDivider(),
+            const SizedBox(height: 20),
+            GoogleAuthButton(
+              label: 'Register with Google',
+              isLoading: state.isGoogleLoading,
+              onPressed: state.isBusy ? null : _submitGoogleRegister,
+            ),
+            const SizedBox(height: 16),
+            RegisterSecondaryActions(
+              onLoginTap: state.isBusy ? null : _goToLogin,
+            ),
+          ],
+        ),
       ),
     );
   }
