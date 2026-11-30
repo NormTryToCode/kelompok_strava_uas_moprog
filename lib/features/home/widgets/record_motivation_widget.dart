@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/record_page.dart';
 
 class RecordMotivationWidget extends StatelessWidget {
   const RecordMotivationWidget({super.key});
@@ -9,7 +10,7 @@ class RecordMotivationWidget extends StatelessWidget {
     return Center(
       child: Container(
         width: 350,
-        height: 300,
+        height: 350,
         decoration: Styles.cardDecoration(
           withGlow: true,
           borderColor: Styles.borderStrong,
@@ -22,7 +23,33 @@ class RecordMotivationWidget extends StatelessWidget {
             spacing: 5,
             children: [
               Image.asset('asset/images/running_man.webp'),
-              Text("Time to run today!", style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),),
+              Text("Time to run today!", 
+                style: TextStyle(
+                  fontSize: 24, 
+                  fontWeight: FontWeight.bold),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Styles.primary,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                    elevation: 4,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: const BorderSide(color: Colors.white24, width: 1),
+                    ),
+                  ),
+                    onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const Record(),
+
+                      ),
+                    );
+                  },
+                  child: const Text("Let's Go!"),
+                )
             ],
           ),
         )
