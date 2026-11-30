@@ -51,23 +51,24 @@ class _StreakWidgetState extends State<StreakWidget> {
                             size: 35,
                             color: Styles.primaryLight,
                           ),
+                          Text("Umazing"),
                         ],
                       ),
                     ],
                   ),
                 ),
-    const SizedBox(height: 16),
-    const Text(
-      'Weekly Activity',
-      style: TextStyle(
-        fontSize: 18,
-        fontWeight: FontWeight.bold,
-        color: Styles.textPrimary,
-      ),
-    ),
-  ],
-),          ),
-        ),
+              const SizedBox(height: 16),
+              const Text(
+                'Weekly Streak',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Styles.textPrimary,
+                ),
+              ),
+            ],
+          ),          ),
+                  ),
 
         const SizedBox(width: 12),
 
