@@ -10,51 +10,75 @@ class RecordMotivationWidget extends StatelessWidget {
     return Center(
       child: Container(
         width: 350,
-        height: 350,
+        height: 450,
         decoration: Styles.cardDecoration(
           withGlow: true,
           borderColor: Styles.borderStrong,
         ),
-        child: 
-          Padding(
+        child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 5,
+            spacing: 12,
             children: [
               Image.asset('asset/images/running_man.webp'),
-              Text("Time to run today!", 
-                style: TextStyle(
-                  fontSize: 24, 
-                  fontWeight: FontWeight.bold),
-                ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Styles.primary,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                    elevation: 4,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: const BorderSide(color: Colors.white24, width: 1),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                spacing: 12,
+                children: [
+                  Image.asset(
+                    'asset/images/Logo.png',
+                    width: 64,
+                    height: 64,
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 8,
+                      children: [
+                        const Text(
+                          "Time to run today!",
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Styles.primary,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 24,
+                              vertical: 12,
+                            ),
+                            elevation: 4,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              side: const BorderSide(
+                                color: Colors.white24,
+                                width: 1,
+                              ),
+                            ),
+                          ),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const Record(),
+                              ),
+                            );
+                          },
+                          child: const Text("Let's Go!"),
+                        ),
+                      ],
                     ),
                   ),
-                    onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const Record(),
-
-                      ),
-                    );
-                  },
-                  child: const Text("Let's Go!"),
-                )
+                ],
+              ),
             ],
           ),
-        )
-      )
+        ),
+      ),
     );
   }
 }
-
