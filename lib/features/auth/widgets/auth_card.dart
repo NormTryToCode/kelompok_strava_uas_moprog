@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 
-/// Centered, scrollable card container with the brand violet gradient used
-/// across authentication screens.
 class AuthCard extends StatelessWidget {
   final Widget child;
 
