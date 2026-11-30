@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Shared header for authentication cards displaying either an icon badge or
-/// the brand logo alongside a title and subtitle.
 class AuthHeader extends StatelessWidget {
   final String title;
   final String subtitle;

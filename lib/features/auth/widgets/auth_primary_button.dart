@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Primary dark CTA button with built-in loading spinner used across
-/// authentication forms.
 class AuthPrimaryButton extends StatelessWidget {
   final String label;
   final bool isLoading;
