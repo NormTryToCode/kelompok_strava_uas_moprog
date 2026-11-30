@@ -7,23 +7,27 @@ import '../../shared/widgets/athlete_avatar_widget.dart';
 class ProfileHeaderWidget extends StatelessWidget {
   final AthleteProfileData profileData;
   final int activityCount;
+  final int followersCount;
   final int followingCount;
   final VoidCallback onTapAvatar;
   final VoidCallback onEditProfile;
   final VoidCallback onShareProfile;
   final VoidCallback onTapFollowers;
   final VoidCallback onTapFollowing;
+  final VoidCallback? onOpenSettings;
 
   const ProfileHeaderWidget({
     super.key,
     required this.profileData,
     required this.activityCount,
+    this.followersCount = 0,
     this.followingCount = 0,
     required this.onTapAvatar,
     required this.onEditProfile,
     required this.onShareProfile,
     required this.onTapFollowers,
     required this.onTapFollowing,
+    this.onOpenSettings,
   });
 
   String _formatSportLabel(String raw) {
@@ -122,21 +126,45 @@ class ProfileHeaderWidget extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      GestureDetector(
-                        onTap: onEditProfile,
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: Styles.canvas.withValues(alpha: 0.6),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Styles.borderStrong),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          GestureDetector(
+                            onTap: onEditProfile,
+                            child: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Styles.canvas.withValues(alpha: 0.6),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: Styles.borderStrong),
+                              ),
+                              child: const Icon(
+                                Icons.tune_rounded,
+                                color: Styles.textPrimary,
+                                size: 18,
+                              ),
+                            ),
                           ),
-                          child: const Icon(
-                            Icons.tune_rounded,
-                            color: Styles.textPrimary,
-                            size: 18,
-                          ),
-                        ),
+                          if (onOpenSettings != null) ...[
+                            const SizedBox(width: 8),
+                            GestureDetector(
+                              onTap: onOpenSettings,
+                              child: Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: Styles.canvas.withValues(alpha: 0.6),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(color: Styles.borderStrong),
+                                ),
+                                child: const Icon(
+                                  Icons.settings_outlined,
+                                  color: Styles.textPrimary,
+                                  size: 18,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ],
                   ),
@@ -235,7 +263,7 @@ class ProfileHeaderWidget extends StatelessWidget {
                           color: Styles.borderStrong,
                         ),
                         _PassportMetric(
-                          value: '0',
+                          value: '$followersCount',
                           label: 'Followers',
                           onTap: onTapFollowers,
                         ),

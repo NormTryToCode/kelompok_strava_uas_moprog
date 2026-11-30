@@ -5,12 +5,18 @@ class SportStatisticsData {
   final int weeklySessions;
   final int historicalBaseSessions;
   final double athleteWeightKg;
+  final int loggedActivitiesCount;
+  final double loggedDistanceKm;
+  final int loggedDurationMinutes;
 
   const SportStatisticsData({
     required this.sportIndex,
     required this.weeklySessions,
     required this.historicalBaseSessions,
     this.athleteWeightKg = 74.0,
+    this.loggedActivitiesCount = 0,
+    this.loggedDistanceKm = 0.0,
+    this.loggedDurationMinutes = 0,
   });
 
   String get sportLabel {
@@ -47,25 +53,34 @@ class SportStatisticsData {
     return 0;
   }
 
-  String get weeklyActivityCount => '$weeklySessions';
+  int get _loggedDistanceInUnit =>
+    sportIndex == 2 ? (loggedDistanceKm * 1000).round() : loggedDistanceKm.round();
 
-  String get weeklyDurationText =>
-    _formatDuration(weeklySessions * _minutesPerSession);
+  int get _effectiveWeeklySessions => weeklySessions + loggedActivitiesCount;
+
+  String get weeklyActivityCount => '$_effectiveWeeklySessions';
+
+  String get weeklyDurationText => _formatDuration(
+    (weeklySessions * _minutesPerSession) + loggedDurationMinutes,
+  );
 
   String get weeklyDistanceText {
-    final int dist = weeklySessions * _distancePerSession;
+    final int dist =
+      (weeklySessions * _distancePerSession) + _loggedDistanceInUnit;
     return '${dist.withThousands} $distanceUnit';
   }
 
   int get yearlyTotalSessions =>
-    (weeklySessions == 0) ? 0 : (weeklySessions * 4);
+    (weeklySessions * 4) + loggedActivitiesCount;
 
   String get yearlyActivityCount => yearlyTotalSessions.withThousands;
 
-  String get yearlyDurationText =>
-    _formatDuration(yearlyTotalSessions * _minutesPerSession);
+  String get yearlyDurationText => _formatDuration(
+    (weeklySessions * 4 * _minutesPerSession) + loggedDurationMinutes,
+      );
 
-  int get yearlyDistanceValue => yearlyTotalSessions * _distancePerSession;
+  int get yearlyDistanceValue =>
+    (weeklySessions * 4 * _distancePerSession) + _loggedDistanceInUnit;
 
   String get yearlyDistanceText =>
     '${yearlyDistanceValue.withThousands} $distanceUnit';
@@ -76,12 +91,17 @@ class SportStatisticsData {
   }
 
   int get allTimeTotalSessions =>
-    yearlyTotalSessions + (weeklySessions > 0 ? historicalBaseSessions : 0);
+    yearlyTotalSessions +
+    (_effectiveWeeklySessions > 0 ? historicalBaseSessions : 0);
 
   String get allTimeActivityCount => allTimeTotalSessions.withThousands;
 
   String get allTimeDistanceText {
-    final int totalDist = allTimeTotalSessions * _distancePerSession;
+    final int baseDist =
+      ((weeklySessions * 4) +
+        (_effectiveWeeklySessions > 0 ? historicalBaseSessions : 0)) *
+        _distancePerSession;
+    final int totalDist = baseDist + _loggedDistanceInUnit;
     return '${totalDist.withThousands} $distanceUnit';
   }
 

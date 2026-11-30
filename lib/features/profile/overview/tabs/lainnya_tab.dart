@@ -91,7 +91,7 @@ class _LainnyaTabState extends ConsumerState<LainnyaTab> {
 
   @override
   Widget build(BuildContext context) {
-    final int currentActivities = ref.watch(runSessionsProvider);
+    final int currentActivities = ref.watch(totalActivitiesCountProvider);
     final Set<String> claimedTrophyIds = ref.watch(claimedTrophiesProvider);
     final int activeGearCount = ref.watch(activeGearCountProvider);
 

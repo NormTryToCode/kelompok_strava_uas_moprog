@@ -21,14 +21,6 @@ class MainShell extends ConsumerStatefulWidget {
 class _MainShellState extends ConsumerState<MainShell> {
   int _index = 0;
 
-  static const _pages = [
-    HomePage(),
-    MapPage(),
-    Record(),
-    GroupsPage(),
-    ProfilePage(),
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -43,7 +35,16 @@ class _MainShellState extends ConsumerState<MainShell> {
     return Scaffold(
       backgroundColor: Styles.canvas,
       body: SafeArea(
-        child: IndexedStack(index: _index, children: _pages),
+        child: IndexedStack(
+          index: _index,
+          children: [
+            const HomePage(),
+            const MapPage(),
+            const Record(),
+            const GroupsPage(),
+            ProfilePage(isActiveTab: _index == 4),
+          ],
+        ),
       ),
       bottomNavigationBar: AppFooter(
         currentIndex: _index,
