@@ -103,6 +103,10 @@ class _ActivityListPageState extends ConsumerState<ActivityListPage> {
       0,
       (sum, item) => sum + item.distanceKm,
     );
+    final totalDuration = filtered.fold<Duration>(
+      Duration.zero,
+      (sum, item) => sum + item.duration,
+    );
 
     return Scaffold(
       backgroundColor: Styles.canvas,
@@ -116,82 +120,95 @@ class _ActivityListPageState extends ConsumerState<ActivityListPage> {
           ),
         ],
       ),
-      body: activityState.items.isEmpty
-          ? _EmptyActivitiesView(onAdd: _openAddActivity)
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                _SummaryBanner(
-                  count: filtered.length,
-                  totalDistanceText: formatDistanceWithUnit(totalKm, unit),
-                ),
-                const SizedBox(height: 12),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ChoiceChip(
-                          label: const Text('All'),
-                          selected: _selectedType == null,
-                          selectedColor: Styles.primary,
-                          backgroundColor: Styles.surface,
-                          labelStyle: TextStyle(
-                            color: _selectedType == null
-                                ? Styles.textPrimary
-                                : Styles.textSecondary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          onSelected: (_) =>
-                              setState(() => _selectedType = null),
-                        ),
-                      ),
-                      for (final type in ActivityType.values)
+      body: RefreshIndicator(
+        color: Styles.primary,
+        backgroundColor: Styles.surface,
+        onRefresh: () => ref.read(activityProvider.notifier).load(),
+        child: activityState.items.isEmpty
+            ? ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: [
+                  const SizedBox(height: 120),
+                  _EmptyActivitiesView(onAdd: _openAddActivity),
+                ],
+              )
+            : ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(16),
+                children: [
+                  _SummaryBanner(
+                    count: filtered.length,
+                    totalDistanceText: formatDistanceWithUnit(totalKm, unit),
+                    totalDurationText: formatDuration(totalDuration),
+                  ),
+                  const SizedBox(height: 12),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
                         Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: ChoiceChip(
-                            label: Text(type.label),
-                            selected: _selectedType == type,
+                            label: const Text('All'),
+                            selected: _selectedType == null,
                             selectedColor: Styles.primary,
                             backgroundColor: Styles.surface,
                             labelStyle: TextStyle(
-                              color: _selectedType == type
+                              color: _selectedType == null
                                   ? Styles.textPrimary
                                   : Styles.textSecondary,
                               fontWeight: FontWeight.w600,
                             ),
                             onSelected: (_) =>
-                                setState(() => _selectedType = type),
+                                setState(() => _selectedType = null),
                           ),
                         ),
-                    ],
+                        for (final type in ActivityType.values)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: ChoiceChip(
+                              label: Text(type.label),
+                              selected: _selectedType == type,
+                              selectedColor: Styles.primary,
+                              backgroundColor: Styles.surface,
+                              labelStyle: TextStyle(
+                                color: _selectedType == type
+                                    ? Styles.textPrimary
+                                    : Styles.textSecondary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              onSelected: (_) =>
+                                  setState(() => _selectedType = type),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                if (filtered.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 32),
-                    child: Center(
-                      child: Text(
-                        'No activities match this sport filter.',
-                        style: TextStyle(
-                          color: Styles.textSecondary,
-                          fontSize: 15,
+                  const SizedBox(height: 16),
+                  if (filtered.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 32),
+                      child: Center(
+                        child: Text(
+                          'No activities match this sport filter.',
+                          style: TextStyle(
+                            color: Styles.textSecondary,
+                            fontSize: 15,
+                          ),
                         ),
                       ),
-                    ),
-                  )
-                else
-                  for (final activity in filtered)
-                    _ActivityCard(
-                      activity: activity,
-                      unit: unit,
-                      onTap: () => _openEditActivity(activity),
-                      onDelete: () => _deleteActivity(activity),
-                    ),
-              ],
-            ),
+                    )
+                  else
+                    for (final activity in filtered)
+                      _ActivityCard(
+                        activity: activity,
+                        unit: unit,
+                        onTap: () => _openEditActivity(activity),
+                        onDelete: () => _deleteActivity(activity),
+                      ),
+                ],
+              ),
+      ),
     );
   }
 }
@@ -199,10 +216,12 @@ class _ActivityListPageState extends ConsumerState<ActivityListPage> {
 class _SummaryBanner extends StatelessWidget {
   final int count;
   final String totalDistanceText;
+  final String totalDurationText;
 
   const _SummaryBanner({
     required this.count,
     required this.totalDistanceText,
+    required this.totalDurationText,
   });
 
   @override
@@ -224,7 +243,7 @@ class _SummaryBanner extends StatelessWidget {
                   'ACTIVITIES',
                   style: TextStyle(
                     color: Styles.textSecondary,
-                    fontSize: 12,
+                    fontSize: 11,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -233,7 +252,7 @@ class _SummaryBanner extends StatelessWidget {
                   '$count',
                   style: const TextStyle(
                     color: Styles.textPrimary,
-                    fontSize: 22,
+                    fontSize: 20,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -248,7 +267,7 @@ class _SummaryBanner extends StatelessWidget {
                   'TOTAL DISTANCE',
                   style: TextStyle(
                     color: Styles.textSecondary,
-                    fontSize: 12,
+                    fontSize: 11,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -257,7 +276,31 @@ class _SummaryBanner extends StatelessWidget {
                   totalDistanceText,
                   style: const TextStyle(
                     color: Styles.primaryLight,
-                    fontSize: 22,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'TOTAL TIME',
+                  style: TextStyle(
+                    color: Styles.textSecondary,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  totalDurationText,
+                  style: const TextStyle(
+                    color: Styles.textPrimary,
+                    fontSize: 20,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
