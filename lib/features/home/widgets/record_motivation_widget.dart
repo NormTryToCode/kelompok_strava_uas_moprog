@@ -29,7 +29,7 @@ class RecordMotivationWidget extends StatelessWidget {
                   Image.asset(
                     'asset/images/Logo.png',
                     width: 64,
-                    height: 64,
+                    height: 32,
                   ),
                   Expanded(
                     child: Column(
@@ -41,6 +41,13 @@ class RecordMotivationWidget extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const Text(
+                          "Track your pace, distance, and keep your streak alive.",
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.grey,
                           ),
                         ),
                         ElevatedButton(
