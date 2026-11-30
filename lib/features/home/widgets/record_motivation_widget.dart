@@ -15,15 +15,19 @@ class RecordMotivationWidget extends StatelessWidget {
           borderColor: Styles.borderStrong,
         ),
         child: 
-          Column(
+          Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 5,
             children: [
-              Text("No gym equiment? No problem", 
-                style: TextStyle(
-                  fontSize: 28, 
-                  fontWeight: FontWeight.bold,)),
+              Image.asset('asset/images/running_man.webp'),
+              Text("Time to run today!", style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),),
             ],
-          )
-        ),
-      );
+          ),
+        )
+      )
+    );
   }
 }
+
