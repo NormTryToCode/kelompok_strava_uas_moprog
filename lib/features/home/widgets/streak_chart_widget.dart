@@ -161,17 +161,18 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
                   color: Styles.primaryLight,
                ),),),
               const SizedBox(height: 4),
-              Text(
-                totalText,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.4,
-                  color: Styles.textPrimary,
-                ),
-              ),
+              Center(
+                child: 
+                Text(
+                  totalText,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.4,
+                    color: Styles.textPrimary,
+                  ),),)
             ],
           ),
         ),
