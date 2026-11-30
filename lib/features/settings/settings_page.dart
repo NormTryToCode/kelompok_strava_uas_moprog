@@ -14,6 +14,7 @@ import 'package:kelompok_strava_uas_moprog/features/settings/widgets/settings_ti
 import 'package:kelompok_strava_uas_moprog/features/settings/widgets/unit_picker_sheet.dart';
 import 'package:kelompok_strava_uas_moprog/shared/providers/follow_provider.dart';
 import 'package:kelompok_strava_uas_moprog/shared/widgets/app_header.dart';
+import 'package:kelompok_strava_uas_moprog/shell/user_data_hydrator.dart';
 
 class SettingsPage extends ConsumerStatefulWidget {
   final VoidCallback? onLogout;
@@ -36,10 +37,23 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     });
   }
 
+  Future<void> _syncNow(BuildContext sheetContext) async {
+    final messenger = ScaffoldMessenger.of(context);
+    Navigator.of(sheetContext).pop();
+    await ref.read(userDataHydratorProvider)();
+    if (!mounted) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(content: Text('Cloud data synced with Firestore')),
+      );
+  }
+
   void _openInfoSheet({
     required String title,
     required String body,
     List<String> bullets = const [],
+    bool showSyncButton = false,
   }) {
     showModalBottomSheet<void>(
       context: context,
@@ -86,6 +100,21 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   ),
               ],
               const SizedBox(height: 16),
+              if (showSyncButton) ...[
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => _syncNow(sheetContext),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Styles.primaryLight,
+                      side: const BorderSide(color: Styles.borderStrong),
+                    ),
+                    icon: const Icon(Icons.sync_rounded, size: 18),
+                    label: const Text('Sync Now'),
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
@@ -244,7 +273,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           SettingsTile(
             icon: Icons.watch_outlined,
             title: 'Connected devices',
-            subtitle: 'GPS & Manual Sync',
+            subtitle: 'GPS & Cloud Sync',
             onTap: () => _openInfoSheet(
               title: 'Connected devices',
               body:
@@ -253,6 +282,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 'Built-in Phone GPS — Ready',
                 'Manual Activity Log — Synced',
               ],
+              showSyncButton: true,
             ),
           ),
           const SettingsSectionLabel('PREFERENCES'),
