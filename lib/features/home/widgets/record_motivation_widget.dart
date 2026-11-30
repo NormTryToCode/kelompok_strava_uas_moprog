@@ -10,13 +10,13 @@ class RecordMotivationWidget extends StatelessWidget {
     return Center(
       child: Container(
         width: 350,
-        height: 450,
+        height: 420,
         decoration: Styles.cardDecoration(
           withGlow: true,
           borderColor: Styles.borderStrong,
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 12,
@@ -28,8 +28,8 @@ class RecordMotivationWidget extends StatelessWidget {
                 children: [
                   Image.asset(
                     'asset/images/Logo.png',
-                    width: 64,
-                    height: 32,
+                    width: 82,
+                    height: 82,
                   ),
                   Expanded(
                     child: Column(
@@ -55,7 +55,7 @@ class RecordMotivationWidget extends StatelessWidget {
                             backgroundColor: Styles.primary,
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 24,
+                              horizontal: 12,
                               vertical: 12,
                             ),
                             elevation: 4,
