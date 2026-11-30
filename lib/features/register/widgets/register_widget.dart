@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kelompok_strava_uas_moprog/features/auth/auth_providers.dart';
-import 'package:kelompok_strava_uas_moprog/features/auth/auth_service.dart';
 import 'package:kelompok_strava_uas_moprog/features/auth/widgets/auth_card.dart';
 import 'package:kelompok_strava_uas_moprog/features/auth/widgets/auth_header.dart';
 import 'package:kelompok_strava_uas_moprog/features/auth/widgets/auth_or_divider.dart';
 import 'package:kelompok_strava_uas_moprog/features/auth/widgets/auth_primary_button.dart';
 import 'package:kelompok_strava_uas_moprog/features/auth/widgets/google_auth_button.dart';
 import 'package:kelompok_strava_uas_moprog/features/login/login_page.dart';
+import 'package:kelompok_strava_uas_moprog/features/register/providers/register_controller.dart';
 import 'package:kelompok_strava_uas_moprog/features/register/widgets/register_credentials_fields.dart';
 import 'package:kelompok_strava_uas_moprog/features/register/widgets/register_secondary_actions.dart';
 import 'package:kelompok_strava_uas_moprog/features/register/widgets/register_terms_sheet.dart';
@@ -26,12 +25,6 @@ class _RegisterWidgetState extends ConsumerState<RegisterWidget> {
   final _nameController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-
-  bool _isRegisterLoading = false;
-  bool _isGoogleLoading = false;
-  bool _agreedToTerms = false;
-
-  bool get _isBusy => _isRegisterLoading || _isGoogleLoading;
 
   @override
   void dispose() {
@@ -64,51 +57,42 @@ class _RegisterWidgetState extends ConsumerState<RegisterWidget> {
 
   void _showTermsSheet() => RegisterTermsSheet.show(context);
 
-  Future<void> _handleRegister() async {
-    FocusScope.of(context).unfocus();
-    if (!_formKey.currentState!.validate()) return;
-
-    if (!_agreedToTerms) {
-      _showErrorSnackBar('Please agree to the Terms & Services.');
-      return;
-    }
-
-    setState(() => _isRegisterLoading = true);
-    try {
-      await ref.read(authServiceProvider).signUpWithEmail(
-            email: _emailController.text,
-            password: _passwordController.text,
-            displayName: _nameController.text,
-          );
-      if (mounted) {
-        Navigator.of(context).popUntil((route) => route.isFirst);
-      }
-    } on AuthException catch (e) {
-      _showErrorSnackBar(e.message);
-    } finally {
-      if (mounted) setState(() => _isRegisterLoading = false);
+  void _handleAuthResult(RegisterActionResult result) {
+    if (!mounted) return;
+    if (result.didAuthenticate) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    } else if (result.errorMessage != null) {
+      _showErrorSnackBar(result.errorMessage!);
     }
   }
 
-  Future<void> _handleGoogleRegister() async {
+  Future<void> _submitEmailRegister() async {
     FocusScope.of(context).unfocus();
+    if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _isGoogleLoading = true);
-    try {
-      final credential =
-          await ref.read(authServiceProvider).signInWithGoogle();
-      if (credential != null && mounted) {
-        Navigator.of(context).popUntil((route) => route.isFirst);
-      }
-    } on AuthException catch (e) {
-      _showErrorSnackBar(e.message);
-    } finally {
-      if (mounted) setState(() => _isGoogleLoading = false);
-    }
+    final result = await ref
+        .read(registerControllerProvider.notifier)
+        .signUpWithEmail(
+          email: _emailController.text,
+          password: _passwordController.text,
+          displayName: _nameController.text,
+        );
+    _handleAuthResult(result);
+  }
+
+  Future<void> _submitGoogleRegister() async {
+    FocusScope.of(context).unfocus();
+    final result = await ref
+        .read(registerControllerProvider.notifier)
+        .signInWithGoogle();
+    _handleAuthResult(result);
   }
 
   @override
   Widget build(BuildContext context) {
+    final state = ref.watch(registerControllerProvider);
+    final controller = ref.read(registerControllerProvider.notifier);
+
     return AuthCard(
       child: Form(
         key: _formKey,
@@ -125,7 +109,7 @@ class _RegisterWidgetState extends ConsumerState<RegisterWidget> {
                     nameController: _nameController,
                     passwordController: _passwordController,
                     confirmPasswordController: _confirmPasswordController,
-                    onSubmitted: _isBusy ? null : _handleRegister,
+                    onSubmitted: state.isBusy ? null : _submitEmailRegister,
                   ),
                   const SizedBox(height: 6),
                   Theme(
@@ -135,29 +119,27 @@ class _RegisterWidgetState extends ConsumerState<RegisterWidget> {
                       checkBoxText: "I agree to the ",
                       linkText: "Terms & Services",
                       onLinkTap: _showTermsSheet,
-                      value: _agreedToTerms,
-                      onChanged: (value) {
-                        setState(() => _agreedToTerms = value);
-                      },
+                      value: state.agreedToTerms,
+                      onChanged: controller.setAgreedToTerms,
                     ),
                   ),
                   const SizedBox(height: 18),
                   AuthPrimaryButton(
                     label: 'Register',
-                    isLoading: _isRegisterLoading,
-                    onPressed: _isBusy ? null : _handleRegister,
+                    isLoading: state.isRegisterLoading,
+                    onPressed: state.isBusy ? null : _submitEmailRegister,
                   ),
                   const SizedBox(height: 20),
                   const AuthOrDivider(),
                   const SizedBox(height: 20),
                   GoogleAuthButton(
                     label: 'Register with Google',
-                    isLoading: _isGoogleLoading,
-                    onPressed: _isBusy ? null : _handleGoogleRegister,
+                    isLoading: state.isGoogleLoading,
+                    onPressed: state.isBusy ? null : _submitGoogleRegister,
                   ),
                   const SizedBox(height: 16),
                   RegisterSecondaryActions(
-                    onLoginTap: _isBusy ? null : _goToLogin,
+                    onLoginTap: state.isBusy ? null : _goToLogin,
                   ),
                 ],
               ),
