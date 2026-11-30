@@ -347,6 +347,7 @@ String translateLegacyGearTerm(String raw) {
 @immutable
 class AthleteGear {
   final String id;
+  final String userId;
   final GearCategory category;
   final String nickname;
   final String subType;
@@ -363,6 +364,7 @@ class AthleteGear {
 
   const AthleteGear({
     required this.id,
+    this.userId = '',
     required this.category,
     required this.nickname,
     required this.subType,
@@ -440,6 +442,7 @@ class AthleteGear {
 
   AthleteGear copyWith({
     String? id,
+    String? userId,
     GearCategory? category,
     String? nickname,
     String? subType,
@@ -459,6 +462,7 @@ class AthleteGear {
   }) {
     return AthleteGear(
       id: id ?? this.id,
+      userId: userId ?? this.userId,
       category: category ?? this.category,
       nickname: nickname ?? this.nickname,
       subType: subType ?? this.subType,
@@ -467,7 +471,7 @@ class AthleteGear {
       defaultSports: defaultSports ?? this.defaultSports,
       weightKg: clearWeightKg ? null : (weightKg ?? this.weightKg),
       maxDistanceKm:
-        clearMaxDistanceKm ? null : (maxDistanceKm ?? this.maxDistanceKm),
+         clearMaxDistanceKm ? null : (maxDistanceKm ?? this.maxDistanceKm),
       batteryHours:
         clearBatteryHours ? null : (batteryHours ?? this.batteryHours),
       currentDistanceKm: currentDistanceKm ?? this.currentDistanceKm,
@@ -480,6 +484,7 @@ class AthleteGear {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
+      'userId': userId,
       'category': category.name,
       'nickname': nickname,
       'subType': subType,
@@ -505,6 +510,7 @@ class AthleteGear {
 
     return AthleteGear(
       id: json['id'] as String,
+      userId: json['userId'] as String? ?? '',
       category: parsedCategory,
       nickname: json['nickname'] as String? ?? '',
       subType: json['subType'] as String? ?? '',
