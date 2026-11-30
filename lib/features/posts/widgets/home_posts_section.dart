@@ -10,13 +10,38 @@ import 'package:kelompok_strava_uas_moprog/features/posts/create_feed_post_page.
 import 'package:kelompok_strava_uas_moprog/features/posts/feed_posts_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/posts/models/feed_post.dart';
 
-class HomePostsSection extends ConsumerWidget {
+const List<String> _feedFilterTags = [
+  'All',
+  'Running',
+  'Cycling',
+  'Trail',
+  'Workout',
+  'Milestone',
+];
+
+class HomePostsSection extends ConsumerStatefulWidget {
   const HomePostsSection({super.key});
+
+  @override
+  ConsumerState<HomePostsSection> createState() => _HomePostsSectionState();
+}
+
+class _HomePostsSectionState extends ConsumerState<HomePostsSection> {
+  String _selectedTag = 'All';
+  bool _refreshing = false;
 
   void _openCreatePost(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const CreateFeedPostPage()),
     );
+  }
+
+  Future<void> _refreshPosts() async {
+    if (_refreshing) return;
+    setState(() => _refreshing = true);
+    await ref.read(feedPostsProvider.notifier).load();
+    if (!mounted) return;
+    setState(() => _refreshing = false);
   }
 
   void _openComments(BuildContext context, FeedPost post) {
@@ -33,7 +58,6 @@ class HomePostsSection extends ConsumerWidget {
 
   Future<void> _confirmDelete(
     BuildContext context,
-    WidgetRef ref,
     FeedPost post,
     String currentUid,
   ) async {
@@ -82,9 +106,12 @@ class HomePostsSection extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final posts = ref.watch(feedPostsProvider);
     final currentUid = resolveStorageUserId();
+    final visiblePosts = _selectedTag == 'All'
+        ? posts
+        : posts.where((p) => p.tag == _selectedTag).toList(growable: false);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -103,6 +130,24 @@ class HomePostsSection extends ConsumerWidget {
                   ),
                 ),
               ),
+              IconButton(
+                tooltip: 'Refresh feed',
+                onPressed: _refreshing ? null : _refreshPosts,
+                icon: _refreshing
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Styles.primaryLight,
+                        ),
+                      )
+                    : const Icon(
+                        Icons.refresh_rounded,
+                        size: 20,
+                        color: Styles.textSecondary,
+                      ),
+              ),
               TextButton.icon(
                 onPressed: () => _openCreatePost(context),
                 icon: const Icon(
@@ -120,7 +165,35 @@ class HomePostsSection extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          if (posts.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final tag in _feedFilterTags)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(tag),
+                        selected: _selectedTag == tag,
+                        selectedColor: Styles.primary,
+                        backgroundColor: Styles.surface,
+                        labelStyle: TextStyle(
+                          color: _selectedTag == tag
+                              ? Styles.textPrimary
+                              : Styles.textSecondary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        onSelected: (_) => setState(() => _selectedTag = tag),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 10),
           if (posts.isEmpty)
             Container(
               width: double.infinity,
@@ -159,8 +232,38 @@ class HomePostsSection extends ConsumerWidget {
                 ],
               ),
             )
+          else if (visiblePosts.isEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Styles.surface,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: Styles.border),
+              ),
+              child: Column(
+                children: [
+                  Text(
+                    'No $_selectedTag posts yet',
+                    style: const TextStyle(
+                      color: Styles.textPrimary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    onPressed: () => setState(() => _selectedTag = 'All'),
+                    child: const Text(
+                      'Show all posts',
+                      style: TextStyle(color: Styles.primaryLight),
+                    ),
+                  ),
+                ],
+              ),
+            )
           else
-            for (final post in posts)
+            for (final post in visiblePosts)
               _FeedPostCard(
                 post: post,
                 isLiked: post.isLikedBy(currentUid),
@@ -170,7 +273,7 @@ class HomePostsSection extends ConsumerWidget {
                     .read(feedPostsProvider.notifier)
                     .toggleLike(post.id, userId: currentUid),
                 onComment: () => _openComments(context, post),
-                onDelete: () => _confirmDelete(context, ref, post, currentUid),
+                onDelete: () => _confirmDelete(context, post, currentUid),
               ),
         ],
       ),
