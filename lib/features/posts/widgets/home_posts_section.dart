@@ -36,6 +36,14 @@ class _HomePostsSectionState extends ConsumerState<HomePostsSection> {
     );
   }
 
+  void _openEditPost(BuildContext context, FeedPost post) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => CreateFeedPostPage(existing: post),
+      ),
+    );
+  }
+
   Future<void> _refreshPosts() async {
     if (_refreshing) return;
     setState(() => _refreshing = true);
@@ -267,12 +275,13 @@ class _HomePostsSectionState extends ConsumerState<HomePostsSection> {
               _FeedPostCard(
                 post: post,
                 isLiked: post.isLikedBy(currentUid),
-                canDelete:
+                isOwner:
                     post.authorId.isNotEmpty && post.authorId == currentUid,
                 onLike: () => ref
                     .read(feedPostsProvider.notifier)
                     .toggleLike(post.id, userId: currentUid),
                 onComment: () => _openComments(context, post),
+                onEdit: () => _openEditPost(context, post),
                 onDelete: () => _confirmDelete(context, post, currentUid),
               ),
         ],
@@ -440,17 +449,19 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
 class _FeedPostCard extends StatelessWidget {
   final FeedPost post;
   final bool isLiked;
-  final bool canDelete;
+  final bool isOwner;
   final VoidCallback onLike;
   final VoidCallback onComment;
+  final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   const _FeedPostCard({
     required this.post,
     required this.isLiked,
-    required this.canDelete,
+    required this.isOwner,
     required this.onLike,
     required this.onComment,
+    required this.onEdit,
     required this.onDelete,
   });
 
@@ -538,7 +549,16 @@ class _FeedPostCard extends StatelessWidget {
                   ),
                 ),
               ),
-              if (canDelete)
+              if (isOwner) ...[
+                IconButton(
+                  tooltip: 'Edit ${post.title}',
+                  icon: const Icon(
+                    Icons.edit_outlined,
+                    color: Styles.textMuted,
+                    size: 19,
+                  ),
+                  onPressed: onEdit,
+                ),
                 IconButton(
                   tooltip: 'Delete ${post.title}',
                   icon: const Icon(
@@ -548,6 +568,7 @@ class _FeedPostCard extends StatelessWidget {
                   ),
                   onPressed: onDelete,
                 ),
+              ],
             ],
           ),
           const SizedBox(height: 12),

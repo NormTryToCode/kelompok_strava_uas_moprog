@@ -21,8 +21,13 @@ const List<String> _postTags = [
 
 class CreateFeedPostPage extends ConsumerStatefulWidget {
   final String? initialImagePath;
+  final FeedPost? existing;
 
-  const CreateFeedPostPage({super.key, this.initialImagePath});
+  const CreateFeedPostPage({
+    super.key,
+    this.initialImagePath,
+    this.existing,
+  });
 
   @override
   ConsumerState<CreateFeedPostPage> createState() => _CreateFeedPostPageState();
@@ -30,12 +35,18 @@ class CreateFeedPostPage extends ConsumerStatefulWidget {
 
 class _CreateFeedPostPageState extends ConsumerState<CreateFeedPostPage> {
   final _formKey = GlobalKey<FormState>();
-  final _title = TextEditingController();
-  final _caption = TextEditingController();
+  late final TextEditingController _title =
+      TextEditingController(text: widget.existing?.title ?? '');
+  late final TextEditingController _caption =
+      TextEditingController(text: widget.existing?.caption ?? '');
   final _picker = ImagePicker();
-  late String? _imagePath = widget.initialImagePath;
-  String _selectedTag = _postTags.first;
+  late String? _imagePath =
+      widget.existing?.imagePath ?? widget.initialImagePath;
+  late String _selectedTag =
+      _postTags.contains(widget.existing?.tag) ? widget.existing!.tag : _postTags.first;
   bool _saving = false;
+
+  bool get _isEditing => widget.existing != null;
 
   @override
   void dispose() {
@@ -45,6 +56,7 @@ class _CreateFeedPostPageState extends ConsumerState<CreateFeedPostPage> {
   }
 
   String _resolveAuthorName() {
+    if (_isEditing) return widget.existing!.authorName;
     try {
       final user = FirebaseAuth.instance.currentUser;
       final name = user?.displayName?.trim();
@@ -56,6 +68,7 @@ class _CreateFeedPostPageState extends ConsumerState<CreateFeedPostPage> {
   }
 
   String? _resolveAuthorPhoto() {
+    if (_isEditing) return widget.existing!.authorPhotoUrl;
     try {
       final url = FirebaseAuth.instance.currentUser?.photoURL?.trim();
       if (url != null && url.isNotEmpty) return url;
@@ -101,27 +114,50 @@ class _CreateFeedPostPageState extends ConsumerState<CreateFeedPostPage> {
     if (_saving || !_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
 
-    final post = FeedPost(
-      id: 'post_${DateTime.now().microsecondsSinceEpoch}',
-      authorId: resolveStorageUserId(),
-      authorName: _resolveAuthorName(),
-      authorPhotoUrl: _resolveAuthorPhoto(),
-      title: _title.text.trim(),
-      caption: _caption.text.trim(),
-      tag: _selectedTag,
-      imagePath: _imagePath,
-      createdAt: DateTime.now(),
-    );
+    final existing = widget.existing;
+    final post = existing != null
+        ? FeedPost(
+            id: existing.id,
+            authorId: existing.authorId,
+            authorName: existing.authorName,
+            authorPhotoUrl: existing.authorPhotoUrl,
+            title: _title.text.trim(),
+            caption: _caption.text.trim(),
+            tag: _selectedTag,
+            imagePath: _imagePath,
+            createdAt: existing.createdAt,
+            likes: existing.likes,
+            isLiked: existing.isLiked,
+            likedBy: existing.likedBy,
+            comments: existing.comments,
+          )
+        : FeedPost(
+            id: 'post_${DateTime.now().microsecondsSinceEpoch}',
+            authorId: resolveStorageUserId(),
+            authorName: _resolveAuthorName(),
+            authorPhotoUrl: _resolveAuthorPhoto(),
+            title: _title.text.trim(),
+            caption: _caption.text.trim(),
+            tag: _selectedTag,
+            imagePath: _imagePath,
+            createdAt: DateTime.now(),
+          );
 
     await ref.read(feedPostsProvider.notifier).create(post);
-    ref.read(notificationsProvider.notifier).addNotification(
-          title: 'New post published',
-          body: post.title,
-        );
+    if (!_isEditing) {
+      ref.read(notificationsProvider.notifier).addNotification(
+            title: 'New post published',
+            body: post.title,
+          );
+    }
 
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Post published to Home feed')),
+      SnackBar(
+        content: Text(
+          _isEditing ? 'Post updated' : 'Post published to Home feed',
+        ),
+      ),
     );
     Navigator.of(context).maybePop(post);
   }
@@ -131,7 +167,10 @@ class _CreateFeedPostPageState extends ConsumerState<CreateFeedPostPage> {
     final author = _resolveAuthorName();
     return Scaffold(
       backgroundColor: Styles.canvas,
-      appBar: const AppHeader(title: 'Create Post', showBackButton: true),
+      appBar: AppHeader(
+        title: _isEditing ? 'Edit Post' : 'Create Post',
+        showBackButton: true,
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -367,9 +406,14 @@ class _CreateFeedPostPageState extends ConsumerState<CreateFeedPostPage> {
                   minimumSize: const Size.fromHeight(52),
                   shape: const StadiumBorder(),
                 ),
-                icon: const Icon(Icons.send_rounded, size: 18),
+                icon: Icon(
+                  _isEditing ? Icons.check_rounded : Icons.send_rounded,
+                  size: 18,
+                ),
                 label: Text(
-                  _saving ? 'Publishing...' : 'Publish Post',
+                  _saving
+                      ? (_isEditing ? 'Saving...' : 'Publishing...')
+                      : (_isEditing ? 'Save Changes' : 'Publish Post'),
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
