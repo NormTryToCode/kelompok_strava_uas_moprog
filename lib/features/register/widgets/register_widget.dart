@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/auth/auth_providers.dart';
 import 'package:kelompok_strava_uas_moprog/features/auth/auth_service.dart';
 import 'package:kelompok_strava_uas_moprog/features/auth/widgets/auth_card.dart';
@@ -10,6 +9,7 @@ import 'package:kelompok_strava_uas_moprog/features/auth/widgets/auth_primary_bu
 import 'package:kelompok_strava_uas_moprog/features/auth/widgets/google_auth_button.dart';
 import 'package:kelompok_strava_uas_moprog/features/login/login_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/register/widgets/register_credentials_fields.dart';
+import 'package:kelompok_strava_uas_moprog/features/register/widgets/register_terms_sheet.dart';
 import 'package:kelompok_strava_uas_moprog/shared/widgets/checkbox_widget.dart';
 
 class RegisterWidget extends ConsumerStatefulWidget {
@@ -61,77 +61,7 @@ class _RegisterWidgetState extends ConsumerState<RegisterWidget> {
     );
   }
 
-  void _showTermsSheet() {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Styles.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Stride Terms & Services',
-                style: TextStyle(
-                  color: Styles.textPrimary,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 10),
-              const Text(
-                'By creating a Stride account, you agree to:',
-                style: TextStyle(
-                  color: Styles.textSecondary,
-                  fontSize: 14,
-                  height: 1.45,
-                ),
-              ),
-              const SizedBox(height: 12),
-              const Padding(
-                padding: EdgeInsets.only(bottom: 6),
-                child: Text(
-                  '• Provide accurate account details and keep your credentials secure.',
-                  style: TextStyle(color: Styles.textPrimary, fontSize: 14),
-                ),
-              ),
-              const Padding(
-                padding: EdgeInsets.only(bottom: 6),
-                child: Text(
-                  '• Allow Stride to store your activity logs, GPS routes, and profile preferences in Firebase.',
-                  style: TextStyle(color: Styles.textPrimary, fontSize: 14),
-                ),
-              ),
-              const Padding(
-                padding: EdgeInsets.only(bottom: 6),
-                child: Text(
-                  '• Follow community guidelines when posting in clubs and challenges.',
-                  style: TextStyle(color: Styles.textPrimary, fontSize: 14),
-                ),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () => Navigator.of(sheetContext).pop(),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Styles.primary,
-                    foregroundColor: Styles.textPrimary,
-                  ),
-                  child: const Text('Close'),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  void _showTermsSheet() => RegisterTermsSheet.show(context);
 
   Future<void> _handleRegister() async {
     FocusScope.of(context).unfocus();
