@@ -19,7 +19,7 @@ class TrophyCaseView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final trophiesAsync = ref.watch(trophyListProvider);
-    final int currentActivities = ref.watch(runSessionsProvider);
+    final int currentActivities = ref.watch(totalActivitiesCountProvider);
     final Set<String> claimedIds = ref.watch(claimedTrophiesProvider);
 
     return Column(
