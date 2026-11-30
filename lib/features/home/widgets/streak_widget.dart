@@ -24,31 +24,49 @@ class _StreakWidgetState extends State<StreakWidget> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(
-                  Icons.local_fire_department_rounded,
-                  size: 60,
-                  color: Styles.primaryLight,
-                ),
-                const SizedBox(height: 20),
-                const Text(
-                  'Weekly Activity',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Styles.textPrimary,
+                SizedBox(
+                  width: 100,
+                  height: 100,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      SizedBox(
+                        width: 100,
+                        height: 100,
+                        child: CircularProgressIndicator(
+                          value: 7 / 7,
+                          strokeWidth: 9,
+                          backgroundColor: Styles.border,
+                          valueColor: const AlwaysStoppedAnimation(
+                            Styles.primaryLight,
+                          ),
+                          strokeCap: StrokeCap.round,
+                        ),
+                      ),
+                      const Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.local_fire_department_rounded,
+                            size: 35,
+                            color: Styles.primaryLight,
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 8),
-                const Text(
-                  '5 of 7 days active',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Styles.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
+    const SizedBox(height: 16),
+    const Text(
+      'Weekly Activity',
+      style: TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.bold,
+        color: Styles.textPrimary,
+      ),
+    ),
+  ],
+),          ),
         ),
 
         const SizedBox(width: 12),
