@@ -9,6 +9,7 @@ import 'package:kelompok_strava_uas_moprog/features/auth/widgets/auth_primary_bu
 import 'package:kelompok_strava_uas_moprog/features/auth/widgets/google_auth_button.dart';
 import 'package:kelompok_strava_uas_moprog/features/login/login_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/register/widgets/register_credentials_fields.dart';
+import 'package:kelompok_strava_uas_moprog/features/register/widgets/register_secondary_actions.dart';
 import 'package:kelompok_strava_uas_moprog/features/register/widgets/register_terms_sheet.dart';
 import 'package:kelompok_strava_uas_moprog/shared/widgets/checkbox_widget.dart';
 
@@ -155,27 +156,8 @@ class _RegisterWidgetState extends ConsumerState<RegisterWidget> {
                     onPressed: _isBusy ? null : _handleGoogleRegister,
                   ),
                   const SizedBox(height: 16),
-                  OutlinedButton(
-                    onPressed: _isBusy ? null : _goToLogin,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      backgroundColor: Colors.white.withValues(alpha: 0.08),
-                      side: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.45),
-                        width: 1.2,
-                      ),
-                      minimumSize: const Size(double.infinity, 44),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: const Text(
-                      "Already have an account? Login",
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                  RegisterSecondaryActions(
+                    onLoginTap: _isBusy ? null : _goToLogin,
                   ),
                 ],
               ),
