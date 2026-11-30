@@ -9,7 +9,7 @@ import 'package:kelompok_strava_uas_moprog/features/auth/widgets/auth_or_divider
 import 'package:kelompok_strava_uas_moprog/features/auth/widgets/auth_primary_button.dart';
 import 'package:kelompok_strava_uas_moprog/features/auth/widgets/google_auth_button.dart';
 import 'package:kelompok_strava_uas_moprog/features/login/login_page.dart';
-import 'package:kelompok_strava_uas_moprog/shared/widgets/auth_text_field.dart';
+import 'package:kelompok_strava_uas_moprog/features/register/widgets/register_credentials_fields.dart';
 import 'package:kelompok_strava_uas_moprog/shared/widgets/checkbox_widget.dart';
 
 class RegisterWidget extends ConsumerStatefulWidget {
@@ -31,9 +31,6 @@ class _RegisterWidgetState extends ConsumerState<RegisterWidget> {
   bool _agreedToTerms = false;
 
   bool get _isBusy => _isRegisterLoading || _isGoogleLoading;
-
-  static final _emailRegex =
-      RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
 
   @override
   void dispose() {
@@ -192,70 +189,12 @@ class _RegisterWidgetState extends ConsumerState<RegisterWidget> {
                     subtitle: 'Start your first step with us.',
                   ),
                   const SizedBox(height: 24),
-                  AuthTextField(
-                    controller: _emailController,
-                    hintText: "Email (e.g. cake@gmail.com)",
-                    prefixIcon: Icons.email_outlined,
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.email],
-                    validator: (value) {
-                      final email = value?.trim() ?? '';
-                      if (email.isEmpty) return 'Please enter your email';
-                      if (!_emailRegex.hasMatch(email)) {
-                        return 'Please enter a valid email address';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 14),
-                  AuthTextField(
-                    controller: _nameController,
-                    hintText: "Full Name",
-                    prefixIcon: Icons.person_outline,
-                    autofillHints: const [AutofillHints.name],
-                    validator: (value) {
-                      if ((value?.trim() ?? '').isEmpty) {
-                        return 'Please enter your full name';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 14),
-                  AuthTextField(
-                    controller: _passwordController,
-                    hintText: "Password",
-                    prefixIcon: Icons.lock_outline,
-                    isPassword: true,
-                    autofillHints: const [AutofillHints.newPassword],
-                    validator: (value) {
-                      final password = value ?? '';
-                      if (password.isEmpty) return 'Please enter a password';
-                      if (password.length < 6) {
-                        return 'Password must be at least 6 characters';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 14),
-                  AuthTextField(
-                    controller: _confirmPasswordController,
-                    hintText: "Confirm Password",
-                    prefixIcon: Icons.lock_reset_outlined,
-                    isPassword: true,
-                    textInputAction: TextInputAction.done,
-                    autofillHints: const [AutofillHints.newPassword],
-                    onFieldSubmitted: (_) {
-                      if (!_isBusy) _handleRegister();
-                    },
-                    validator: (value) {
-                      if ((value ?? '').isEmpty) {
-                        return 'Please confirm your password';
-                      }
-                      if (value != _passwordController.text) {
-                        return 'Passwords do not match';
-                      }
-                      return null;
-                    },
+                  RegisterCredentialsFields(
+                    emailController: _emailController,
+                    nameController: _nameController,
+                    passwordController: _passwordController,
+                    confirmPasswordController: _confirmPasswordController,
+                    onSubmitted: _isBusy ? null : _handleRegister,
                   ),
                   const SizedBox(height: 6),
                   Theme(
