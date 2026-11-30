@@ -17,7 +17,10 @@ class RecordMotivationWidget extends StatelessWidget {
         child: 
           Column(
             children: [
-              Text("No gym equiment? No problem", style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold,)),
+              Text("No gym equiment? No problem", 
+                style: TextStyle(
+                  fontSize: 28, 
+                  fontWeight: FontWeight.bold,)),
             ],
           )
         ),

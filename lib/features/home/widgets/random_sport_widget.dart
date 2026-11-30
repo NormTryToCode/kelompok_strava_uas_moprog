@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
-import 'package:kelompok_strava_uas_moprog/features/home/data/daily_challenge_target_data.dart';
 import 'package:kelompok_strava_uas_moprog/features/home/data/gamble_activity_data.dart';
 
 class RandomSportWidget extends StatefulWidget {
@@ -17,7 +16,7 @@ class _RandomSportWidgetState extends State<RandomSportWidget> {
   @override
   void initState() {
     super.initState();
-    currentSport = getRandomSport(); // Pick random sport on load
+    currentSport = getRandomSport(); 
   }
 
   @override
@@ -57,7 +56,9 @@ class _RandomSportWidgetState extends State<RandomSportWidget> {
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 ),
               child: Text("Choose For Me", 
-                  style: TextStyle(fontWeight: FontWeight.bold)))
+                  style: TextStyle(fontWeight: FontWeight.bold)
+                  )
+              )
             ]
           )
         ),

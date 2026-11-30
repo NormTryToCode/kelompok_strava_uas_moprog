@@ -76,8 +76,14 @@ class HomePage extends StatelessWidget {
               child: StreakChartWidget(),
             ),
             DailyStatsSection(),
-            RandomSportWidget(),
-            RecordMotivationWidget(),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: RandomSportWidget(),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: RecordMotivationWidget(),
+            ),
             BadgesSection(),
             HomePostsSection(),
           ],
