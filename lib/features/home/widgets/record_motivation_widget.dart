@@ -1,19 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
-import 'package:kelompok_strava_uas_moprog/features/home/widgets/looping_image_widget.dart';
-import 'package:kelompok_strava_uas_moprog/features/map/map_page.dart';
-import 'package:kelompok_strava_uas_moprog/features/record/record_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/home/data/motivation_quotes_data.dart';
+import 'package:kelompok_strava_uas_moprog/features/home/widgets/looping_image_widget.dart';
+import 'package:kelompok_strava_uas_moprog/shell/main_shell.dart';
 
-class RecordMotivationWidget extends StatelessWidget {
+class RecordMotivationWidget extends ConsumerWidget {
   const RecordMotivationWidget({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Center(
       child: Container(
         width: 350,
-        height: 350,
         decoration: Styles.cardDecoration(
           withGlow: true,
           borderColor: Styles.borderStrong,
@@ -21,6 +20,7 @@ class RecordMotivationWidget extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 12,
             children: [
@@ -41,8 +41,8 @@ class RecordMotivationWidget extends StatelessWidget {
                       children: [
                         Text(
                           getRandomRecordMotivation(),
-                          style: TextStyle(
-                            fontSize: 24,
+                          style: const TextStyle(
+                            fontSize: 22,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -53,64 +53,56 @@ class RecordMotivationWidget extends StatelessWidget {
                             color: Colors.grey,
                           ),
                         ),
-                        Row(
-                        spacing: 5,
-                        children: [
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Styles.primary,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 12,
-                              ),
-                              elevation: 4,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                side: const BorderSide(
-                                  color: Colors.white24,
-                                  width: 1,
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Styles.primary,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 12,
+                                ),
+                                elevation: 4,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  side: const BorderSide(
+                                    color: Colors.white24,
+                                    width: 1,
+                                  ),
                                 ),
                               ),
+                              onPressed: () {
+                                ref.read(mainTabProvider.notifier).setTab(2);
+                              },
+                              child: const Text("Let's Go!"),
                             ),
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => const Record(),
+                            ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Styles.primary,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 12,
                                 ),
-                              );
-                            },
-                            child: const Text("Let's Go!"),
-                          ),
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Styles.primary,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 12,
-                              ),
-                              elevation: 4,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                side: const BorderSide(
-                                  color: Colors.white24,
-                                  width: 1,
+                                elevation: 4,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  side: const BorderSide(
+                                    color: Colors.white24,
+                                    width: 1,
+                                  ),
                                 ),
                               ),
+                              onPressed: () {
+                                ref.read(mainTabProvider.notifier).setTab(1);
+                              },
+                              child: const Text("Look Around"),
                             ),
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => const MapPage(),
-                                ),
-                              );
-                            },
-                            child: const Text("Look Around"),
-                          ),
-                        ],)
+                          ],
+                        ),
                       ],
                     ),
                   ),
