@@ -32,8 +32,8 @@ class ProfilePhotoCropScreen extends StatefulWidget {
 }
 
 class _ProfilePhotoCropScreenState extends State<ProfilePhotoCropScreen>
-  with SingleTickerProviderStateMixin {
-    ui.Image? _decodedImage;
+    with SingleTickerProviderStateMixin {
+  ui.Image? _decodedImage;
 
   Rect _initialImageRect = Rect.zero;
   Rect _imageRect = Rect.zero;
@@ -198,7 +198,7 @@ class _ProfilePhotoCropScreenState extends State<ProfilePhotoCropScreen>
 
     if (rawNewLeft > screenBounds.right - clampedCrop.width) {
       final double overflowRight =
-        rawNewLeft - (screenBounds.right - clampedCrop.width);
+          rawNewLeft - (screenBounds.right - clampedCrop.width);
       final double availableRight = math.max(
         0.0,
         _imageRect.right - clampedCrop.right,
@@ -215,7 +215,7 @@ class _ProfilePhotoCropScreenState extends State<ProfilePhotoCropScreen>
 
     if (rawNewTop > screenBounds.bottom - clampedCrop.height) {
       final double overflowBottom =
-        rawNewTop - (screenBounds.bottom - clampedCrop.height);
+          rawNewTop - (screenBounds.bottom - clampedCrop.height);
       final double availableBottom = math.max(
         0.0,
         _imageRect.bottom - clampedCrop.bottom,
@@ -249,11 +249,11 @@ class _ProfilePhotoCropScreenState extends State<ProfilePhotoCropScreen>
 
     final Offset p = details.localPosition;
     final double minAllowedSide = allowedBounds.width < allowedBounds.height
-      ? allowedBounds.width
-      : allowedBounds.height;
+        ? allowedBounds.width
+        : allowedBounds.height;
     final double effectiveMinSize = minAllowedSide < _minCropSize
-      ? minAllowedSide
-      : _minCropSize;
+        ? minAllowedSide
+        : _minCropSize;
 
     Rect nextRect = r;
 
@@ -286,8 +286,9 @@ class _ProfilePhotoCropScreenState extends State<ProfilePhotoCropScreen>
         final double maxW = allowedBounds.right - r.left;
         final double maxH = allowedBounds.bottom - r.top;
         final double maxSize = maxW < maxH ? maxW : maxH;
-        final double safeMin =
-          effectiveMinSize <= maxSize ? effectiveMinSize : maxSize;
+        final double safeMin = effectiveMinSize <= maxSize
+            ? effectiveMinSize
+            : maxSize;
         final double dx = p.dx - r.left;
         final double dy = p.dy - r.top;
         final double size = (dx > dy ? dx : dy).clamp(safeMin, maxSize);
@@ -298,8 +299,9 @@ class _ProfilePhotoCropScreenState extends State<ProfilePhotoCropScreen>
         final double maxW = r.right - allowedBounds.left;
         final double maxH = r.bottom - allowedBounds.top;
         final double maxSize = maxW < maxH ? maxW : maxH;
-        final double safeMin =
-          effectiveMinSize <= maxSize ? effectiveMinSize : maxSize;
+        final double safeMin = effectiveMinSize <= maxSize
+            ? effectiveMinSize
+            : maxSize;
         final double dx = r.right - p.dx;
         final double dy = r.bottom - p.dy;
         final double size = (dx > dy ? dx : dy).clamp(safeMin, maxSize);
@@ -310,8 +312,9 @@ class _ProfilePhotoCropScreenState extends State<ProfilePhotoCropScreen>
         final double maxW = allowedBounds.right - r.left;
         final double maxH = r.bottom - allowedBounds.top;
         final double maxSize = maxW < maxH ? maxW : maxH;
-        final double safeMin =
-          effectiveMinSize <= maxSize ? effectiveMinSize : maxSize;
+        final double safeMin = effectiveMinSize <= maxSize
+            ? effectiveMinSize
+            : maxSize;
         final double dx = p.dx - r.left;
         final double dy = r.bottom - p.dy;
         final double size = (dx > dy ? dx : dy).clamp(safeMin, maxSize);
@@ -322,8 +325,9 @@ class _ProfilePhotoCropScreenState extends State<ProfilePhotoCropScreen>
         final double maxW = r.right - allowedBounds.left;
         final double maxH = allowedBounds.bottom - r.top;
         final double maxSize = maxW < maxH ? maxW : maxH;
-        final double safeMin =
-          effectiveMinSize <= maxSize ? effectiveMinSize : maxSize;
+        final double safeMin = effectiveMinSize <= maxSize
+            ? effectiveMinSize
+            : maxSize;
         final double dx = r.right - p.dx;
         final double dy = p.dy - r.top;
         final double size = (dx > dy ? dx : dy).clamp(safeMin, maxSize);
@@ -333,10 +337,11 @@ class _ProfilePhotoCropScreenState extends State<ProfilePhotoCropScreen>
       case _CropDragMode.right:
         final double maxW = allowedBounds.right - r.left;
         final double maxSize = maxW < allowedBounds.height
-          ? maxW
-          : allowedBounds.height;
-        final double safeMin =
-          effectiveMinSize <= maxSize ? effectiveMinSize : maxSize;
+            ? maxW
+            : allowedBounds.height;
+        final double safeMin = effectiveMinSize <= maxSize
+            ? effectiveMinSize
+            : maxSize;
         final double size = (p.dx - r.left).clamp(safeMin, maxSize);
         final double newTop = (r.center.dy - size / 2).clamp(
           allowedBounds.top,
@@ -348,10 +353,11 @@ class _ProfilePhotoCropScreenState extends State<ProfilePhotoCropScreen>
       case _CropDragMode.left:
         final double maxW = r.right - allowedBounds.left;
         final double maxSize = maxW < allowedBounds.height
-          ? maxW
-          : allowedBounds.height;
-        final double safeMin =
-          effectiveMinSize <= maxSize ? effectiveMinSize : maxSize;
+            ? maxW
+            : allowedBounds.height;
+        final double safeMin = effectiveMinSize <= maxSize
+            ? effectiveMinSize
+            : maxSize;
         final double size = (r.right - p.dx).clamp(safeMin, maxSize);
         final double newTop = (r.center.dy - size / 2).clamp(
           allowedBounds.top,
@@ -363,10 +369,11 @@ class _ProfilePhotoCropScreenState extends State<ProfilePhotoCropScreen>
       case _CropDragMode.bottom:
         final double maxH = allowedBounds.bottom - r.top;
         final double maxSize = maxH < allowedBounds.width
-          ? maxH
-          : allowedBounds.width;
-        final double safeMin =
-          effectiveMinSize <= maxSize ? effectiveMinSize : maxSize;
+            ? maxH
+            : allowedBounds.width;
+        final double safeMin = effectiveMinSize <= maxSize
+            ? effectiveMinSize
+            : maxSize;
         final double size = (p.dy - r.top).clamp(safeMin, maxSize);
         final double newLeft = (r.center.dx - size / 2).clamp(
           allowedBounds.left,
@@ -378,10 +385,11 @@ class _ProfilePhotoCropScreenState extends State<ProfilePhotoCropScreen>
       case _CropDragMode.top:
         final double maxH = r.bottom - allowedBounds.top;
         final double maxSize = maxH < allowedBounds.width
-          ? maxH
-          : allowedBounds.width;
-        final double safeMin =
-          effectiveMinSize <= maxSize ? effectiveMinSize : maxSize;
+            ? maxH
+            : allowedBounds.width;
+        final double safeMin = effectiveMinSize <= maxSize
+            ? effectiveMinSize
+            : maxSize;
         final double size = (r.bottom - p.dy).clamp(safeMin, maxSize);
         final double newLeft = (r.center.dx - size / 2).clamp(
           allowedBounds.left,
@@ -408,23 +416,23 @@ class _ProfilePhotoCropScreenState extends State<ProfilePhotoCropScreen>
     });
 
     if (finishedMode == _CropDragMode.none ||
-      finishedMode == _CropDragMode.move) {
-        return;
+        finishedMode == _CropDragMode.move) {
+      return;
     }
 
     if (currentCrop == null || _baseCropRect == Rect.zero) return;
     if ((currentCrop.width - _dragStartCropRect.width).abs() <
-      _resizeThreshold) {
-        return;
+        _resizeThreshold) {
+      return;
     }
 
     final double minAllowedScale = _initialImageRect.width / _imageRect.width;
     final double maxAllowedScale =
-      (_initialImageRect.width * _maxZoomFactor) / _imageRect.width;
+        (_initialImageRect.width * _maxZoomFactor) / _imageRect.width;
 
     final bool isShrinkingBox = currentCrop.width < _baseCropRect.width;
     final bool isImageCurrentlyZoomedIn =
-      _imageRect.width > _initialImageRect.width + 1.0;
+        _imageRect.width > _initialImageRect.width + 1.0;
 
     if (!isShrinkingBox && !isImageCurrentlyZoomedIn) {
       return;
@@ -438,27 +446,29 @@ class _ProfilePhotoCropScreenState extends State<ProfilePhotoCropScreen>
       );
     } else {
       final double maxViewportSide =
-        math.min(_lastViewportSize.width, _lastViewportSize.height) -
-        (_screenOuterMargin * 2);
+          math.min(_lastViewportSize.width, _lastViewportSize.height) -
+          (_screenOuterMargin * 2);
       final double outwardSpan = math.max(
         24.0,
         maxViewportSide - _baseCropRect.width,
       );
       final double rawProgress =
-        ((currentCrop.width - _baseCropRect.width) / outwardSpan).clamp(
-          0.0,
-          1.0,
-      );
+          ((currentCrop.width - _baseCropRect.width) / outwardSpan).clamp(
+            0.0,
+            1.0,
+          );
       final double fastOutProgress = (rawProgress * 1.4).clamp(0.0, 1.0);
       scale = ui.lerpDouble(1.0, minAllowedScale, fastOutProgress)!;
     }
 
     if ((scale - 1.0).abs() < 0.01) return;
 
-    final double nextLeft = _baseCropRect.center.dx +
-      (_imageRect.left - currentCrop.center.dx) * scale;
-    final double nextTop = _baseCropRect.center.dy +
-      (_imageRect.top - currentCrop.center.dy) * scale;
+    final double nextLeft =
+        _baseCropRect.center.dx +
+        (_imageRect.left - currentCrop.center.dx) * scale;
+    final double nextTop =
+        _baseCropRect.center.dy +
+        (_imageRect.top - currentCrop.center.dy) * scale;
     final double nextWidth = _imageRect.width * scale;
     final double nextHeight = _imageRect.height * scale;
 
@@ -573,7 +583,7 @@ class _ProfilePhotoCropScreenState extends State<ProfilePhotoCropScreen>
 
       final Directory appDir = await getApplicationDocumentsDirectory();
       final String fileName =
-        'profile_avatar_${DateTime.now().millisecondsSinceEpoch}.png';
+          'profile_avatar_${DateTime.now().millisecondsSinceEpoch}.png';
       final File croppedFile = File('${appDir.path}/$fileName');
 
       await croppedFile.writeAsBytes(
@@ -620,8 +630,8 @@ class _ProfilePhotoCropScreenState extends State<ProfilePhotoCropScreen>
                     children: [
                       GestureDetector(
                         onTap: _isCropping
-                          ? null
-                          : () => Navigator.of(context).pop(),
+                            ? null
+                            : () => Navigator.of(context).pop(),
                         child: Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
@@ -660,37 +670,37 @@ class _ProfilePhotoCropScreenState extends State<ProfilePhotoCropScreen>
                     ],
                   ),
                   _isCropping
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: Styles.primaryLight,
-                        ),
-                      )
-                    : TextButton(
-                        style: TextButton.styleFrom(
-                          backgroundColor: Styles.surfaceHighlight,
-                          foregroundColor: Styles.primaryLight,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 7,
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: Styles.primaryLight,
                           ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            side: const BorderSide(color: Styles.primary),
+                        )
+                      : TextButton(
+                          style: TextButton.styleFrom(
+                            backgroundColor: Styles.surfaceHighlight,
+                            foregroundColor: Styles.primaryLight,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 7,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              side: const BorderSide(color: Styles.primary),
+                            ),
+                          ),
+                          onPressed: _cropAndSaveImage,
+                          child: const Text(
+                            'APPLY',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.6,
+                            ),
                           ),
                         ),
-                        onPressed: _cropAndSaveImage,
-                        child: const Text(
-                          'APPLY',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.6,
-                          ),
-                        ),
-                      ),
                 ],
               ),
             ),
@@ -698,45 +708,45 @@ class _ProfilePhotoCropScreenState extends State<ProfilePhotoCropScreen>
               child: Container(
                 color: Colors.black,
                 child: _decodedImage == null
-                  ? const Center(
-                      child: CircularProgressIndicator(
-                        color: Styles.primaryLight,
-                      ),
-                    )
-                  : LayoutBuilder(
-                      builder:
-                        (BuildContext context, BoxConstraints constraints) {
-                          final Size viewportSize = Size(
-                            constraints.maxWidth,
-                            constraints.maxHeight,
-                          );
-                        _syncLayoutBounds(viewportSize);
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: Styles.primaryLight,
+                        ),
+                      )
+                    : LayoutBuilder(
+                        builder:
+                            (BuildContext context, BoxConstraints constraints) {
+                              final Size viewportSize = Size(
+                                constraints.maxWidth,
+                                constraints.maxHeight,
+                              );
+                              _syncLayoutBounds(viewportSize);
 
-                        return GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onPanStart: _handlePanStart,
-                          onPanUpdate: _handlePanUpdate,
-                          onPanEnd: _handlePanEnd,
-                          child: Stack(
-                            children: [
-                              Positioned.fromRect(
-                                rect: _imageRect,
-                                child: RawImage(
-                                  image: _decodedImage,
-                                  fit: BoxFit.fill,
+                              return GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onPanStart: _handlePanStart,
+                                onPanUpdate: _handlePanUpdate,
+                                onPanEnd: _handlePanEnd,
+                                child: Stack(
+                                  children: [
+                                    Positioned.fromRect(
+                                      rect: _imageRect,
+                                      child: RawImage(
+                                        image: _decodedImage,
+                                        fit: BoxFit.fill,
+                                      ),
+                                    ),
+                                    if (_cropRect != null)
+                                      PhotoCropOverlay(
+                                        cropRect: _cropRect!,
+                                        isDragging:
+                                            _dragMode != _CropDragMode.none,
+                                      ),
+                                  ],
                                 ),
-                              ),
-                              if (_cropRect != null)
-                                PhotoCropOverlay(
-                                  cropRect: _cropRect!,
-                                  isDragging:
-                                    _dragMode != _CropDragMode.none,
-                                ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
+                              );
+                            },
+                      ),
               ),
             ),
             Container(

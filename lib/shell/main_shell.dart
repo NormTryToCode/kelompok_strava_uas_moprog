@@ -6,6 +6,7 @@ import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/groups_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/home/home_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/map/map_page.dart';
+import 'package:kelompok_strava_uas_moprog/features/profile/overview/providers/profile_activity_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/profile/profile_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/record_page.dart';
 import 'package:kelompok_strava_uas_moprog/shared/widgets/app_footer.dart';
@@ -67,12 +68,18 @@ class _MainShellState extends ConsumerState<MainShell> {
   Widget build(BuildContext context) {
     final currentIndex = ref.watch(mainTabProvider);
     final tabNotifier = ref.read(mainTabProvider.notifier);
-    final canPopApp = currentIndex == 0 && !tabNotifier.hasHistory;
+    final profileScreen = ref.watch(
+      profileNavigationProvider.select((s) => s.activeScreen),
+    );
+    final isInProfileSubScreen =
+        currentIndex == 4 && profileScreen != ProfileSubScreen.overview;
+    final canPopApp =
+        currentIndex == 0 && !tabNotifier.hasHistory && !isInProfileSubScreen;
 
     return PopScope(
       canPop: canPopApp,
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
+        if (didPop || isInProfileSubScreen) return;
         tabNotifier.goBack();
       },
       child: Scaffold(

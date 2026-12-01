@@ -14,9 +14,7 @@ class GearCategoryPickerSheet extends StatelessWidget {
       decoration: const BoxDecoration(
         color: Styles.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.card)),
-        border: Border(
-          top: BorderSide(color: Styles.borderStrong, width: 1.2),
-        ),
+        border: Border(top: BorderSide(color: Styles.borderStrong, width: 1.2)),
       ),
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
       child: Column(
@@ -49,8 +47,8 @@ class GearCategoryPickerSheet extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 6),
               child: Material(
                 color: isSelected
-                  ? Styles.surfaceHighlight.withValues(alpha: 0.75)
-                  : Colors.transparent,
+                    ? Styles.surfaceHighlight.withValues(alpha: 0.75)
+                    : Colors.transparent,
                 borderRadius: BorderRadius.circular(Radii.chip),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(Radii.chip),
@@ -64,8 +62,8 @@ class GearCategoryPickerSheet extends StatelessWidget {
                       borderRadius: BorderRadius.circular(Radii.chip),
                       border: Border.all(
                         color: isSelected
-                          ? Styles.primary.withValues(alpha: 0.6)
-                          : Colors.transparent,
+                            ? Styles.primary.withValues(alpha: 0.6)
+                            : Colors.transparent,
                       ),
                     ),
                     child: Row(
@@ -74,8 +72,8 @@ class GearCategoryPickerSheet extends StatelessWidget {
                           category.icon,
                           size: 22,
                           color: isSelected
-                            ? Styles.primaryLight
-                            : Styles.textSecondary,
+                              ? Styles.primaryLight
+                              : Styles.textSecondary,
                         ),
                         const SizedBox(width: 14),
                         Expanded(
@@ -84,11 +82,11 @@ class GearCategoryPickerSheet extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: isSelected
-                                ? FontWeight.w700
-                                : FontWeight.w500,
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
                               color: isSelected
-                                ? Styles.primaryLight
-                                : Styles.textPrimary,
+                                  ? Styles.primaryLight
+                                  : Styles.textPrimary,
                             ),
                           ),
                         ),
@@ -122,7 +120,7 @@ class DefaultSportsFilterSheet extends StatefulWidget {
 
   @override
   State<DefaultSportsFilterSheet> createState() =>
-    _DefaultSportsFilterSheetState();
+      _DefaultSportsFilterSheetState();
 }
 
 class _DefaultSportsFilterSheetState extends State<DefaultSportsFilterSheet> {
@@ -138,15 +136,13 @@ class _DefaultSportsFilterSheetState extends State<DefaultSportsFilterSheet> {
   Widget build(BuildContext context) {
     final List<String> allSports = widget.category.defaultSportsOptions;
     final bool isAllSelected =
-      allSports.isNotEmpty && _selected.length == allSports.length;
+        allSports.isNotEmpty && _selected.length == allSports.length;
 
     return Container(
       decoration: const BoxDecoration(
         color: Styles.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.card)),
-        border: Border(
-          top: BorderSide(color: Styles.borderStrong, width: 1.2),
-        ),
+        border: Border(top: BorderSide(color: Styles.borderStrong, width: 1.2)),
       ),
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
       child: Column(
@@ -216,8 +212,8 @@ class _DefaultSportsFilterSheetState extends State<DefaultSportsFilterSheet> {
                     padding: const EdgeInsets.only(bottom: 4),
                     child: Material(
                       color: checked
-                        ? Styles.surfaceHighlight.withValues(alpha: 0.55)
-                        : Colors.transparent,
+                          ? Styles.surfaceHighlight.withValues(alpha: 0.55)
+                          : Colors.transparent,
                       borderRadius: BorderRadius.circular(Radii.chip),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(Radii.chip),
@@ -241,8 +237,8 @@ class _DefaultSportsFilterSheetState extends State<DefaultSportsFilterSheet> {
                                 widget.category.icon,
                                 size: 21,
                                 color: checked
-                                  ? Styles.primaryLight
-                                  : Styles.textSecondary,
+                                    ? Styles.primaryLight
+                                    : Styles.textSecondary,
                               ),
                               const SizedBox(width: 14),
                               Expanded(
@@ -251,8 +247,8 @@ class _DefaultSportsFilterSheetState extends State<DefaultSportsFilterSheet> {
                                   style: TextStyle(
                                     fontSize: 15.5,
                                     fontWeight: checked
-                                      ? FontWeight.w600
-                                      : FontWeight.w400,
+                                        ? FontWeight.w600
+                                        : FontWeight.w400,
                                     color: Styles.textPrimary,
                                   ),
                                 ),
@@ -260,12 +256,12 @@ class _DefaultSportsFilterSheetState extends State<DefaultSportsFilterSheet> {
                               const SizedBox(width: 8),
                               Icon(
                                 checked
-                                  ? Icons.check_box_rounded
-                                  : Icons.check_box_outline_blank_rounded,
+                                    ? Icons.check_box_rounded
+                                    : Icons.check_box_outline_blank_rounded,
                                 size: 23,
                                 color: checked
-                                  ? Styles.primaryLight
-                                  : Styles.textSecondary,
+                                    ? Styles.primaryLight
+                                    : Styles.textSecondary,
                               ),
                             ],
                           ),
@@ -319,7 +315,7 @@ class _DefaultSportsFilterSheetState extends State<DefaultSportsFilterSheet> {
                       ),
                     ),
                     onPressed: () =>
-                      Navigator.of(context).pop(_selected.toList()),
+                        Navigator.of(context).pop(_selected.toList()),
                     child: Text(
                       'Apply (${_selected.length})',
                       style: const TextStyle(
@@ -356,9 +352,7 @@ class GearSubTypeSheet extends StatelessWidget {
       decoration: const BoxDecoration(
         color: Styles.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.card)),
-        border: Border(
-          top: BorderSide(color: Styles.borderStrong, width: 1.2),
-        ),
+        border: Border(top: BorderSide(color: Styles.borderStrong, width: 1.2)),
       ),
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
       child: Column(
@@ -394,8 +388,8 @@ class GearSubTypeSheet extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 4),
                     child: Material(
                       color: isSelected
-                        ? Styles.surfaceHighlight.withValues(alpha: 0.7)
-                        : Colors.transparent,
+                          ? Styles.surfaceHighlight.withValues(alpha: 0.7)
+                          : Colors.transparent,
                       borderRadius: BorderRadius.circular(Radii.chip),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(Radii.chip),
@@ -414,22 +408,22 @@ class GearSubTypeSheet extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: isSelected
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
                                     color: isSelected
-                                      ? Styles.primaryLight
-                                      : Styles.textPrimary,
+                                        ? Styles.primaryLight
+                                        : Styles.textPrimary,
                                   ),
                                 ),
                               ),
                               const SizedBox(width: 10),
                               Icon(
                                 isSelected
-                                  ? Icons.radio_button_checked
-                                  : Icons.radio_button_off,
+                                    ? Icons.radio_button_checked
+                                    : Icons.radio_button_off,
                                 color: isSelected
-                                  ? Styles.primaryLight
-                                  : Styles.textSecondary,
+                                    ? Styles.primaryLight
+                                    : Styles.textSecondary,
                               ),
                             ],
                           ),
@@ -465,9 +459,7 @@ class GearDistanceLimitSheet extends StatelessWidget {
       decoration: const BoxDecoration(
         color: Styles.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.card)),
-        border: Border(
-          top: BorderSide(color: Styles.borderStrong, width: 1.2),
-        ),
+        border: Border(top: BorderSide(color: Styles.borderStrong, width: 1.2)),
       ),
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
       child: Column(
@@ -505,8 +497,8 @@ class GearDistanceLimitSheet extends StatelessWidget {
           const SizedBox(height: 14),
           Material(
             color: selectedKm == null
-              ? Styles.surfaceHighlight.withValues(alpha: 0.6)
-              : Colors.transparent,
+                ? Styles.surfaceHighlight.withValues(alpha: 0.6)
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(Radii.chip),
             child: InkWell(
               borderRadius: BorderRadius.circular(Radii.chip),
@@ -525,11 +517,11 @@ class GearDistanceLimitSheet extends StatelessWidget {
                         fontSize: 15.5,
                         fontStyle: FontStyle.italic,
                         fontWeight: selectedKm == null
-                          ? FontWeight.w700
-                          : FontWeight.w500,
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                         color: selectedKm == null
-                          ? Styles.primaryLight
-                          : Styles.textSecondary,
+                            ? Styles.primaryLight
+                            : Styles.textSecondary,
                       ),
                     ),
                     if (selectedKm == null)
@@ -553,8 +545,8 @@ class GearDistanceLimitSheet extends StatelessWidget {
                   final bool isSelected = selectedKm == km;
                   return Material(
                     color: isSelected
-                      ? Styles.surfaceHighlight.withValues(alpha: 0.65)
-                      : Colors.transparent,
+                        ? Styles.surfaceHighlight.withValues(alpha: 0.65)
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(Radii.chip),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(Radii.chip),
@@ -572,11 +564,11 @@ class GearDistanceLimitSheet extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: isSelected
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
                                 color: isSelected
-                                  ? Styles.primaryLight
-                                  : Styles.textPrimary,
+                                    ? Styles.primaryLight
+                                    : Styles.textPrimary,
                               ),
                             ),
                             if (isSelected)

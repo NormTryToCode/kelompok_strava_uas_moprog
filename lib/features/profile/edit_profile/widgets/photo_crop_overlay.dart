@@ -138,4 +138,3 @@ class _CropOverlayPainter extends CustomPainter {
         oldDelegate.isDragging != isDragging;
   }
 }
-

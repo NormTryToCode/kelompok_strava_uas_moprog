@@ -1,7 +1,9 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+
 import '../../overview/providers/profile_activity_provider.dart';
 import '../../shared/utils/profile_page_route.dart';
 import '../models/trophy_badge.dart';
@@ -11,17 +13,16 @@ import '../screens/trophy_detail_screen.dart';
 class TrophyCard extends ConsumerWidget {
   final TrophyBadge badge;
 
-  const TrophyCard({
-    super.key,
-    required this.badge,
-  });
+  const TrophyCard({super.key, required this.badge});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final int currentActivities = ref.watch(totalActivitiesCountProvider);
-    final bool isClaimed = ref.watch(claimedTrophiesProvider).contains(badge.id);
+    final bool isClaimed = ref
+        .watch(claimedTrophiesProvider)
+        .contains(badge.id);
     final bool isUnlocked =
-      isClaimed || (currentActivities >= badge.requiredActivities);
+        isClaimed || (currentActivities >= badge.requiredActivities);
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -64,15 +65,15 @@ class TrophyCard extends ConsumerWidget {
                           fontSize: 12,
                           fontWeight: FontWeight.w900,
                           color: isUnlocked
-                            ? Styles.canvas
-                            : Styles.textSecondary,
+                              ? Styles.canvas
+                              : Styles.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 1),
                       Icon(
                         isUnlocked
-                          ? Icons.emoji_events_rounded
-                          : Icons.lock_outline_rounded,
+                            ? Icons.emoji_events_rounded
+                            : Icons.lock_outline_rounded,
                         size: 21,
                         color: isUnlocked ? Styles.canvas : Styles.primaryLight,
                       ),
@@ -98,7 +99,9 @@ class TrophyCard extends ConsumerWidget {
             ),
             const SizedBox(height: 3),
             Text(
-              isUnlocked ? badge.tier.toUpperCase() : '$currentActivities/${badge.requiredActivities}',
+              isUnlocked
+                  ? badge.tier.toUpperCase()
+                  : '$currentActivities/${badge.requiredActivities}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

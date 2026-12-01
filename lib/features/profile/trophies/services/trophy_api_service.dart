@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import '../models/trophy_badge.dart';
 
 const String _strideMilestonesJson = '''
@@ -34,8 +35,8 @@ List<TrophyBadge> parseTrophyBadges(String responseBody) {
   final parsed = jsonDecode(responseBody) as Map<String, dynamic>;
 
   return (parsed['milestones'] as List<dynamic>)
-    .map<TrophyBadge>(
-      (json) => TrophyBadge.fromJson(json as Map<String, dynamic>),
-    )
-    .toList();
+      .map<TrophyBadge>(
+        (json) => TrophyBadge.fromJson(json as Map<String, dynamic>),
+      )
+      .toList();
 }

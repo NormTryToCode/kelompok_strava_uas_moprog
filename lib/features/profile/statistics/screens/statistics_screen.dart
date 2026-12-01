@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/activity/activity_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/activity/models/manual_activity.dart';
+
 import '../../edit_profile/providers/athlete_profile_provider.dart';
 import '../models/sport_statistics_data.dart';
 import '../providers/sport_statistics_provider.dart';
@@ -13,10 +14,7 @@ import '../widgets/statistics_summary_card.dart';
 class StatisticsView extends ConsumerStatefulWidget {
   final VoidCallback onBack;
 
-  const StatisticsView({
-    super.key,
-    required this.onBack,
-  });
+  const StatisticsView({super.key, required this.onBack});
 
   @override
   ConsumerState<StatisticsView> createState() => _StatisticsViewState();
@@ -29,8 +27,8 @@ class _StatisticsViewState extends ConsumerState<StatisticsView> {
     if (sportIndex == 0) return type == ActivityType.ride;
     if (sportIndex == 1) {
       return type == ActivityType.run ||
-        type == ActivityType.walk ||
-        type == ActivityType.hike;
+          type == ActivityType.walk ||
+          type == ActivityType.hike;
     }
     return type == ActivityType.swim;
   }
@@ -38,16 +36,18 @@ class _StatisticsViewState extends ConsumerState<StatisticsView> {
   @override
   Widget build(BuildContext context) {
     final SportSessionsState sessionsState = ref.watch(sportStatisticsProvider);
-    final double athleteWeightKg =
-      ref.watch(athleteProfileProvider).parsedWeightKg;
-    final int activeSessionCount =
-      sessionsState.sessionsForSport(_selectedSportIndex);
+    final double athleteWeightKg = ref
+        .watch(athleteProfileProvider)
+        .parsedWeightKg;
+    final int activeSessionCount = sessionsState.sessionsForSport(
+      _selectedSportIndex,
+    );
 
     final List<ManualActivity> matchedActivities = ref
-      .watch(activityProvider)
-      .items
-      .where((item) => _matchesSport(item.type, _selectedSportIndex))
-      .toList();
+        .watch(activityProvider)
+        .items
+        .where((item) => _matchesSport(item.type, _selectedSportIndex))
+        .toList();
 
     final double loggedDistanceKm = matchedActivities.fold<double>(
       0.0,
@@ -62,8 +62,8 @@ class _StatisticsViewState extends ConsumerState<StatisticsView> {
       sportIndex: _selectedSportIndex,
       weeklySessions: activeSessionCount,
       historicalBaseSessions: (_selectedSportIndex == 0)
-        ? 6
-        : (_selectedSportIndex == 1)
+          ? 6
+          : (_selectedSportIndex == 1)
           ? 10
           : 4,
       athleteWeightKg: athleteWeightKg,
@@ -137,20 +137,20 @@ class _StatisticsViewState extends ConsumerState<StatisticsView> {
                 StatisticsSummaryCard(
                   stats: stats,
                   onDecrement: () => ref
-                    .read(sportStatisticsProvider.notifier)
-                    .setSportSessions(
-                      _selectedSportIndex,
-                      activeSessionCount - 1,
-                    ),
+                      .read(sportStatisticsProvider.notifier)
+                      .setSportSessions(
+                        _selectedSportIndex,
+                        activeSessionCount - 1,
+                      ),
                   onReset: () => ref
-                    .read(sportStatisticsProvider.notifier)
-                    .setSportSessions(_selectedSportIndex, 0),
+                      .read(sportStatisticsProvider.notifier)
+                      .setSportSessions(_selectedSportIndex, 0),
                   onIncrement: () => ref
-                    .read(sportStatisticsProvider.notifier)
-                    .setSportSessions(
-                      _selectedSportIndex,
-                      activeSessionCount + 1,
-                    ),
+                      .read(sportStatisticsProvider.notifier)
+                      .setSportSessions(
+                        _selectedSportIndex,
+                        activeSessionCount + 1,
+                      ),
                 ),
                 StatisticsSectionTable(
                   sectionTitle: 'WEEKLY CADENCE',

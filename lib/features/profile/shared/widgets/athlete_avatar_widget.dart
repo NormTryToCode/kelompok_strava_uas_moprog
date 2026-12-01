@@ -1,5 +1,7 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
+
 import 'custom_image_network.dart';
 
 class AthleteAvatarWidget extends StatelessWidget {

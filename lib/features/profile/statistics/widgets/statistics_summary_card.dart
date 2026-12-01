@@ -1,8 +1,10 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/extensions/int_extensions.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+
 import '../../gear/providers/athlete_gear_provider.dart';
 import '../models/sport_statistics_data.dart';
 
@@ -80,8 +82,8 @@ class StatisticsSummaryCard extends StatelessWidget {
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     color: stats.allTimeTotalSessions > 0
-                                      ? Styles.success
-                                      : Styles.textSecondary,
+                                        ? Styles.success
+                                        : Styles.textSecondary,
                                   ),
                                 ),
                                 const SizedBox(width: 6),
@@ -93,8 +95,8 @@ class StatisticsSummaryCard extends StatelessWidget {
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w700,
                                       color: stats.allTimeTotalSessions > 0
-                                        ? Styles.success
-                                        : Styles.textSecondary,
+                                          ? Styles.success
+                                          : Styles.textSecondary,
                                     ),
                                   ),
                                 ),
@@ -106,8 +108,9 @@ class StatisticsSummaryCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       Consumer(
                         builder: (context, ref, child) {
-                          final int activeGearCount =
-                            ref.watch(activeGearCountProvider);
+                          final int activeGearCount = ref.watch(
+                            activeGearCountProvider,
+                          );
                           return Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 11.0,
@@ -162,8 +165,8 @@ class StatisticsSummaryCard extends StatelessWidget {
                                 shape: BoxShape.circle,
                                 gradient: Styles.radialGlow(
                                   color: goalSurpassed
-                                    ? Styles.success
-                                    : Styles.primary,
+                                      ? Styles.success
+                                      : Styles.primary,
                                   intensity: 0.28,
                                 ),
                               ),
@@ -195,8 +198,8 @@ class StatisticsSummaryCard extends StatelessWidget {
                                     fontWeight: FontWeight.w800,
                                     letterSpacing: 0.8,
                                     color: goalSurpassed
-                                      ? Styles.success
-                                      : Styles.primaryLight,
+                                        ? Styles.success
+                                        : Styles.primaryLight,
                                   ),
                                 ),
                               ],
@@ -212,25 +215,25 @@ class StatisticsSummaryCard extends StatelessWidget {
                               icon: Icons.route_rounded,
                               label: 'Season Volume',
                               value:
-                                '${stats.yearlyDistanceText} / ${stats.annualTargetDistance.withThousands} ${stats.distanceUnit}',
+                                  '${stats.yearlyDistanceText} / ${stats.annualTargetDistance.withThousands} ${stats.distanceUnit}',
                             ),
                             const SizedBox(height: 8),
                             _GaugeStatPill(
                               icon: Icons.local_fire_department_rounded,
                               label: 'Energy Burn',
                               value:
-                                '${stats.estimatedCaloriesBurned.withThousands} kcal',
+                                  '${stats.estimatedCaloriesBurned.withThousands} kcal',
                             ),
                             const SizedBox(height: 8),
                             _GaugeStatPill(
                               icon: goalSurpassed
-                                ? Icons.verified_rounded
-                                : Icons.flag_outlined,
+                                  ? Icons.verified_rounded
+                                  : Icons.flag_outlined,
                               label: 'Target Status',
                               value: stats.remainingTargetText,
                               valueColor: goalSurpassed
-                                ? Styles.success
-                                : Styles.primaryLight,
+                                  ? Styles.success
+                                  : Styles.primaryLight,
                             ),
                           ],
                         ),
@@ -405,8 +408,9 @@ class _AnnualTargetGaugePainter extends CustomPainter {
     canvas.drawCircle(center, radius, trackPaint);
 
     final Paint tickPaint = Paint()
-      ..color = (completed ? Styles.success : Styles.primaryLight)
-        .withValues(alpha: 0.28)
+      ..color = (completed ? Styles.success : Styles.primaryLight).withValues(
+        alpha: 0.28,
+      )
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.4;
 
@@ -436,8 +440,8 @@ class _AnnualTargetGaugePainter extends CustomPainter {
         startAngle: -math.pi / 2,
         endAngle: 3 * math.pi / 2,
         colors: completed
-          ? const [Styles.primary, Styles.success, Styles.primaryLight]
-          : const [Styles.primaryDark, Styles.primary, Styles.primaryLight],
+            ? const [Styles.primary, Styles.success, Styles.primaryLight]
+            : const [Styles.primaryDark, Styles.primary, Styles.primaryLight],
       ).createShader(arcRect)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 8.5
@@ -455,6 +459,6 @@ class _AnnualTargetGaugePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _AnnualTargetGaugePainter oldDelegate) {
     return oldDelegate.progress != progress ||
-      oldDelegate.completed != completed;
+        oldDelegate.completed != completed;
   }
 }

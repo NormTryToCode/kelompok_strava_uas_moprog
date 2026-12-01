@@ -36,10 +36,7 @@ class ProfilePhotoDialog extends StatelessWidget {
             const SizedBox(height: 4),
             const Text(
               'Choose how you want to capture your athlete portrait.',
-              style: TextStyle(
-                fontSize: 13,
-                color: Styles.textSecondary,
-              ),
+              style: TextStyle(fontSize: 13, color: Styles.textSecondary),
             ),
             const SizedBox(height: 16),
             _PhotoActionTile(
@@ -90,10 +87,7 @@ class _PhotoActionTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(Radii.field),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 14.0,
-            vertical: 13.0,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 13.0),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(Radii.field),
             border: Border.all(color: Styles.borderStrong),

@@ -101,8 +101,8 @@ class BestEffortsWidget extends StatelessWidget {
                               Icons.flag_rounded,
                               size: 18,
                               color: weeklyGoalRatio >= 1.0
-                                ? Styles.success
-                                : Styles.primaryLight,
+                                  ? Styles.success
+                                  : Styles.primaryLight,
                             ),
                           ],
                         ),
@@ -202,7 +202,7 @@ class BestEffortsWidget extends StatelessWidget {
     }
 
     const List<({String day, double height, String tag, bool highlight})>
-        weekBars = [
+    weekBars = [
       (day: 'M', height: 0.16, tag: '', highlight: false),
       (day: 'T', height: 0.36, tag: '1.8k', highlight: false),
       (day: 'W', height: 0.18, tag: '', highlight: false),
@@ -279,8 +279,8 @@ class BestEffortsWidget extends StatelessWidget {
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w700,
                                     color: item.highlight
-                                      ? Styles.primaryLight
-                                      : Styles.textSecondary,
+                                        ? Styles.primaryLight
+                                        : Styles.textSecondary,
                                   ),
                                 ),
                               ),
@@ -289,22 +289,22 @@ class BestEffortsWidget extends StatelessWidget {
                               height: 66 * item.height,
                               decoration: BoxDecoration(
                                 gradient: item.highlight
-                                  ? Styles.linearGradient(
-                                    colors: const [
-                                        Styles.primaryLight,
-                                        Styles.primary,
-                                      ],
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                    )
-                                  : null,
+                                    ? Styles.linearGradient(
+                                        colors: const [
+                                          Styles.primaryLight,
+                                          Styles.primary,
+                                        ],
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                      )
+                                    : null,
                                 color: item.highlight
-                                  ? null
-                                  : Styles.surfaceHighlight,
+                                    ? null
+                                    : Styles.surfaceHighlight,
                                 borderRadius: BorderRadius.circular(8),
                                 boxShadow: item.highlight
-                                  ? Styles.glow(intensity: 0.35, blur: 10)
-                                  : null,
+                                    ? Styles.glow(intensity: 0.35, blur: 10)
+                                    : null,
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -313,11 +313,11 @@ class BestEffortsWidget extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: item.highlight
-                                  ? FontWeight.w800
-                                  : FontWeight.w500,
+                                    ? FontWeight.w800
+                                    : FontWeight.w500,
                                 color: item.highlight
-                                  ? Styles.textPrimary
-                                  : Styles.textSecondary,
+                                    ? Styles.textPrimary
+                                    : Styles.textSecondary,
                               ),
                             ),
                           ],

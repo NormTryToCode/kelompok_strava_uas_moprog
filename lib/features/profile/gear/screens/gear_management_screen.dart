@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/extensions/int_extensions.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+
 import '../../shared/utils/profile_page_route.dart';
 import '../models/athlete_gear.dart';
 import '../providers/athlete_gear_provider.dart';
@@ -12,10 +13,7 @@ import 'retired_gear_screen.dart';
 class GearManagementView extends ConsumerStatefulWidget {
   final VoidCallback onBack;
 
-  const GearManagementView({
-    super.key,
-    required this.onBack,
-  });
+  const GearManagementView({super.key, required this.onBack});
 
   @override
   ConsumerState<GearManagementView> createState() => _GearManagementViewState();
@@ -27,9 +25,7 @@ class _GearManagementViewState extends ConsumerState<GearManagementView> {
   void _openAddGearScreen(BuildContext context) {
     Navigator.of(context).push(
       buildProfileRoute(
-        GearFormScreen(
-          initialCategory: _selectedFilter ?? GearCategory.bike,
-        ),
+        GearFormScreen(initialCategory: _selectedFilter ?? GearCategory.bike),
       ),
     );
   }
@@ -54,25 +50,25 @@ class _GearManagementViewState extends ConsumerState<GearManagementView> {
   }
 
   void _openRetiredScreen(BuildContext context, GearCategory category) {
-    Navigator.of(context).push(
-      buildProfileRoute(RetiredGearScreen(category: category)),
-    );
+    Navigator.of(context)
+        .push(buildProfileRoute(RetiredGearScreen(category: category)));
   }
 
   @override
   Widget build(BuildContext context) {
     final List<AthleteGear> allGear = ref.watch(athleteGearProvider);
     final int activeTotal = allGear.where((g) => !g.isRetired).length;
-    final int attentionCount =
-      allGear.where((g) => !g.isRetired && g.isReplacementDue).length;
+    final int attentionCount = allGear
+        .where((g) => !g.isRetired && g.isReplacementDue)
+        .length;
     final double totalTrackedKm = allGear.fold<double>(
       0.0,
       (sum, item) => sum + item.currentDistanceKm,
     );
 
     final List<GearCategory> visibleCategories = _selectedFilter != null
-      ? [_selectedFilter!]
-      : GearCategory.values;
+        ? [_selectedFilter!]
+        : GearCategory.values;
 
     final bool filteredHasItems = visibleCategories.any(
       (cat) => allGear.any((g) => g.category == cat),
@@ -155,288 +151,284 @@ class _GearManagementViewState extends ConsumerState<GearManagementView> {
         const Divider(height: 1, color: Styles.border),
         Expanded(
           child: allGear.isEmpty
-            ? _EmptyGearState(
-                onAddGear: () => _openAddGearScreen(context),
-              )
-            : ListView(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
-                children: [
-                  _VaultTelemetryHero(
-                    activeCount: activeTotal,
-                    totalKm: totalTrackedKm,
-                    attentionCount: attentionCount,
-                  ),
-                  const SizedBox(height: 14),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        _CategoryFilterPill(
-                          label: 'All ($activeTotal)',
-                          icon: Icons.grid_view_rounded,
-                          isSelected: _selectedFilter == null,
-                          onTap: () {
-                            setState(() => _selectedFilter = null);
-                          },
-                        ),
-                        ...GearCategory.values.map((category) {
-                          final int count = allGear
-                            .where(
-                              (g) =>
-                                g.category == category && !g.isRetired,
-                            )
-                            .length;
-                          return Padding(
-                            padding: const EdgeInsets.only(left: 8),
-                            child: _CategoryFilterPill(
-                              label: '${category.pluralLabel} ($count)',
-                              icon: category.icon,
-                              isSelected: _selectedFilter == category,
-                              onTap: () {
-                                setState(() => _selectedFilter = category);
-                              },
-                            ),
-                          );
-                        }),
-                      ],
+              ? _EmptyGearState(onAddGear: () => _openAddGearScreen(context))
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+                  children: [
+                    _VaultTelemetryHero(
+                      activeCount: activeTotal,
+                      totalKm: totalTrackedKm,
+                      attentionCount: attentionCount,
                     ),
-                  ),
-                  const SizedBox(height: 18),
-                  if (!filteredHasItems && _selectedFilter != null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 28,
-                      ),
-                      decoration: Styles.cardDecoration(radius: Radii.card),
-                      child: Column(
+                    const SizedBox(height: 14),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
                         children: [
-                          Icon(
-                            _selectedFilter!.icon,
-                            size: 38,
-                            color: Styles.primaryLight,
+                          _CategoryFilterPill(
+                            label: 'All ($activeTotal)',
+                            icon: Icons.grid_view_rounded,
+                            isSelected: _selectedFilter == null,
+                            onTap: () {
+                              setState(() => _selectedFilter = null);
+                            },
                           ),
-                          const SizedBox(height: 10),
-                          Text(
-                            'No ${_selectedFilter!.pluralLabel} Registered',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: Styles.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Register your ${_selectedFilter!.label.toLowerCase()} to track mileage and wear-life.',
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: Styles.textSecondary,
-                            ),
-                          ),
+                          ...GearCategory.values.map((category) {
+                            final int count = allGear
+                                .where(
+                                  (g) => g.category == category && !g.isRetired,
+                                )
+                                .length;
+                            return Padding(
+                              padding: const EdgeInsets.only(left: 8),
+                              child: _CategoryFilterPill(
+                                label: '${category.pluralLabel} ($count)',
+                                icon: category.icon,
+                                isSelected: _selectedFilter == category,
+                                onTap: () {
+                                  setState(() => _selectedFilter = category);
+                                },
+                              ),
+                            );
+                          }),
                         ],
                       ),
                     ),
-                  ...visibleCategories.map((category) {
-                    final activeInCat = allGear
-                      .where(
-                        (g) => g.category == category && !g.isRetired,
-                      )
-                      .toList();
-                    final retiredInCat = allGear
-                      .where(
-                        (g) => g.category == category && g.isRetired,
-                      )
-                      .toList();
-
-                    if (activeInCat.isEmpty && retiredInCat.isEmpty) {
-                      return const SizedBox.shrink();
-                    }
-
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    width: 4,
-                                    height: 14,
-                                    decoration: BoxDecoration(
-                                      gradient: Styles.primaryGradient,
-                                      borderRadius: BorderRadius.circular(2),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Icon(
-                                    category.icon,
-                                    size: 16,
-                                    color: Styles.primaryLight,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    category.sectionHeader,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 1.0,
-                                      color: Styles.primaryLight,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Styles.surfaceElevated,
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color: Styles.borderStrong,
-                                  ),
-                                ),
-                                child: Text(
-                                  '${activeInCat.length} active',
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    color: Styles.textSecondary,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          ...activeInCat.map(
-                            (gear) => Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: _GearVaultCard(
-                                gear: gear,
-                                onTap: () => _openDetailSheet(context, gear),
+                    const SizedBox(height: 18),
+                    if (!filteredHasItems && _selectedFilter != null)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 28,
+                        ),
+                        decoration: Styles.cardDecoration(radius: Radii.card),
+                        child: Column(
+                          children: [
+                            Icon(
+                              _selectedFilter!.icon,
+                              size: 38,
+                              color: Styles.primaryLight,
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              'No ${_selectedFilter!.pluralLabel} Registered',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: Styles.textPrimary,
                               ),
                             ),
-                          ),
-                          if (retiredInCat.isNotEmpty)
-                            Material(
-                              color: Styles.surfaceElevated,
-                              borderRadius:
-                                BorderRadius.circular(Radii.field),
-                              child: InkWell(
-                                borderRadius:
-                                  BorderRadius.circular(Radii.field),
-                                onTap: () =>
-                                  _openRetiredScreen(context, category),
-                                child: Container(
-                                  width: double.infinity,
+                            const SizedBox(height: 4),
+                            Text(
+                              'Register your ${_selectedFilter!.label.toLowerCase()} to track mileage and wear-life.',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Styles.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ...visibleCategories.map((category) {
+                      final activeInCat = allGear
+                          .where((g) => g.category == category && !g.isRetired)
+                          .toList();
+                      final retiredInCat = allGear
+                          .where((g) => g.category == category && g.isRetired)
+                          .toList();
+
+                      if (activeInCat.isEmpty && retiredInCat.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      width: 4,
+                                      height: 14,
+                                      decoration: BoxDecoration(
+                                        gradient: Styles.primaryGradient,
+                                        borderRadius: BorderRadius.circular(2),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Icon(
+                                      category.icon,
+                                      size: 16,
+                                      color: Styles.primaryLight,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      category.sectionHeader,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 1.0,
+                                        color: Styles.primaryLight,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Container(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 13,
+                                    horizontal: 8,
+                                    vertical: 2,
                                   ),
                                   decoration: BoxDecoration(
-                                    borderRadius:
-                                      BorderRadius.circular(Radii.field),
+                                    color: Styles.surfaceElevated,
+                                    borderRadius: BorderRadius.circular(10),
                                     border: Border.all(
                                       color: Styles.borderStrong,
                                     ),
                                   ),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          const Icon(
-                                            Icons.inventory_2_outlined,
-                                            size: 18,
-                                            color: Styles.textSecondary,
-                                          ),
-                                          const SizedBox(width: 10),
-                                          Text(
-                                            '${category.retiredLabel} Archive',
-                                            style: const TextStyle(
-                                              fontSize: 13.5,
-                                              fontWeight: FontWeight.w600,
-                                              color: Styles.textSecondary,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      Row(
-                                        children: [
-                                          Container(
-                                            padding:
-                                              const EdgeInsets.symmetric(
-                                                horizontal: 8,
-                                                vertical: 2,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: Styles.surfaceHighlight,
-                                              borderRadius:
-                                                BorderRadius.circular(8),
-                                            ),
-                                            child: Text(
-                                              '${retiredInCat.length}',
-                                              style: const TextStyle(
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w800,
-                                                color: Styles.primaryLight,
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 4),
-                                          const Icon(
-                                            Icons.chevron_right_rounded,
-                                            color: Styles.textSecondary,
-                                          ),
-                                        ],
-                                      ),
-                                    ],
+                                  child: Text(
+                                    '${activeInCat.length} active',
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: Styles.textSecondary,
+                                    ),
                                   ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            ...activeInCat.map(
+                              (gear) => Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: _GearVaultCard(
+                                  gear: gear,
+                                  onTap: () => _openDetailSheet(context, gear),
                                 ),
                               ),
                             ),
-                        ],
-                      ),
-                    );
-                  }),
-                  const SizedBox(height: 6),
-                  SizedBox(
-                    width: double.infinity,
-                    child: Container(
-                      decoration: Styles.buttonDecoration(
-                        radius: Radii.button,
-                        withGlow: true,
-                      ),
-                      child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.transparent,
-                          shadowColor: Colors.transparent,
-                          foregroundColor: Styles.canvas,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(Radii.button),
-                          ),
+                            if (retiredInCat.isNotEmpty)
+                              Material(
+                                color: Styles.surfaceElevated,
+                                borderRadius: BorderRadius.circular(
+                                  Radii.field,
+                                ),
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(
+                                    Radii.field,
+                                  ),
+                                  onTap: () =>
+                                      _openRetiredScreen(context, category),
+                                  child: Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 13,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(
+                                        Radii.field,
+                                      ),
+                                      border: Border.all(
+                                        color: Styles.borderStrong,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            const Icon(
+                                              Icons.inventory_2_outlined,
+                                              size: 18,
+                                              color: Styles.textSecondary,
+                                            ),
+                                            const SizedBox(width: 10),
+                                            Text(
+                                              '${category.retiredLabel} Archive',
+                                              style: const TextStyle(
+                                                fontSize: 13.5,
+                                                fontWeight: FontWeight.w600,
+                                                color: Styles.textSecondary,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        Row(
+                                          children: [
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 8,
+                                                    vertical: 2,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color: Styles.surfaceHighlight,
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                              ),
+                                              child: Text(
+                                                '${retiredInCat.length}',
+                                                style: const TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w800,
+                                                  color: Styles.primaryLight,
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 4),
+                                            const Icon(
+                                              Icons.chevron_right_rounded,
+                                              color: Styles.textSecondary,
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
-                        onPressed: () => _openAddGearScreen(context),
-                        icon: const Icon(Icons.add_circle_outline_rounded),
-                        label: const Text(
-                          'Register New Equipment',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
+                      );
+                    }),
+                    const SizedBox(height: 6),
+                    SizedBox(
+                      width: double.infinity,
+                      child: Container(
+                        decoration: Styles.buttonDecoration(
+                          radius: Radii.button,
+                          withGlow: true,
+                        ),
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            shadowColor: Colors.transparent,
+                            foregroundColor: Styles.canvas,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(Radii.button),
+                            ),
+                          ),
+                          onPressed: () => _openAddGearScreen(context),
+                          icon: const Icon(Icons.add_circle_outline_rounded),
+                          label: const Text(
+                            'Register New Equipment',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
         ),
       ],
     );
@@ -505,7 +497,7 @@ class _VaultTelemetryHero extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: (hasAlert ? Styles.danger : Styles.success)
-                          .withValues(alpha: 0.16),
+                            .withValues(alpha: 0.16),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: hasAlert ? Styles.danger : Styles.success,
@@ -516,16 +508,16 @@ class _VaultTelemetryHero extends StatelessWidget {
                         children: [
                           Icon(
                             hasAlert
-                              ? Icons.warning_amber_rounded
-                              : Icons.verified_rounded,
+                                ? Icons.warning_amber_rounded
+                                : Icons.verified_rounded,
                             size: 13,
                             color: hasAlert ? Styles.danger : Styles.success,
                           ),
                           const SizedBox(width: 4),
                           Text(
                             hasAlert
-                              ? '$attentionCount Replace Due'
-                              : 'All Optimal',
+                                ? '$attentionCount Replace Due'
+                                : 'All Optimal',
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
@@ -685,7 +677,9 @@ class _EmptyGearState extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Styles.surfaceElevated,
                 shape: BoxShape.circle,
-                border: Border.all(color: Styles.primary.withValues(alpha: 0.5)),
+                border: Border.all(
+                  color: Styles.primary.withValues(alpha: 0.5),
+                ),
                 boxShadow: Styles.glow(intensity: 0.3, blur: 24),
               ),
               child: const Icon(
@@ -736,10 +730,7 @@ class _EmptyGearState extends StatelessWidget {
                   icon: const Icon(Icons.add_rounded),
                   label: const Text(
                     'Add First Equipment',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
                   ),
                 ),
               ),
@@ -755,10 +746,7 @@ class _GearVaultCard extends StatelessWidget {
   final AthleteGear gear;
   final VoidCallback onTap;
 
-  const _GearVaultCard({
-    required this.gear,
-    required this.onTap,
-  });
+  const _GearVaultCard({required this.gear, required this.onTap});
 
   Color get _healthColor {
     if (gear.isReplacementDue) return Styles.danger;
@@ -793,8 +781,8 @@ class _GearVaultCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(Radii.card),
             border: Border.all(
               color: gear.isReplacementDue
-                ? Styles.danger.withValues(alpha: 0.6)
-                : Styles.borderStrong,
+                  ? Styles.danger.withValues(alpha: 0.6)
+                  : Styles.borderStrong,
             ),
           ),
           child: Column(
@@ -865,8 +853,8 @@ class _GearVaultCard extends StatelessWidget {
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.6,
                           color: gear.isReplacementDue
-                            ? Styles.danger
-                            : gear.isHighWear
+                              ? Styles.danger
+                              : gear.isHighWear
                               ? Styles.warning
                               : Styles.success,
                         ),
@@ -881,9 +869,9 @@ class _GearVaultCard extends StatelessWidget {
                   builder: (context, constraints) {
                     final double filledWidth =
                         (constraints.maxWidth * wearRatio).clamp(
-                      wearRatio > 0 ? 10.0 : 0.0,
-                      constraints.maxWidth,
-                    );
+                          wearRatio > 0 ? 10.0 : 0.0,
+                          constraints.maxWidth,
+                        );
                     return Container(
                       width: constraints.maxWidth,
                       height: 7,
@@ -918,14 +906,14 @@ class _GearVaultCard extends StatelessWidget {
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
                         color: gear.isReplacementDue
-                          ? Styles.danger
-                          : Styles.textSecondary,
+                            ? Styles.danger
+                            : Styles.textSecondary,
                       ),
                     ),
                     Text(
                       gear.isReplacementDue
-                        ? 'Limit Reached'
-                        : '${gear.remainingDistanceKm!.round()} km left',
+                          ? 'Limit Reached'
+                          : '${gear.remainingDistanceKm!.round()} km left',
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
@@ -944,9 +932,7 @@ class _GearVaultCard extends StatelessWidget {
                       _MetaTag(text: gear.displaySubType),
                     if (gear.category == GearCategory.bike &&
                         gear.weightKg != null)
-                      _MetaTag(
-                        text: '${gear.weightKg!.toStringAsFixed(1)} kg',
-                      ),
+                      _MetaTag(text: '${gear.weightKg!.toStringAsFixed(1)} kg'),
                     if (gear.category == GearCategory.wearable &&
                         gear.batteryHours != null)
                       _MetaTag(text: '${gear.batteryHours}h battery'),
