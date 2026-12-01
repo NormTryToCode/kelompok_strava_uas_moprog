@@ -361,7 +361,7 @@ class _EditClubPageState extends ConsumerState<EditClubPage> {
                     decoration: _inputDecoration(
                       label: 'Vanity URL',
                       hint: 'your-club-name',
-                      prefixText: 'strava.com/clubs/',
+                      prefixText: 'stride.com/clubs/',
                       suffixIcon: _vanityUrlController.text.isEmpty
                           ? null
                           : IconButton(

@@ -68,7 +68,7 @@ class _EventSportSearchSheetBodyState
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
-                  color: Colors.white,
+                  color: Styles.textPrimary,
                 ),
               ),
             ),
@@ -78,14 +78,17 @@ class _EventSportSearchSheetBodyState
                 controller: _controller,
                 onChanged: (value) => setState(() => _query = value),
                 textInputAction: TextInputAction.search,
-                cursorColor: Styles.accent,
-                style: const TextStyle(fontSize: 15, color: Colors.white),
+                cursorColor: Styles.primaryLight,
+                style: const TextStyle(
+                  fontSize: 15,
+                  color: Styles.textPrimary,
+                ),
                 decoration: InputDecoration(
                   hintText: 'Search sport (e.g. Running, Cycling, Yoga)',
-                  hintStyle: const TextStyle(color: Styles.surfaceHighlight),
+                  hintStyle: const TextStyle(color: Styles.textSecondary),
                   prefixIcon: const Icon(
                     Icons.search,
-                    color: Styles.surfaceHighlight,
+                    color: Styles.textSecondary,
                     size: 20,
                   ),
                   suffixIcon: _query.isEmpty
@@ -97,7 +100,7 @@ class _EventSportSearchSheetBodyState
                           },
                           icon: const Icon(
                             Icons.close,
-                            color: Styles.surfaceHighlight,
+                            color: Styles.textSecondary,
                             size: 18,
                           ),
                         ),
@@ -105,20 +108,20 @@ class _EventSportSearchSheetBodyState
                   fillColor: Styles.fieldFill,
                   contentPadding: const EdgeInsets.symmetric(vertical: 12),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Styles.cardBorder),
+                    borderRadius: BorderRadius.circular(Radii.field),
+                    borderSide: const BorderSide(color: Styles.border),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(Radii.field),
                     borderSide: const BorderSide(
-                      color: Styles.accent,
+                      color: Styles.primary,
                       width: 1.4,
                     ),
                   ),
                 ),
               ),
             ),
-            const Divider(height: 1, color: Styles.cardBorder),
+            const Divider(height: 1, color: Styles.divider),
             Expanded(
               child: filtered.isEmpty
                   ? Center(
@@ -126,7 +129,7 @@ class _EventSportSearchSheetBodyState
                         'No sports found for "$_query"',
                         style: const TextStyle(
                           fontSize: 14.5,
-                          color: Styles.surfaceHighlight,
+                          color: Styles.textSecondary,
                         ),
                       ),
                     )
@@ -137,7 +140,7 @@ class _EventSportSearchSheetBodyState
                       separatorBuilder: (_, _) => const Divider(
                         height: 1,
                         indent: 64,
-                        color: Styles.cardBorder,
+                        color: Styles.divider,
                       ),
                       itemBuilder: (_, index) {
                         final sport = filtered[index];
@@ -156,8 +159,8 @@ class _EventSportSearchSheetBodyState
                                   sport.icon,
                                   size: 24,
                                   color: isSelected
-                                      ? Styles.accent
-                                      : Colors.white,
+                                      ? Styles.primaryLight
+                                      : Styles.textPrimary,
                                 ),
                                 const SizedBox(width: 18),
                                 Expanded(
@@ -173,8 +176,8 @@ class _EventSportSearchSheetBodyState
                                               ? FontWeight.w700
                                               : FontWeight.w500,
                                           color: isSelected
-                                              ? Styles.accent
-                                              : Colors.white,
+                                              ? Styles.primaryLight
+                                              : Styles.textPrimary,
                                         ),
                                       ),
                                       if (sport.subsports != null) ...[
@@ -186,7 +189,7 @@ class _EventSportSearchSheetBodyState
                                           style: const TextStyle(
                                             fontSize: 12.5,
                                             height: 1.35,
-                                            color: Styles.surfaceHighlight,
+                                            color: Styles.textSecondary,
                                           ),
                                         ),
                                       ],
@@ -200,8 +203,8 @@ class _EventSportSearchSheetBodyState
                                       : Icons.radio_button_off,
                                   size: 22,
                                   color: isSelected
-                                      ? Styles.accent
-                                      : Styles.surfaceHighlight,
+                                      ? Styles.primary
+                                      : Styles.textSecondary,
                                 ),
                               ],
                             ),
@@ -216,4 +219,3 @@ class _EventSportSearchSheetBodyState
     );
   }
 }
-

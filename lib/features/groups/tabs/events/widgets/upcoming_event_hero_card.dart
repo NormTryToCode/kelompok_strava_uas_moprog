@@ -9,12 +9,14 @@ class UpcomingEventHeroCard extends ConsumerWidget {
   final Event event;
   final VoidCallback onTap;
   final double? width;
+  final double bannerHeight;
 
   const UpcomingEventHeroCard({
     super.key,
     required this.event,
     required this.onTap,
     this.width,
+    this.bannerHeight = 146,
   });
 
   String _formatSchedule() {
@@ -78,7 +80,7 @@ class UpcomingEventHeroCard extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
-                height: 146,
+                height: bannerHeight,
                 width: double.infinity,
                 child: Stack(
                   fit: StackFit.expand,

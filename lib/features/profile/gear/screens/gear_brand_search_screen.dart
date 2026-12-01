@@ -42,6 +42,7 @@ class _GearBrandSearchScreenState extends ConsumerState<GearBrandSearchScreen> {
     final trimmed = brandName.trim();
     if (trimmed.isEmpty) return;
 
+    FocusManager.instance.primaryFocus?.unfocus();
     await ref
       .read(customBrandsProvider.notifier)
       .addCustomBrand(widget.category, trimmed);
@@ -69,118 +70,13 @@ class _GearBrandSearchScreenState extends ConsumerState<GearBrandSearchScreen> {
   }
 
   Future<void> _showEditCustomBrandDialog(String oldBrand) async {
-    final TextEditingController editController = TextEditingController(
-      text: oldBrand,
-    );
+    FocusManager.instance.primaryFocus?.unfocus();
 
     final String? updatedName = await showDialog<String>(
       context: context,
       barrierColor: const Color.fromARGB(210, 7, 6, 12),
-      builder: (BuildContext dialogContext) {
-        return Dialog(
-          backgroundColor: Styles.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Radii.card),
-            side: const BorderSide(color: Styles.borderStrong),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Rename Custom Brand',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: Styles.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Update the spelling of your saved custom brand.',
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    color: Styles.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: editController,
-                  autofocus: true,
-                  textCapitalization: TextCapitalization.words,
-                  cursorColor: Styles.primaryLight,
-                  style: const TextStyle(
-                    color: Styles.textPrimary,
-                    fontSize: 15.5,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: 'Enter corrected brand name',
-                    hintStyle: TextStyle(
-                      color: Styles.textSecondary.withValues(alpha: 0.72),
-                    ),
-                    filled: true,
-                    fillColor: Styles.fieldFill,
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(Radii.chip),
-                      borderSide: const BorderSide(color: Styles.borderStrong),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(Radii.chip),
-                      borderSide: const BorderSide(
-                        color: Styles.primaryLight,
-                        width: 1.5,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.of(dialogContext).pop(),
-                      child: const Text(
-                        'Cancel',
-                        style: TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w600,
-                          color: Styles.textSecondary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Styles.primary,
-                        foregroundColor: Styles.textPrimary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(Radii.chip),
-                        ),
-                      ),
-                      onPressed: () {
-                        Navigator.of(dialogContext)
-                          .pop(editController.text.trim());
-                      },
-                      child: const Text(
-                        'Save',
-                        style: TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+      builder: (_) => _RenameCustomBrandDialog(initialBrand: oldBrand),
     );
-
-    editController.dispose();
 
     if (updatedName == null || updatedName.isEmpty || updatedName == oldBrand) {
       return;
@@ -268,7 +164,6 @@ class _GearBrandSearchScreenState extends ConsumerState<GearBrandSearchScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                 child: TextField(
                   controller: _searchController,
-                  autofocus: true,
                   cursorColor: Styles.primaryLight,
                   style: const TextStyle(
                     color: Styles.textPrimary,
@@ -482,6 +377,143 @@ class _GearBrandSearchScreenState extends ConsumerState<GearBrandSearchScreen> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RenameCustomBrandDialog extends StatefulWidget {
+  final String initialBrand;
+
+  const _RenameCustomBrandDialog({required this.initialBrand});
+
+  @override
+  State<_RenameCustomBrandDialog> createState() =>
+    _RenameCustomBrandDialogState();
+}
+
+class _RenameCustomBrandDialogState extends State<_RenameCustomBrandDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialBrand);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    FocusScope.of(context).unfocus();
+    Navigator.of(context).pop(_controller.text.trim());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: Styles.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.card),
+        side: const BorderSide(color: Styles.borderStrong),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Rename Custom Brand',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: Styles.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Update the spelling of your saved custom brand.',
+              style: TextStyle(
+                fontSize: 13.5,
+                color: Styles.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _controller,
+              autofocus: true,
+              textCapitalization: TextCapitalization.words,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _submit(),
+              cursorColor: Styles.primaryLight,
+              style: const TextStyle(
+                color: Styles.textPrimary,
+                fontSize: 15.5,
+              ),
+              decoration: InputDecoration(
+                hintText: 'Enter corrected brand name',
+                hintStyle: TextStyle(
+                  color: Styles.textSecondary.withValues(alpha: 0.72),
+                ),
+                filled: true,
+                fillColor: Styles.fieldFill,
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(Radii.chip),
+                  borderSide: const BorderSide(color: Styles.borderStrong),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(Radii.chip),
+                  borderSide: const BorderSide(
+                    color: Styles.primaryLight,
+                    width: 1.5,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () {
+                    FocusScope.of(context).unfocus();
+                    Navigator.of(context).pop();
+                  },
+                  child: const Text(
+                    'Cancel',
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                      color: Styles.textSecondary,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Styles.primary,
+                    foregroundColor: Styles.textPrimary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(Radii.chip),
+                    ),
+                  ),
+                  onPressed: _submit,
+                  child: const Text(
+                    'Save',
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
