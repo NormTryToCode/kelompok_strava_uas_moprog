@@ -1,12 +1,31 @@
 import 'dart:math' as math;
 
-/// Pure GPS fix filtering, speed smoothing, and telemetry estimation utilities.
+/// Result of filtering and smoothing a raw GPS altitude sample.
+class SmoothedElevationResult {
+  final double smoothedAltitudeM;
+  final double anchorAltitudeM;
+  final double addedGainM;
+  final double grade;
+
+  const SmoothedElevationResult({
+    required this.smoothedAltitudeM,
+    required this.anchorAltitudeM,
+    required this.addedGainM,
+    required this.grade,
+  });
+}
+
+/// Pure GPS fix filtering, altitude smoothing, speed smoothing, and telemetry utilities.
 class GpsTrackingFilter {
   GpsTrackingFilter._();
 
   static const double maxAcceptableAccuracyMeters = 25.0;
+  static const double maxAcceptableAltitudeAccuracyMeters = 15.0;
   static const double minMoveNoiseMeters = 2.0;
-  static const double elevationHysteresisMeters = 3.0;
+  static const double elevationDeadbandMeters = 5.0;
+  static const double altitudeSmoothingAlpha = 0.22;
+  static const double maxPlausibleGrade = 0.35;
+  static const double defaultBodyMassKg = 70.0;
 
   /// Accepts fixes with accuracy <= 25 m (or <= 0 when platform omits accuracy).
   static bool isAcceptableFix({required double accuracyMeters}) {
@@ -37,6 +56,67 @@ class GpsTrackingFilter {
     return impliedSpeedKmh <= maxKmh;
   }
 
+  /// Filters noisy altitude fixes, smooths with low-pass EMA, caps impossible slopes,
+  /// and applies a 5 m deadband so flat walks report ~0 m gain.
+  static SmoothedElevationResult processAltitudeSample({
+    required double rawAltitudeM,
+    required double altitudeAccuracyMeters,
+    required double deltaMeters,
+    required double? previousSmoothedM,
+    required double? previousAnchorM,
+  }) {
+    final fallbackSmoothed = previousSmoothedM ?? rawAltitudeM;
+    final fallbackAnchor = previousAnchorM ?? fallbackSmoothed;
+
+    if (altitudeAccuracyMeters > maxAcceptableAltitudeAccuracyMeters) {
+      return SmoothedElevationResult(
+        smoothedAltitudeM: fallbackSmoothed,
+        anchorAltitudeM: fallbackAnchor,
+        addedGainM: 0,
+        grade: 0,
+      );
+    }
+
+    if (previousSmoothedM == null) {
+      return SmoothedElevationResult(
+        smoothedAltitudeM: rawAltitudeM,
+        anchorAltitudeM: previousAnchorM ?? rawAltitudeM,
+        addedGainM: 0,
+        grade: 0,
+      );
+    }
+
+    final maxStepVertM = math.max(0.25, deltaMeters * maxPlausibleGrade);
+    final rawDelta = rawAltitudeM - previousSmoothedM;
+    final clampedDelta = rawDelta.clamp(-maxStepVertM, maxStepVertM);
+    final nextSmoothed =
+        previousSmoothedM + clampedDelta * altitudeSmoothingAlpha;
+
+    final grade = deltaMeters >= 2.0
+        ? ((nextSmoothed - previousSmoothedM) / deltaMeters).clamp(
+            -0.30,
+            maxPlausibleGrade,
+          )
+        : 0.0;
+
+    var anchor = previousAnchorM ?? nextSmoothed;
+    var addedGain = 0.0;
+    final diffFromAnchor = nextSmoothed - anchor;
+    if (diffFromAnchor >= elevationDeadbandMeters) {
+      addedGain = diffFromAnchor;
+      anchor = nextSmoothed;
+    } else if (diffFromAnchor <= -elevationDeadbandMeters) {
+      anchor = nextSmoothed;
+    }
+
+    return SmoothedElevationResult(
+      smoothedAltitudeM: nextSmoothed,
+      anchorAltitudeM: anchor,
+      addedGainM: addedGain,
+      grade: grade,
+    );
+  }
+
   /// Computes smoothed speed (km/h), falling back to distance/time when `gpsSpeedMs` is 0.
   static double computeSpeedKmh({
     required double gpsSpeedMs,
@@ -58,33 +138,58 @@ class GpsTrackingFilter {
     return previousSpeedKmh * 0.55 + rawSpeedKmh * 0.45;
   }
 
-  /// Estimates mechanical/metabolic power output (W) from speed for Walk/Run/Ride.
+  /// Estimates mechanical/metabolic power output (W) from speed, grade, and body mass.
   static double estimatePowerWatts({
     required double speedKmh,
     required String sportName,
     double grade = 0,
+    double massKg = defaultBodyMassKg,
   }) {
-    if (speedKmh <= 0.2) return 0;
+    if (speedKmh <= 0.15) return 0.0;
+    final effectiveMass = massKg.clamp(30.0, 200.0);
     final speedMs = speedKmh / 3.6;
-    const massKg = 70.0;
+    final uphillGrade = math.max(0.0, grade);
     final lower = sportName.toLowerCase();
-    final factor = lower.contains('walk')
-        ? 0.92
-        : (lower.contains('ride') || lower.contains('bike') ? 1.15 : 1.04);
-    final raw = massKg * speedMs * (factor + math.max(0, grade) * 4.5);
-    return raw.clamp(40.0, 650.0);
+
+    final double raw;
+    if (lower.contains('ride') ||
+        lower.contains('bike') ||
+        lower.contains('cycle') ||
+        lower.contains('velomobile')) {
+      raw =
+          0.18 * math.pow(speedMs, 3) +
+          effectiveMass * 9.81 * (0.005 + uphillGrade) * speedMs;
+    } else if (lower.contains('walk') || lower.contains('hike')) {
+      raw = effectiveMass * speedMs * (0.78 + uphillGrade * 4.5);
+    } else {
+      raw = effectiveMass * speedMs * (0.98 + uphillGrade * 4.5);
+    }
+    return raw.clamp(0.0, 650.0);
   }
 
-  /// Estimates cadence (steps per minute) from speed for Walk/Run.
+  /// Physics-based cadence (steps per minute) consistent with speed and stride length.
   static int estimateCadenceSpm({
     required double speedKmh,
     required String sportName,
   }) {
-    if (speedKmh <= 0.2) return 0;
+    if (speedKmh <= 0.15) return 0;
     final lower = sportName.toLowerCase();
-    if (lower.contains('walk')) {
-      return (82 + speedKmh * 7.5).clamp(85, 138).round();
+    final isWalk = lower.contains('walk') || lower.contains('hike');
+    final double strideM;
+    if (isWalk) {
+      strideM = speedKmh <= 3.0
+          ? 0.50 + (speedKmh / 3.0) * 0.12
+          : (speedKmh <= 7.0
+                ? 0.62 + ((speedKmh - 3.0) / 4.0) * 0.20
+                : 0.82);
+    } else {
+      strideM = speedKmh <= 7.0
+          ? 0.65 + (speedKmh / 7.0) * 0.20
+          : (speedKmh <= 18.0
+                ? 0.85 + ((speedKmh - 7.0) / 11.0) * 0.45
+                : 1.30);
     }
-    return (140 + speedKmh * 2.8).clamp(148, 195).round();
+    final metersPerMin = (speedKmh * 1000.0) / 60.0;
+    return (metersPerMin / strideM).round().clamp(0, isWalk ? 150 : 210);
   }
 }

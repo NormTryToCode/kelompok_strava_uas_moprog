@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/map/widgets/user_location_marker.dart';
+import 'package:kelompok_strava_uas_moprog/features/profile/edit_profile/providers/athlete_profile_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/gps_tracking_filter.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/record_sport_catalog.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/recorded_activity_model.dart';
@@ -59,6 +60,7 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
   double _distanceKm = 0;
   double _currentSpeedKmh = 0;
   double _elevationGainM = 0;
+  double? _smoothedAltitudeM;
   double? _elevationAnchorM;
   LatLng? _lastRecordedPoint;
   DateTime? _lastRecordedAt;
@@ -252,6 +254,14 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
     }
   }
 
+  double _resolveAthleteWeightKg() {
+    try {
+      final parsed = ref.read(athleteProfileProvider).parsedWeightKg;
+      if (parsed >= 30.0 && parsed <= 200.0) return parsed;
+    } catch (_) {}
+    return GpsTrackingFilter.defaultBodyMassKg;
+  }
+
   void _handlePositionUpdate(Position pos) {
     if (!GpsTrackingFilter.isAcceptableFix(accuracyMeters: pos.accuracy)) {
       return;
@@ -269,9 +279,10 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
       if (_phase == _TrackingPhase.recording) {
         final prev = _lastRecordedPoint;
         final prevAt = _lastRecordedAt;
+        var deltaMeters = 0.0;
 
         if (prev != null && prevAt != null) {
-          final deltaMeters = const Distance().as(
+          deltaMeters = const Distance().as(
             LengthUnit.Meter,
             prev,
             latLng,
@@ -302,24 +313,23 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
           _currentSpeedKmh = pos.speed >= 0.2 ? pos.speed * 3.6 : 0.0;
         }
 
-        if (_elevationAnchorM == null) {
-          _elevationAnchorM = pos.altitude;
-        } else {
-          final diff = pos.altitude - _elevationAnchorM!;
-          if (diff >= GpsTrackingFilter.elevationHysteresisMeters) {
-            _elevationGainM += diff;
-            _elevationAnchorM = pos.altitude;
-          } else if (diff <= -GpsTrackingFilter.elevationHysteresisMeters) {
-            _elevationAnchorM = pos.altitude;
-          }
-        }
+        final elev = GpsTrackingFilter.processAltitudeSample(
+          rawAltitudeM: pos.altitude,
+          altitudeAccuracyMeters: pos.altitudeAccuracy,
+          deltaMeters: deltaMeters,
+          previousSmoothedM: _smoothedAltitudeM,
+          previousAnchorM: _elevationAnchorM,
+        );
+        _smoothedAltitudeM = elev.smoothedAltitudeM;
+        _elevationAnchorM = elev.anchorAltitudeM;
+        _elevationGainM += elev.addedGainM;
 
         final pace = _currentSpeedKmh > 0.3 ? 60.0 / _currentSpeedKmh : 0.0;
         _routePoints.add(
           TrackPoint(
             lat: pos.latitude,
             lng: pos.longitude,
-            elevationM: pos.altitude,
+            elevationM: elev.smoothedAltitudeM,
             timestamp: now,
             distanceKm: _distanceKm,
             speedKmh: _currentSpeedKmh,
@@ -327,6 +337,8 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
             powerWatts: GpsTrackingFilter.estimatePowerWatts(
               speedKmh: _currentSpeedKmh,
               sportName: sportName,
+              grade: elev.grade,
+              massKg: _resolveAthleteWeightKg(),
             ),
             cadenceSpm: GpsTrackingFilter.estimateCadenceSpm(
               speedKmh: _currentSpeedKmh,

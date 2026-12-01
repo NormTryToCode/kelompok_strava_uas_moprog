@@ -400,10 +400,47 @@ class RecordedActivityModel {
         .reduce((a, b) => a < b ? a : b);
   }
 
+  double get _sampledDurationSeconds {
+    var total = 0.0;
+    for (var i = 1; i < routePoints.length; i++) {
+      final dt =
+          routePoints[i].timestamp
+              .difference(routePoints[i - 1].timestamp)
+              .inMilliseconds /
+          1000.0;
+      total += dt.clamp(0.0, 30.0);
+    }
+    return total;
+  }
+
+  double get _effectiveWeightDenominator {
+    final sampled = _sampledDurationSeconds;
+    final moving = movingTime.inSeconds.toDouble();
+    if (moving > 0) return math.max(sampled, moving);
+    return sampled;
+  }
+
   int get avgPowerWatts {
     if (routePoints.isEmpty) return 0;
-    final sum = routePoints.fold<double>(0, (acc, p) => acc + p.powerWatts);
-    return (sum / routePoints.length).round();
+    if (routePoints.length == 1) return routePoints.first.powerWatts.round();
+    final denom = _effectiveWeightDenominator;
+    if (denom <= 0) {
+      final sum = routePoints.fold<double>(0, (acc, p) => acc + p.powerWatts);
+      return (sum / routePoints.length).round();
+    }
+    var weightedSum = 0.0;
+    for (var i = 1; i < routePoints.length; i++) {
+      final dt =
+          (routePoints[i].timestamp
+                      .difference(routePoints[i - 1].timestamp)
+                      .inMilliseconds /
+                  1000.0)
+              .clamp(0.0, 30.0);
+      final avgSegmentPower =
+          (routePoints[i - 1].powerWatts + routePoints[i].powerWatts) / 2.0;
+      weightedSum += avgSegmentPower * dt;
+    }
+    return (weightedSum / denom).round();
   }
 
   int get maxPowerWatts {
@@ -413,23 +450,62 @@ class RecordedActivityModel {
         .reduce((a, b) => a > b ? a : b);
   }
 
-  int get weightedAvgPowerWatts => (avgPowerWatts * 1.04).round();
+  int get weightedAvgPowerWatts {
+    final avg = avgPowerWatts;
+    if (avg <= 0) return 0;
+    if (routePoints.length < 2) return avg;
+    final denom = _effectiveWeightDenominator;
+    if (denom <= 0) return avg;
+    var fourthSum = 0.0;
+    for (var i = 1; i < routePoints.length; i++) {
+      final dt =
+          (routePoints[i].timestamp
+                      .difference(routePoints[i - 1].timestamp)
+                      .inMilliseconds /
+                  1000.0)
+              .clamp(0.0, 30.0);
+      final p =
+          (routePoints[i - 1].powerWatts + routePoints[i].powerWatts) / 2.0;
+      fourthSum += math.pow(p, 4) * dt;
+    }
+    final np = math.pow(fourthSum / denom, 0.25).round();
+    return math.max(avg, np);
+  }
 
   int get totalWorkKj =>
       ((avgPowerWatts * movingTime.inSeconds) / 1000.0).round();
 
-  int get trainingLoad =>
-      math.max(12, ((movingTime.inMinutes * intensityPercent) / 65).round());
+  int get trainingLoad {
+    if (avgPowerWatts <= 0 || movingTime.inSeconds <= 0) return 0;
+    return math.max(1, ((movingTime.inMinutes * intensityPercent) / 65).round());
+  }
 
   int get intensityPercent {
-    if (avgPowerWatts <= 0) return 68;
-    return ((avgPowerWatts / 240.0) * 100).clamp(52, 98).round();
+    if (avgPowerWatts <= 0) return 0;
+    return ((avgPowerWatts / 240.0) * 100).clamp(1, 100).round();
   }
 
   int get avgCadenceSpm {
     if (routePoints.isEmpty) return 0;
-    final sum = routePoints.fold<int>(0, (acc, p) => acc + p.cadenceSpm);
-    return (sum / routePoints.length).round();
+    if (routePoints.length == 1) return routePoints.first.cadenceSpm;
+    final denom = _effectiveWeightDenominator;
+    if (denom <= 0) {
+      final sum = routePoints.fold<int>(0, (acc, p) => acc + p.cadenceSpm);
+      return (sum / routePoints.length).round();
+    }
+    var weightedSum = 0.0;
+    for (var i = 1; i < routePoints.length; i++) {
+      final dt =
+          (routePoints[i].timestamp
+                      .difference(routePoints[i - 1].timestamp)
+                      .inMilliseconds /
+                  1000.0)
+              .clamp(0.0, 30.0);
+      final avgSegmentCadence =
+          (routePoints[i - 1].cadenceSpm + routePoints[i].cadenceSpm) / 2.0;
+      weightedSum += avgSegmentCadence * dt;
+    }
+    return (weightedSum / denom).round();
   }
 
   int get maxCadenceSpm {
