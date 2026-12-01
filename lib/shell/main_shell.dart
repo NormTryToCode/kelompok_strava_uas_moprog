@@ -11,6 +11,19 @@ import 'package:kelompok_strava_uas_moprog/features/record/record_page.dart';
 import 'package:kelompok_strava_uas_moprog/shared/widgets/app_footer.dart';
 import 'package:kelompok_strava_uas_moprog/shell/user_data_hydrator.dart';
 
+class MainTabNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void setTab(int index) {
+    state = index;
+  }
+}
+
+final mainTabProvider = NotifierProvider<MainTabNotifier, int>(
+  MainTabNotifier.new,
+);
+
 class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key});
 
@@ -19,8 +32,6 @@ class MainShell extends ConsumerStatefulWidget {
 }
 
 class _MainShellState extends ConsumerState<MainShell> {
-  int _index = 0;
-
   @override
   void initState() {
     super.initState();
@@ -32,23 +43,25 @@ class _MainShellState extends ConsumerState<MainShell> {
 
   @override
   Widget build(BuildContext context) {
+    final currentIndex = ref.watch(mainTabProvider);
+
     return Scaffold(
       backgroundColor: Styles.canvas,
       body: SafeArea(
         child: IndexedStack(
-          index: _index,
+          index: currentIndex,
           children: [
             const HomePage(),
             const MapPage(),
             const Record(),
             const GroupsPage(),
-            ProfilePage(isActiveTab: _index == 4),
+            ProfilePage(isActiveTab: currentIndex == 4),
           ],
         ),
       ),
       bottomNavigationBar: AppFooter(
-        currentIndex: _index,
-        onTap: (i) => setState(() => _index = i),
+        currentIndex: currentIndex,
+        onTap: (i) => ref.read(mainTabProvider.notifier).setTab(i),
       ),
     );
   }
