@@ -18,6 +18,7 @@ class AthleteProfileNotifier extends Notifier<AthleteProfileData> {
   final SharedPreferencesAsync _asyncPrefs = SharedPreferencesAsync();
   StreamSubscription<DocumentSnapshot>? _firestoreSub;
   bool _isDisposed = false;
+  bool _didBackfillDefaults = false;
   int _generation = 0;
 
   AthleteProfileData _seedFromAuth(User? user) {
@@ -61,6 +62,7 @@ class AthleteProfileNotifier extends Notifier<AthleteProfileData> {
   @override
   AthleteProfileData build() {
     _isDisposed = false;
+    _didBackfillDefaults = false;
     _firestoreSub?.cancel();
     _firestoreSub = null;
 
@@ -117,6 +119,22 @@ class AthleteProfileNotifier extends Notifier<AthleteProfileData> {
       final String avatarPath =
         await _asyncPrefs.getString(_scopedKey(uid, 'avatar_path')) ??
           fallback.avatarPath;
+      final bool donator =
+        await _asyncPrefs.getBool(_scopedKey(uid, 'donator')) ??
+          fallback.donator;
+      final int streak =
+        await _asyncPrefs.getInt(_scopedKey(uid, 'streak')) ??
+          fallback.streak;
+      final int weeklyStreak =
+        await _asyncPrefs.getInt(_scopedKey(uid, 'weekly_streak')) ??
+          fallback.weeklyStreak;
+      final String? rawLastStreakDate =
+        await _asyncPrefs.getString(_scopedKey(uid, 'last_streak_date')) ??
+          fallback.lastStreakDate;
+      final String? lastStreakDate =
+        (rawLastStreakDate?.trim().isEmpty ?? true)
+          ? null
+          : rawLastStreakDate!.trim();
 
       if (_isDisposed || gen != _generation) return;
       state = AthleteProfileData(
@@ -130,6 +148,10 @@ class AthleteProfileNotifier extends Notifier<AthleteProfileData> {
         gender: gender,
         weightKg: weight,
         avatarPath: avatarPath,
+        donator: donator,
+        streak: streak < 0 ? 0 : streak,
+        weeklyStreak: weeklyStreak.clamp(0, 7),
+        lastStreakDate: lastStreakDate,
       );
     } catch (_) {}
   }
@@ -146,6 +168,24 @@ class AthleteProfileNotifier extends Notifier<AthleteProfileData> {
         if (_isDisposed || gen != _generation) return;
         final Map<String, dynamic>? remote = snapshot.data();
         if (remote == null) return;
+
+        if (snapshot.exists && !_didBackfillDefaults) {
+          final missingDefaults = <String, dynamic>{
+            if (!remote.containsKey('donator')) 'donator': false,
+            if (!remote.containsKey('streak')) 'streak': 0,
+            if (!remote.containsKey('weeklyStreak')) 'weeklyStreak': 0,
+          };
+          _didBackfillDefaults = true;
+          if (missingDefaults.isNotEmpty) {
+            unawaited(
+              FirebaseFirestore.instance
+                  .collection(_collection)
+                  .doc(uid)
+                  .set(missingDefaults, SetOptions(merge: true))
+                  .catchError((_) {}),
+            );
+          }
+        }
 
         final AthleteProfileData merged = AthleteProfileData.fromMap(
           remote,
@@ -174,19 +214,38 @@ class AthleteProfileNotifier extends Notifier<AthleteProfileData> {
         _scopedKey(uid, 'avatar_path'),
         data.avatarPath,
       );
+      await _asyncPrefs.setBool(_scopedKey(uid, 'donator'), data.donator);
+      await _asyncPrefs.setInt(_scopedKey(uid, 'streak'), data.streak);
+      await _asyncPrefs.setInt(
+        _scopedKey(uid, 'weekly_streak'),
+        data.weeklyStreak,
+      );
+      await _asyncPrefs.setString(
+        _scopedKey(uid, 'last_streak_date'),
+        data.lastStreakDate ?? '',
+      );
     } catch (_) {}
   }
 
   Future<bool> saveProfile(AthleteProfileData updatedData) async {
     final String uid = _resolveUid();
-    final User? currentUser = FirebaseAuth.instance.currentUser;
+    User? currentUser;
+    try {
+      currentUser = FirebaseAuth.instance.currentUser;
+    } catch (_) {}
     final normalized = updatedData.copyWith(
       primarySport: normalizeAthleteSport(updatedData.primarySport),
       gender: normalizeAthleteGender(updatedData.gender),
+      donator: state.donator,
+      streak: state.streak,
+      weeklyStreak: state.weeklyStreak,
+      lastStreakDate: state.lastStreakDate,
     );
     state = normalized;
 
     await _writeLocalCache(uid, normalized);
+
+    if (uid == defaultStorageUserId) return true;
 
     try {
       await FirebaseFirestore.instance
@@ -203,6 +262,69 @@ class AthleteProfileNotifier extends Notifier<AthleteProfileData> {
           await currentUser.updateDisplayName(normalized.fullName);
         } catch (_) {}
       }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Sets `donator` locally and in `athlete_profiles/{uid}`.
+  Future<bool> setDonator([bool isDonator = true]) async {
+    final String uid = _resolveUid();
+    final updated = state.copyWith(donator: isDonator);
+    state = updated;
+    await _writeLocalCache(uid, updated);
+
+    if (uid == defaultStorageUserId) return true;
+
+    try {
+      await FirebaseFirestore.instance
+          .collection(_collection)
+          .doc(uid)
+          .set(
+            {
+              'donator': isDonator,
+              'updatedAt': FieldValue.serverTimestamp(),
+            },
+            SetOptions(merge: true),
+          )
+          .timeout(const Duration(seconds: 10));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Increments daily and weekly streak at most once per calendar day.
+  Future<bool> recordDailyStreak({DateTime? date}) async {
+    final String uid = _resolveUid();
+    final DateTime targetDate = date ?? DateTime.now();
+    final AthleteProfileData next = state.withRecordedStreakDay(targetDate);
+    if (next.streak == state.streak &&
+        next.weeklyStreak == state.weeklyStreak &&
+        next.lastStreakDate == state.lastStreakDate) {
+      return false;
+    }
+
+    state = next;
+    await _writeLocalCache(uid, next);
+
+    if (uid == defaultStorageUserId) return true;
+
+    try {
+      await FirebaseFirestore.instance
+          .collection(_collection)
+          .doc(uid)
+          .set(
+            {
+              'streak': next.streak,
+              'weeklyStreak': next.weeklyStreak,
+              'lastStreakDate': next.lastStreakDate,
+              'updatedAt': FieldValue.serverTimestamp(),
+            },
+            SetOptions(merge: true),
+          )
+          .timeout(const Duration(seconds: 10));
       return true;
     } catch (_) {
       return false;
