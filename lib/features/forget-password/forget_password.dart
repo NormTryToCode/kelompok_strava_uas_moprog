@@ -5,6 +5,7 @@ import 'package:kelompok_strava_uas_moprog/features/forget-password/widgets/forg
 class ForgetPassword extends StatelessWidget {
   const ForgetPassword({super.key});
 
+
   @override
   Widget build(BuildContext context) {
     return const AuthScaffold(child: ForgetPasswordForm());
