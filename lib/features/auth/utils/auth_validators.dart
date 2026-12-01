@@ -30,4 +30,25 @@ class AuthValidators {
     }
     return null;
   }
+
+  static String? fullName(String? value) {
+    if ((value?.trim() ?? '').isEmpty) {
+      return 'Please enter your full name';
+    }
+    return null;
+  }
+
+  static String? confirmPassword(
+    String? value, {
+    required String password,
+  }) {
+    final raw = value ?? '';
+    if (raw.isEmpty) {
+      return 'Please confirm your password';
+    }
+    if (raw != password) {
+      return 'Passwords do not match';
+    }
+    return null;
+  }
 }

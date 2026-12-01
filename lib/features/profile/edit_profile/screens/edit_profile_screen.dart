@@ -336,9 +336,15 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Padding(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (bool didPop, Object? result) {
+        if (didPop) return;
+        _handleBackNavigation();
+      },
+      child: Column(
+        children: [
+          Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -729,11 +735,12 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
                   ),
                 ),
                 const SizedBox(height: 20),
-              ], 
-            ),   
-          ),     
-        ),      
-      ],         
+                ], 
+              ),   
+            ),     
+          ),      
+        ],
+      ),         
     );         
   }
 }

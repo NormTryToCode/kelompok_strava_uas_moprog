@@ -20,6 +20,9 @@ class AssetSpotRepository implements SpotRepository {
         .toList();
 
     final seen = <String>{};
-    return spots.where((s) => seen.add('${s.type.name}:${s.name}')).toList();
+
+    return spots.where(
+      (spot) => seen.add(spot.id),
+    ).toList();
   }
 }

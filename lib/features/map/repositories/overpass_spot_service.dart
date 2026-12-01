@@ -59,6 +59,7 @@ class OverpassSpotService {
   way(around:$radius,$lat,$lng)["highway"]["name"]["cycleway"~"^(lane|track)\$"];
   way(around:$radius,$lat,$lng)["highway"]["name"]["cycleway:right"~"^(lane|track)\$"];
   way(around:$radius,$lat,$lng)["highway"]["name"]["cycleway:left"~"^(lane|track)\$"];
+  way(around:$radius,$lat,$lng)["highway"]["name"]["cycleway:both"~"^(lane|track)\$"];
 );
 out center 400;
 ''';

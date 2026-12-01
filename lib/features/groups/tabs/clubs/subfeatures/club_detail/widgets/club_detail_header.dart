@@ -43,15 +43,15 @@ class ClubDetailHeader extends StatelessWidget {
               end: Alignment.bottomCenter,
               colors: hasCover
                   ? [
-                      Styles.canvas.withAlpha(120),
-                      Styles.canvas.withAlpha(205),
+                      Styles.canvas.withValues(alpha: 0.48),
+                      Styles.canvas.withValues(alpha: 0.84),
                       Styles.canvas,
                     ]
-                  : const [Styles.surface, Styles.canvas],
-              stops: hasCover ? const [0, 0.65, 1] : const [0, 1],
+                  : const [Styles.surfaceElevated, Styles.surface, Styles.canvas],
+              stops: const [0.0, 0.58, 1.0],
             ),
             border: const Border(
-              bottom: BorderSide(color: Styles.cardBorder, width: 0.8),
+              bottom: BorderSide(color: Styles.divider),
             ),
           ),
           child: Column(
@@ -67,20 +67,21 @@ class ClubDetailHeader extends StatelessWidget {
                     ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               ClubAvatar(
                 club: club,
-                size: 96,
-                ringColor: Colors.white.withAlpha(70),
+                size: 92,
+                ringColor: Styles.borderStrong,
               ),
               const SizedBox(height: 14),
               Text(
                 club.name,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontSize: 28,
+                  fontSize: 25,
+                  height: 1.18,
                   fontWeight: FontWeight.w800,
-                  color: Colors.white,
+                  color: Styles.textPrimary,
                 ),
               ),
               const SizedBox(height: 12),
@@ -91,9 +92,9 @@ class ClubDetailHeader extends StatelessWidget {
                   club.typeLabel,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 14,
+                    fontSize: 13.5,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: Styles.secondary,
                   ),
                 ),
               ],
@@ -105,8 +106,8 @@ class ClubDetailHeader extends StatelessWidget {
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 14.5,
-                    height: 1.4,
+                    fontSize: 14,
+                    height: 1.45,
                     color: Styles.textSecondary,
                   ),
                 ),
@@ -128,18 +129,20 @@ class _RoundButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.black.withAlpha(110),
-      shape: const CircleBorder(),
+      color: Styles.surface.withValues(alpha: 0.78),
+      shape: const CircleBorder(
+        side: BorderSide(color: Styles.borderStrong),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,
         child: SizedBox(
-          width: 44,
-          height: 44,
-          child: Icon(icon, color: Colors.white, size: 22),
+          width: 42,
+          height: 42,
+          child: Icon(icon, color: Styles.textPrimary, size: 21),
         ),
       ),
     );
   }
 }
-

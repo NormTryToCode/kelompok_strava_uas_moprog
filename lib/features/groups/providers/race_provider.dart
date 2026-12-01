@@ -27,6 +27,29 @@ class RacesNotifier extends AsyncNotifier<List<Race>> {
     return remote.isNotEmpty ? remote : buildDummyRaces();
   }
 
+  Future<void> addRace(Race race) async {
+    final uid = _currentUid;
+    final defaultTierId =
+        race.distanceTiers.isNotEmpty ? race.distanceTiers.first.id : 'open';
+    final nextRegs = Map<String, String>.of(race.registrations);
+    if (uid != null && uid.isNotEmpty) {
+      nextRegs[uid] = defaultTierId;
+    }
+
+    final prepared = race.copyWith(
+      isRegistered: uid != null && nextRegs.containsKey(uid),
+      selectedTierId: uid != null ? defaultTierId : null,
+      registrations: nextRegs,
+      registeredCount: nextRegs.length,
+    );
+
+    await _repository.saveRace(prepared);
+    final current = state.valueOrNull ?? const <Race>[];
+    final next = [prepared, ...current]
+      ..sort((a, b) => a.startDate.compareTo(b.startDate));
+    state = AsyncData(next);
+  }
+
   Future<void> toggleRegistration(String raceId, {String? tierId}) async {
     final uid = _currentUid;
     if (uid == null) return;

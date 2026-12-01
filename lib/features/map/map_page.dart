@@ -209,10 +209,20 @@ class _MapPageState extends State<MapPage> {
   }
 
   Future<void> _loadSpots() async {
+  try {
     final spots = await SpotRepository.instance.getSpots();
+
     if (!mounted) return;
+
     setState(() => _snapshot = spots);
+  } catch (error) {
+    debugPrint('Snapshot load failed: $error');
+
+    if (mounted) {
+      _showMessage('Gagal memuat data snapshot peta');
+    }
   }
+}
 
   Future<bool> _ensurePermission() async {
     if (!await Geolocator.isLocationServiceEnabled()) {

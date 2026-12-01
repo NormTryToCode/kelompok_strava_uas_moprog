@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Horizontal divider with a centered label separating authentication methods.
 class AuthOrDivider extends StatelessWidget {
   final String label;
 

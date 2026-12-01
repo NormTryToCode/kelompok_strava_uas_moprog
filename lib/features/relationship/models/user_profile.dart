@@ -9,7 +9,6 @@ class UserProfile {
     required this.username,
   });
 
-  // json = dokumen athlete_profiles (+ 'id' dari DatabaseService.getAll)
   factory UserProfile.fromJson(Map<String, dynamic> json) {
     final first = (json['firstName'] as String? ?? '').trim();
     final last = (json['lastName'] as String? ?? '').trim();

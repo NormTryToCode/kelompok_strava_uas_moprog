@@ -13,6 +13,7 @@ class ClubActionButtons extends StatelessWidget {
   final VoidCallback onOverviewTap;
   final VoidCallback onPostsTap;
   final VoidCallback? onCreateChallengeTap;
+  final VoidCallback? onCreateRaceTap;
 
   const ClubActionButtons({
     super.key,
@@ -27,6 +28,7 @@ class ClubActionButtons extends StatelessWidget {
     this.pendingRequestCount = 0,
     this.onPendingRequestsTap,
     this.onCreateChallengeTap,
+    this.onCreateRaceTap,
   });
 
   @override
@@ -34,7 +36,12 @@ class ClubActionButtons extends StatelessWidget {
     final items = <(IconData, String, VoidCallback, int)>[
       if (canManage && onCreateChallengeTap != null)
         (Icons.emoji_events_outlined, 'Challenge', onCreateChallengeTap!, 0),
-      if (canManage && showPendingRequests && onPendingRequestsTap != null)
+      if (canManage && onCreateRaceTap != null)
+        (Icons.flag_outlined, 'Race', onCreateRaceTap!, 0),
+      if (canManage &&
+          showPendingRequests &&
+          pendingRequestCount > 0 &&
+          onPendingRequestsTap != null)
         (
           Icons.how_to_reg_outlined,
           'Requests',

@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kelompok_strava_uas_moprog/features/activity/activity_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/auth/auth_providers.dart';
 import '../../statistics/providers/sport_statistics_provider.dart';
 
 enum ProfileSubScreen {
@@ -45,7 +47,10 @@ final profileNavigationProvider =
 
 class ProfileNavigationNotifier extends Notifier<ProfileNavigationState> {
   @override
-  ProfileNavigationState build() => const ProfileNavigationState();
+  ProfileNavigationState build() {
+    ref.watch(authStateProvider);
+    return const ProfileNavigationState();
+  }
 
   void selectTab(int tabIndex) {
     state = state.copyWith(activeTab: tabIndex);
@@ -69,4 +74,10 @@ class ProfileNavigationNotifier extends Notifier<ProfileNavigationState> {
 
 final runSessionsProvider = Provider<int>((ref) {
   return ref.watch(sportStatisticsProvider).runSessions;
+});
+
+final totalActivitiesCountProvider = Provider<int>((ref) {
+  final int manualCount = ref.watch(activityProvider).count;
+  final int quickCount = ref.watch(sportStatisticsProvider).totalQuickSessions;
+  return manualCount + quickCount;
 });

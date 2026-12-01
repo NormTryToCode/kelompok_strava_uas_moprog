@@ -16,14 +16,17 @@ class MapLayerToggles extends StatelessWidget {
   });
 
   Widget _chip(String label, bool selected, ValueChanged<bool> onChanged) {
-    return FilterChip(
-      label: Text(label),
-      selected: selected,
-      onSelected: onChanged,
-      selectedColor: Styles.accent,
-      backgroundColor: Styles.surface,
-      checkmarkColor: Colors.white,
-      labelStyle: const TextStyle(color: Colors.white),
+    return Material(
+      color: Colors.transparent,
+      child: FilterChip(
+        label: Text(label),
+        selected: selected,
+        onSelected: onChanged,
+        selectedColor: Styles.accent,
+        backgroundColor: Styles.surface,
+        checkmarkColor: Colors.white,
+        labelStyle: const TextStyle(color: Colors.white),
+      ),
     );
   }
 
