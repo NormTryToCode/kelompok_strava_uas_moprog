@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/models/club_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/clubs/widgets/club_avatar.dart';
+import 'package:kelompok_strava_uas_moprog/core/theme/app_brand.dart';
 
 class ClubSharePosterCard extends StatelessWidget {
   final GlobalKey posterKey;
@@ -191,7 +192,7 @@ class ClubSharePosterCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           const Text(
-                            'STRAVA',
+                            AppBrand.wordmark,
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w900,

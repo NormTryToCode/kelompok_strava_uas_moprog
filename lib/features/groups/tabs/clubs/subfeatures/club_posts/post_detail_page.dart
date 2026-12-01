@@ -9,6 +9,7 @@ import 'package:kelompok_strava_uas_moprog/features/groups/tabs/clubs/subfeature
 import 'package:kelompok_strava_uas_moprog/features/groups/widgets/confirm_delete_dialog.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/widgets/icon_bubble.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/widgets/section_title.dart';
+import 'package:kelompok_strava_uas_moprog/features/auth/auth_providers.dart';
 import 'package:share_plus/share_plus.dart';
 
 class PostDetailPage extends ConsumerStatefulWidget {
@@ -71,10 +72,20 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
     final text = _commentController.text.trim();
     if (text.isEmpty) return;
 
+    final user = ref.read(authStateProvider).valueOrNull;
+    final display = user?.displayName?.trim();
+    final authorName = (display != null && display.isNotEmpty)
+        ? display
+        : (user?.email?.split('@').first ?? 'You');
+
     _commentController.clear();
     await ref
         .read(clubPostsProvider(widget.club.id).notifier)
-        .addComment(postId: widget.postId, content: text);
+        .addComment(
+          postId: widget.postId,
+          content: text,
+          authorName: authorName,
+        );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
@@ -172,11 +183,12 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
                 icon: const Icon(Icons.share_outlined),
                 tooltip: 'Share post',
               ),
-              IconButton(
-                onPressed: _confirmDeletePost,
-                icon: const Icon(Icons.delete_outline, color: Styles.accent),
-                tooltip: 'Delete post',
-              ),
+              if (widget.club.canManage)
+                IconButton(
+                  onPressed: _confirmDeletePost,
+                  icon: const Icon(Icons.delete_outline, color: Styles.danger),
+                  tooltip: 'Delete post',
+                ),
             ],
           ),
           body: Column(

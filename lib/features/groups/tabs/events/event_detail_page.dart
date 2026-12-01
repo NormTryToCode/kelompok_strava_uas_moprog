@@ -10,6 +10,7 @@ import 'package:kelompok_strava_uas_moprog/features/groups/widgets/confirm_delet
 import 'package:kelompok_strava_uas_moprog/features/groups/widgets/soft_card.dart';
 import 'package:kelompok_strava_uas_moprog/features/search/search_people_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/search/models/person.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:share_plus/share_plus.dart';
 
 class EventDetailPage extends ConsumerWidget {
@@ -42,6 +43,43 @@ class EventDetailPage extends ConsumerWidget {
       for (final id in event.participantIds)
         if (byId[id] != null) byId[id]!,
     ];
+  }
+  
+  String _calendarTimestamp(DateTime dt) {
+    final utc = dt.toUtc();
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${utc.year}${two(utc.month)}${two(utc.day)}T${two(utc.hour)}${two(utc.minute)}00Z';
+  }
+
+  Future<void> _addToCalendar(BuildContext context, Event event) async {
+    final start = _calendarTimestamp(event.startsAt);
+    final end = _calendarTimestamp(
+      event.startsAt.add(const Duration(hours: 1)),
+    );
+    final details = [
+      'Hosted by ${event.clubName}',
+      if (event.description.isNotEmpty) event.description,
+    ].join('\n\n');
+
+    final uri = Uri.https('calendar.google.com', '/calendar/render', {
+      'action': 'TEMPLATE',
+      'text': event.name,
+      'dates': '$start/$end',
+      'details': details,
+      'location': event.placeLabel,
+    });
+
+    final launched = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    );
+    if (!launched && context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('Could not open calendar app')),
+        );
+    }
   }
 
   String _initials(String name) {
@@ -320,17 +358,7 @@ class EventDetailPage extends ConsumerWidget {
                         width: double.infinity,
                         height: 40,
                         child: OutlinedButton.icon(
-                          onPressed: () {
-                            ScaffoldMessenger.of(context)
-                              ..hideCurrentSnackBar()
-                              ..showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    '"${event.name}" added to your calendar',
-                                  ),
-                                ),
-                              );
-                          },
+                          onPressed: () => _addToCalendar(context, event),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: Styles.textPrimary,
                             backgroundColor: Styles.selectedFill,
