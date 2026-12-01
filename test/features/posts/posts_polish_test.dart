@@ -135,7 +135,11 @@ void main() {
     expect(find.text('Edit Post'), findsOneWidget);
 
     await tester.enterText(find.byType(TextFormField).first, 'Updated 10K');
-    await tester.ensureVisible(find.text('Save Changes'));
+    await tester.scrollUntilVisible(
+      find.text('Save Changes'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Save Changes'));
     await tester.pumpAndSettle();
 
