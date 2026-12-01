@@ -3,7 +3,12 @@ import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/home/widgets/circular_progress_icon_widget.dart';
 
 class StreakWidget extends StatelessWidget {
-  const StreakWidget({super.key});
+  final double progress;
+
+  const StreakWidget({
+    super.key,
+    required this.progress,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -19,8 +24,8 @@ class StreakWidget extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const CircularProgressIconWidget(
-                  progress: 1 / 7,
+                CircularProgressIconWidget(
+                  progress: progress / 7,
                   icon: Icons.local_fire_department_rounded,
                 ),
                 const SizedBox(height: 16),
@@ -33,8 +38,8 @@ class StreakWidget extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 6),
-                const Text(
-                  '1 / 7 Days',
+                Text(
+                  '$progress / 7 Days',
                   style: TextStyle(
                     fontSize: 13,
                     color: Styles.textSecondary,
@@ -57,8 +62,8 @@ class StreakWidget extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const CircularProgressIconWidget(
-                  progress: 1 / 30,
+                CircularProgressIconWidget(
+                  progress: progress / 30,
                   icon: Icons.local_fire_department_rounded,
                 ),
                 const SizedBox(height: 16),
@@ -71,8 +76,8 @@ class StreakWidget extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 6),
-                const Text(
-                  '1 / 30 Days',
+                Text(
+                  '$progress / 30 Days',
                   style: TextStyle(
                     fontSize: 13,
                     color: Styles.textSecondary,
