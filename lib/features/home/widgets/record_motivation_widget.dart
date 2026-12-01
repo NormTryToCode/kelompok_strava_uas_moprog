@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+import 'package:kelompok_strava_uas_moprog/features/home/widgets/looping_image_widget.dart';
 import 'package:kelompok_strava_uas_moprog/features/map/map_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/record_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/home/data/motivation_quotes_data.dart';
@@ -23,7 +24,7 @@ class RecordMotivationWidget extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 12,
             children: [
-              Image.asset('asset/images/running_man.webp'),
+              const LoopingImageWidget(),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 spacing: 12,
@@ -82,7 +83,7 @@ class RecordMotivationWidget extends StatelessWidget {
                             },
                             child: const Text("Let's Go!"),
                           ),
-                                                    ElevatedButton(
+                          ElevatedButton(
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Styles.primary,
                               foregroundColor: Colors.white,
