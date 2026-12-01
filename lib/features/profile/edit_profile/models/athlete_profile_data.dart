@@ -72,6 +72,10 @@ class AthleteProfileData {
   final String gender;
   final String weightKg;
   final String avatarPath;
+  final bool donator;
+  final int streak;
+  final int weeklyStreak;
+  final String? lastStreakDate;
 
   const AthleteProfileData({
     required this.firstName,
@@ -84,6 +88,10 @@ class AthleteProfileData {
     required this.gender,
     required this.weightKg,
     this.avatarPath = '',
+    this.donator = false,
+    this.streak = 0,
+    this.weeklyStreak = 0,
+    this.lastStreakDate,
   });
 
   String get fullName {
@@ -102,6 +110,83 @@ class AthleteProfileData {
     return double.tryParse(normalized) ?? 74.0;
   }
 
+  static String formatIsoDate(DateTime date) {
+    final y = date.year.toString().padLeft(4, '0');
+    final m = date.month.toString().padLeft(2, '0');
+    final d = date.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
+
+  static DateTime mondayOfWeek(DateTime date) {
+    return DateTime(date.year, date.month, date.day - (date.weekday - 1));
+  }
+
+  static DateTime? _tryParseIsoDay(String? raw) {
+    if (raw == null || raw.trim().isEmpty) return null;
+    final parsed = DateTime.tryParse(raw.trim());
+    if (parsed == null) return null;
+    return DateTime(parsed.year, parsed.month, parsed.day);
+  }
+
+  /// Weekly streak clamped to 0..7; resets if `lastStreakDate` is from a previous week.
+  int effectiveWeeklyStreak([DateTime? now]) {
+    final lastDay = _tryParseIsoDay(lastStreakDate);
+    if (lastDay != null) {
+      final monday = mondayOfWeek(now ?? DateTime.now());
+      if (lastDay.isBefore(monday)) return 0;
+    }
+    return weeklyStreak.clamp(0, 7);
+  }
+
+  /// Overall streak; resets if `lastStreakDate` is older than yesterday.
+  int effectiveStreak([DateTime? now]) {
+    final lastDay = _tryParseIsoDay(lastStreakDate);
+    if (lastDay != null) {
+      final ref = now ?? DateTime.now();
+      final yesterday = DateTime(ref.year, ref.month, ref.day - 1);
+      if (lastDay.isBefore(yesterday)) return 0;
+    }
+    return streak < 0 ? 0 : streak;
+  }
+
+  /// Returns updated streak state for [activityDate], guarded to at most 1x/day.
+  AthleteProfileData withRecordedStreakDay(DateTime activityDate) {
+    final targetDay =
+        DateTime(activityDate.year, activityDate.month, activityDate.day);
+    final targetIso = formatIsoDate(targetDay);
+    if (lastStreakDate == targetIso) return this;
+
+    final prevDay = _tryParseIsoDay(lastStreakDate);
+    if (prevDay != null && targetDay.isBefore(prevDay)) return this;
+
+    final yesterday =
+        DateTime(targetDay.year, targetDay.month, targetDay.day - 1);
+    final int nextStreak;
+    if (prevDay != null) {
+      final isConsecutive = prevDay.year == yesterday.year &&
+          prevDay.month == yesterday.month &&
+          prevDay.day == yesterday.day;
+      nextStreak = isConsecutive ? (streak < 0 ? 0 : streak) + 1 : 1;
+    } else {
+      nextStreak = (streak < 0 ? 0 : streak) + 1;
+    }
+
+    final monday = mondayOfWeek(targetDay);
+    final int nextWeeklyStreak;
+    if (prevDay != null) {
+      nextWeeklyStreak =
+          !prevDay.isBefore(monday) ? (weeklyStreak + 1).clamp(1, 7) : 1;
+    } else {
+      nextWeeklyStreak = (weeklyStreak + 1).clamp(1, 7);
+    }
+
+    return copyWith(
+      streak: nextStreak,
+      weeklyStreak: nextWeeklyStreak,
+      lastStreakDate: targetIso,
+    );
+  }
+
   AthleteProfileData copyWith({
     String? firstName,
     String? lastName,
@@ -113,6 +198,11 @@ class AthleteProfileData {
     String? gender,
     String? weightKg,
     String? avatarPath,
+    bool? donator,
+    int? streak,
+    int? weeklyStreak,
+    String? lastStreakDate,
+    bool clearLastStreakDate = false,
   }) {
     return AthleteProfileData(
       firstName: firstName ?? this.firstName,
@@ -125,6 +215,11 @@ class AthleteProfileData {
       gender: gender ?? this.gender,
       weightKg: weightKg ?? this.weightKg,
       avatarPath: avatarPath ?? this.avatarPath,
+      donator: donator ?? this.donator,
+      streak: streak ?? this.streak,
+      weeklyStreak: weeklyStreak ?? this.weeklyStreak,
+      lastStreakDate:
+          clearLastStreakDate ? null : (lastStreakDate ?? this.lastStreakDate),
     );
   }
 
@@ -184,6 +279,16 @@ class AthleteProfileData {
     final String rawCountry = (map['country'] as String? ?? '').trim();
     final String rawBio = (map['bio'] as String? ?? '').trim();
 
+    final bool parsedDonator =
+        map['donator'] is bool ? map['donator'] as bool : fallback.donator;
+    final int parsedStreak =
+        (map['streak'] as num?)?.toInt() ?? fallback.streak;
+    final int parsedWeeklyStreak =
+        (map['weeklyStreak'] as num?)?.toInt() ?? fallback.weeklyStreak;
+    final String? parsedLastStreakDate = map.containsKey('lastStreakDate')
+        ? (map['lastStreakDate'] as String?)?.trim()
+        : fallback.lastStreakDate;
+
     return AthleteProfileData(
       firstName: rawFirst.isNotEmpty ? rawFirst : fallback.firstName,
       lastName: map.containsKey('lastName') ? rawLast : fallback.lastName,
@@ -199,6 +304,12 @@ class AthleteProfileData {
       ),
       weightKg: parsedWeight,
       avatarPath: resolvedAvatar,
+      donator: parsedDonator,
+      streak: parsedStreak < 0 ? 0 : parsedStreak,
+      weeklyStreak: parsedWeeklyStreak.clamp(0, 7),
+      lastStreakDate: (parsedLastStreakDate?.isEmpty ?? true)
+          ? null
+          : parsedLastStreakDate,
     );
   }
 }

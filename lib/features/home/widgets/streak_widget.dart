@@ -1,19 +1,29 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/home/widgets/circular_progress_icon_widget.dart';
+import 'package:kelompok_strava_uas_moprog/features/profile/edit_profile/providers/athlete_profile_provider.dart';
 
-class StreakWidget extends StatelessWidget {
-  final double weeklyProgress;
-  final double overallProgress;
+class StreakWidget extends ConsumerWidget {
+  final num? weeklyProgress;
+  final num? overallProgress;
 
   const StreakWidget({
     super.key,
-    required this.weeklyProgress,
-    required this.overallProgress,
+    this.weeklyProgress,
+    this.overallProgress,
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(athleteProfileProvider);
+    final int resolvedWeekly =
+        (weeklyProgress?.round() ?? profile.effectiveWeeklyStreak()).clamp(0, 7);
+    final int resolvedOverall =
+        math.max(0, overallProgress?.round() ?? profile.effectiveStreak());
+
     return Row(
       children: [
         Expanded(
@@ -27,7 +37,7 @@ class StreakWidget extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 CircularProgressIconWidget(
-                  progress: weeklyProgress / 7,
+                  progress: (resolvedWeekly / 7).clamp(0.0, 1.0),
                   icon: Icons.local_fire_department_rounded,
                 ),
                 const SizedBox(height: 16),
@@ -41,7 +51,7 @@ class StreakWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '$weeklyProgress / 7 Days',
+                  '$resolvedWeekly / 7 Days',
                   style: const TextStyle(
                     fontSize: 13,
                     color: Styles.textSecondary,
@@ -65,7 +75,7 @@ class StreakWidget extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 CircularProgressIconWidget(
-                  progress: overallProgress / 30,
+                  progress: (resolvedOverall / 30).clamp(0.0, 1.0),
                   icon: Icons.local_fire_department_rounded,
                 ),
                 const SizedBox(height: 16),
@@ -79,7 +89,7 @@ class StreakWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '$overallProgress / 30 Days',
+                  '$resolvedOverall / 30 Days',
                   style: const TextStyle(
                     fontSize: 13,
                     color: Styles.textSecondary,
