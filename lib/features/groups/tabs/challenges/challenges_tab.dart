@@ -10,6 +10,7 @@ import 'package:kelompok_strava_uas_moprog/features/groups/tabs/challenges/chall
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/challenges/widgets/challenge_badge_emblem.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/challenges/widgets/challenge_swipe_deck.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/utils/event_date_format.dart';
+import 'package:kelompok_strava_uas_moprog/features/groups/widgets/count_pill.dart';
 
 class ChallengesTab extends ConsumerStatefulWidget {
   const ChallengesTab({super.key});
@@ -67,15 +68,22 @@ class _ChallengesTabState extends ConsumerState<ChallengesTab> {
       padding: const EdgeInsets.fromLTRB(0, 8, 0, 28),
       children: [
         if (joined.isNotEmpty) ...[
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              'Your Active Challenges',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: Styles.textPrimary,
-              ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Your Active Challenges',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: Styles.textPrimary,
+                    ),
+                  ),
+                ),
+                CountPill(count: joined.length),
+              ],
             ),
           ),
           const SizedBox(height: 12),
@@ -209,11 +217,11 @@ class _ChallengesTabState extends ConsumerState<ChallengesTab> {
           ),
         ),
         const SizedBox(height: 18),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             children: [
-              Expanded(
+              const Expanded(
                 child: Text(
                   'Discover Challenges',
                   style: TextStyle(
@@ -223,10 +231,26 @@ class _ChallengesTabState extends ConsumerState<ChallengesTab> {
                   ),
                 ),
               ),
-              Text(
-                'Swipe card',
-                style: TextStyle(fontSize: 12, color: Styles.textMuted),
-              ),
+              if (filtered.length > 1)
+                const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.swipe_outlined,
+                      size: 14,
+                      color: Styles.textMuted,
+                    ),
+                    SizedBox(width: 4),
+                    Text(
+                      'Swipe',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Styles.textMuted,
+                      ),
+                    ),
+                  ],
+                ),
             ],
           ),
         ),

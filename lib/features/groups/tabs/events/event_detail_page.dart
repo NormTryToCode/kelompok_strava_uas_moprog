@@ -8,10 +8,10 @@ import 'package:kelompok_strava_uas_moprog/features/groups/tabs/events/widgets/e
 import 'package:kelompok_strava_uas_moprog/features/groups/utils/event_date_format.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/widgets/confirm_delete_dialog.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/widgets/soft_card.dart';
-import 'package:kelompok_strava_uas_moprog/features/search/search_people_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/search/models/person.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:kelompok_strava_uas_moprog/features/search/search_people_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class EventDetailPage extends ConsumerWidget {
   final Event initialEvent;
@@ -29,11 +29,11 @@ class EventDetailPage extends ConsumerWidget {
   Color _kindColor(EventKind kind) {
     switch (kind.id) {
       case 'workout':
-        return Styles.gold;
+        return Styles.secondary;
       case 'competition':
-        return Styles.marigold;
+        return Styles.primary;
       default:
-        return Styles.aqua;
+        return Styles.primaryLight;
     }
   }
 
@@ -44,7 +44,21 @@ class EventDetailPage extends ConsumerWidget {
         if (byId[id] != null) byId[id]!,
     ];
   }
-  
+
+  String _initials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+'));
+    if (parts.isEmpty || parts.first.isEmpty) return '?';
+    if (parts.length == 1) return parts.first[0].toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+
+  String _formatDistance(Event event) {
+    final d = event.distance;
+    if (d == null) return 'Open';
+    final text = d == d.roundToDouble() ? d.toStringAsFixed(0) : d.toString();
+    return '$text ${event.distanceUnit.label}';
+  }
+
   String _calendarTimestamp(DateTime dt) {
     final utc = dt.toUtc();
     String two(int v) => v.toString().padLeft(2, '0');
@@ -80,20 +94,6 @@ class EventDetailPage extends ConsumerWidget {
           const SnackBar(content: Text('Could not open calendar app')),
         );
     }
-  }
-
-  String _initials(String name) {
-    final parts = name.trim().split(RegExp(r'\s+'));
-    if (parts.isEmpty || parts.first.isEmpty) return '?';
-    if (parts.length == 1) return parts.first[0].toUpperCase();
-    return (parts[0][0] + parts[1][0]).toUpperCase();
-  }
-
-  String _formatDistance(Event event) {
-    final d = event.distance;
-    if (d == null) return 'Open';
-    final text = d == d.roundToDouble() ? d.toStringAsFixed(0) : d.toString();
-    return '$text ${event.distanceUnit.label}';
   }
 
   Future<void> _shareEvent(Event event) async {
@@ -162,7 +162,11 @@ class EventDetailPage extends ConsumerWidget {
         ),
         actions: [
           PopupMenuButton<String>(
-            color: Styles.deepNavy,
+            color: Styles.surfaceElevated,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: const BorderSide(color: Styles.borderStrong),
+            ),
             icon: const Icon(Icons.more_horiz, color: Styles.textPrimary),
             onSelected: (value) {
               if (value == 'share') {
@@ -184,7 +188,7 @@ class EventDetailPage extends ConsumerWidget {
                   value: 'delete',
                   child: Text(
                     'Delete event',
-                    style: TextStyle(color: Styles.accent),
+                    style: TextStyle(color: Styles.danger),
                   ),
                 ),
             ],
@@ -199,10 +203,9 @@ class EventDetailPage extends ConsumerWidget {
               children: [
                 Container(
                   padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: Styles.deepNavy,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Styles.deepTeal),
+                  decoration: Styles.cardDecoration(
+                    radius: 16,
+                    borderColor: Styles.borderStrong,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -217,10 +220,12 @@ class EventDetailPage extends ConsumerWidget {
                               vertical: 5,
                             ),
                             decoration: BoxDecoration(
-                              color: Styles.selectedFill,
+                              color: Styles.surfaceElevated,
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
-                                color: Styles.aqua.withAlpha(110),
+                                color: Styles.primaryLight.withValues(
+                                  alpha: 0.45,
+                                ),
                               ),
                             ),
                             child: Row(
@@ -229,7 +234,7 @@ class EventDetailPage extends ConsumerWidget {
                                 Icon(
                                   event.sport?.icon ?? event.kind.icon,
                                   size: 14,
-                                  color: Styles.aqua,
+                                  color: Styles.primaryLight,
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
@@ -239,7 +244,7 @@ class EventDetailPage extends ConsumerWidget {
                                     fontSize: 11,
                                     fontWeight: FontWeight.w800,
                                     letterSpacing: 0.7,
-                                    color: Styles.aqua,
+                                    color: Styles.primaryLight,
                                   ),
                                 ),
                               ],
@@ -251,10 +256,10 @@ class EventDetailPage extends ConsumerWidget {
                               vertical: 5,
                             ),
                             decoration: BoxDecoration(
-                              color: kindColor.withAlpha(26),
+                              color: kindColor.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
-                                color: kindColor.withAlpha(120),
+                                color: kindColor.withValues(alpha: 0.45),
                               ),
                             ),
                             child: Text(
@@ -285,7 +290,7 @@ class EventDetailPage extends ConsumerWidget {
                           const Icon(
                             Icons.schedule,
                             size: 16,
-                            color: Styles.gold,
+                            color: Styles.secondary,
                           ),
                           const SizedBox(width: 7),
                           Expanded(
@@ -314,7 +319,7 @@ class EventDetailPage extends ConsumerWidget {
                         ),
                       ],
                       const SizedBox(height: 16),
-                      const Divider(height: 1, color: Styles.cardBorder),
+                      const Divider(height: 1, color: Styles.divider),
                       const SizedBox(height: 14),
                       IntrinsicHeight(
                         child: Row(
@@ -328,7 +333,7 @@ class EventDetailPage extends ConsumerWidget {
                             ),
                             const VerticalDivider(
                               width: 1,
-                              color: Styles.cardBorder,
+                              color: Styles.divider,
                             ),
                             Expanded(
                               child: _MetricCell(
@@ -336,18 +341,18 @@ class EventDetailPage extends ConsumerWidget {
                                 value:
                                     event.surface?.name ??
                                     (event.isVirtual ? 'Virtual' : 'Mixed'),
-                                valueColor: Styles.aqua,
+                                valueColor: Styles.primaryLight,
                               ),
                             ),
                             const VerticalDivider(
                               width: 1,
-                              color: Styles.cardBorder,
+                              color: Styles.divider,
                             ),
                             Expanded(
                               child: _MetricCell(
                                 label: 'GOING',
                                 value: '${event.attendeeCount}',
-                                valueColor: Styles.gold,
+                                valueColor: Styles.secondary,
                               ),
                             ),
                           ],
@@ -356,13 +361,13 @@ class EventDetailPage extends ConsumerWidget {
                       const SizedBox(height: 14),
                       SizedBox(
                         width: double.infinity,
-                        height: 40,
+                        height: 42,
                         child: OutlinedButton.icon(
                           onPressed: () => _addToCalendar(context, event),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: Styles.textPrimary,
-                            backgroundColor: Styles.selectedFill,
-                            side: const BorderSide(color: Styles.deepTeal),
+                            backgroundColor: Styles.surfaceElevated,
+                            side: const BorderSide(color: Styles.borderStrong),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
                             ),
@@ -370,7 +375,7 @@ class EventDetailPage extends ConsumerWidget {
                           icon: const Icon(
                             Icons.calendar_month_outlined,
                             size: 17,
-                            color: Styles.aqua,
+                            color: Styles.primaryLight,
                           ),
                           label: const Text(
                             'Add to Calendar',
@@ -384,13 +389,13 @@ class EventDetailPage extends ConsumerWidget {
                     ],
                   ),
                 ),
-
                 if (event.description.isNotEmpty) ...[
                   const SizedBox(height: 22),
                   const _SectionLabel('ABOUT THIS EVENT'),
                   const SizedBox(height: 8),
                   SoftCard(
-                    color: Styles.deepNavy,
+                    color: Styles.surface,
+                    borderColor: Styles.border,
                     padding: const EdgeInsets.all(15),
                     child: Text(
                       event.description,
@@ -402,15 +407,13 @@ class EventDetailPage extends ConsumerWidget {
                     ),
                   ),
                 ],
-
                 const SizedBox(height: 22),
                 const _SectionLabel('LOCATION'),
                 const SizedBox(height: 8),
                 Container(
-                  decoration: BoxDecoration(
-                    color: Styles.deepNavy,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: Styles.cardBorder),
+                  decoration: Styles.cardDecoration(
+                    radius: 14,
+                    borderColor: Styles.border,
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: Column(
@@ -433,15 +436,15 @@ class EventDetailPage extends ConsumerWidget {
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 color: event.isVirtual
-                                    ? Styles.selectedFill
-                                    : Styles.marigold.withAlpha(30),
+                                    ? Styles.surfaceElevated
+                                    : Styles.primary.withValues(alpha: 0.14),
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
                                   color:
                                       (event.isVirtual
-                                              ? Styles.aqua
-                                              : Styles.marigold)
-                                          .withAlpha(120),
+                                              ? Styles.primaryLight
+                                              : Styles.primary)
+                                          .withValues(alpha: 0.45),
                                 ),
                               ),
                               child: Icon(
@@ -450,8 +453,8 @@ class EventDetailPage extends ConsumerWidget {
                                     : Icons.location_on_outlined,
                                 size: 20,
                                 color: event.isVirtual
-                                    ? Styles.aqua
-                                    : Styles.marigold,
+                                    ? Styles.primaryLight
+                                    : Styles.primary,
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -497,12 +500,12 @@ class EventDetailPage extends ConsumerWidget {
                     ],
                   ),
                 ),
-
                 const SizedBox(height: 22),
                 const _SectionLabel('HOSTED BY'),
                 const SizedBox(height: 8),
                 SoftCard(
-                  color: Styles.deepNavy,
+                  color: Styles.surface,
+                  borderColor: Styles.border,
                   padding: const EdgeInsets.all(15),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -514,16 +517,16 @@ class EventDetailPage extends ConsumerWidget {
                             height: 44,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: Styles.deepTeal.withAlpha(130),
+                              gradient: Styles.coverFor(event.clubId),
                               borderRadius: BorderRadius.circular(11),
-                              border: Border.all(color: Styles.deepTeal),
+                              border: Border.all(color: Styles.borderStrong),
                             ),
                             child: Text(
                               _initials(event.clubName),
                               style: const TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w800,
-                                color: Styles.gold,
+                                color: Styles.textPrimary,
                               ),
                             ),
                           ),
@@ -572,7 +575,7 @@ class EventDetailPage extends ConsumerWidget {
                       if (event.organizerName != null &&
                           event.organizerName!.isNotEmpty) ...[
                         const SizedBox(height: 12),
-                        const Divider(height: 1, color: Styles.cardBorder),
+                        const Divider(height: 1, color: Styles.divider),
                         const SizedBox(height: 12),
                         Row(
                           children: [
@@ -583,7 +586,7 @@ class EventDetailPage extends ConsumerWidget {
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 color: Styles.fieldFill,
-                                border: Border.all(color: Styles.cardBorder),
+                                border: Border.all(color: Styles.border),
                               ),
                               child: Text(
                                 _initials(event.organizerName!),
@@ -611,7 +614,7 @@ class EventDetailPage extends ConsumerWidget {
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 0.7,
-                                color: Styles.gold,
+                                color: Styles.secondary,
                               ),
                             ),
                           ],
@@ -620,12 +623,12 @@ class EventDetailPage extends ConsumerWidget {
                     ],
                   ),
                 ),
-
                 const SizedBox(height: 22),
                 _SectionLabel('ATTENDEES (${event.attendeeCount})'),
                 const SizedBox(height: 8),
                 SoftCard(
-                  color: Styles.deepNavy,
+                  color: Styles.surface,
+                  borderColor: Styles.border,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 15,
                     vertical: 12,
@@ -641,7 +644,7 @@ class EventDetailPage extends ConsumerWidget {
                         ),
                       for (var i = 0; i < participants.length; i++) ...[
                         if (i > 0 || event.isAttending)
-                          const Divider(height: 18, color: Styles.cardBorder),
+                          const Divider(height: 18, color: Styles.divider),
                         _ParticipantRow(
                           initials: participants[i].initials,
                           name: participants[i].name,
@@ -657,7 +660,7 @@ class EventDetailPage extends ConsumerWidget {
           Container(
             decoration: const BoxDecoration(
               color: Styles.canvas,
-              border: Border(top: BorderSide(color: Styles.cardBorder)),
+              border: Border(top: BorderSide(color: Styles.divider)),
             ),
             child: SafeArea(
               top: false,
@@ -676,11 +679,15 @@ class EventDetailPage extends ConsumerWidget {
                                       .read(eventsProvider.notifier)
                                       .toggleRsvp(event.id),
                                   style: OutlinedButton.styleFrom(
-                                    foregroundColor: Styles.aqua,
-                                    backgroundColor: Styles.selectedFill,
-                                    side: const BorderSide(color: Styles.aqua),
+                                    foregroundColor: Styles.primaryLight,
+                                    backgroundColor: Styles.surfaceHighlight,
+                                    side: const BorderSide(
+                                      color: Styles.primary,
+                                    ),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(
+                                        Radii.button,
+                                      ),
                                     ),
                                   ),
                                   icon: const Icon(Icons.check, size: 18),
@@ -697,10 +704,12 @@ class EventDetailPage extends ConsumerWidget {
                                       .read(eventsProvider.notifier)
                                       .toggleRsvp(event.id),
                                   style: FilledButton.styleFrom(
-                                    backgroundColor: Styles.accent,
-                                    foregroundColor: Colors.white,
+                                    backgroundColor: Styles.primary,
+                                    foregroundColor: Styles.textPrimary,
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(
+                                        Radii.button,
+                                      ),
                                     ),
                                   ),
                                   child: const Text(
@@ -723,9 +732,9 @@ class EventDetailPage extends ConsumerWidget {
                           onPressed: () => _shareEvent(event),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: Styles.textPrimary,
-                            side: const BorderSide(color: Styles.deepTeal),
+                            side: const BorderSide(color: Styles.borderStrong),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(Radii.button),
                             ),
                           ),
                           icon: const Icon(Icons.share_outlined, size: 18),
@@ -838,9 +847,9 @@ class _ParticipantRow extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: highlight ? Styles.selectedFill : Styles.fieldFill,
+            color: highlight ? Styles.surfaceHighlight : Styles.fieldFill,
             border: Border.all(
-              color: highlight ? Styles.aqua : Styles.cardBorder,
+              color: highlight ? Styles.primaryLight : Styles.border,
             ),
           ),
           child: Text(
@@ -848,7 +857,7 @@ class _ParticipantRow extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w800,
-              color: highlight ? Styles.aqua : Styles.textPrimary,
+              color: highlight ? Styles.primaryLight : Styles.textPrimary,
             ),
           ),
         ),
@@ -882,4 +891,3 @@ class _ParticipantRow extends StatelessWidget {
     );
   }
 }
-
