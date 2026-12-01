@@ -135,7 +135,8 @@ class _ClubDetailPageState extends ConsumerState<ClubDetailPage> {
                   const SizedBox(height: 12),
                   ClubActionButtons(
                     canManage: club.canManage,
-                    showPendingRequests: club.isPrivate,
+                    showPendingRequests:
+                        club.isPrivate && club.pendingRequestIds.isNotEmpty,
                     pendingRequestCount: club.pendingRequestIds.length,
                     onPendingRequestsTap: () =>
                         ClubMembersPage.open(context, club),

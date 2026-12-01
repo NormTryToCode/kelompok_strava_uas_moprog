@@ -38,7 +38,10 @@ class ClubActionButtons extends StatelessWidget {
         (Icons.emoji_events_outlined, 'Challenge', onCreateChallengeTap!, 0),
       if (canManage && onCreateRaceTap != null)
         (Icons.flag_outlined, 'Race', onCreateRaceTap!, 0),
-      if (canManage && showPendingRequests && onPendingRequestsTap != null)
+      if (canManage &&
+          showPendingRequests &&
+          pendingRequestCount > 0 &&
+          onPendingRequestsTap != null)
         (
           Icons.how_to_reg_outlined,
           'Requests',
