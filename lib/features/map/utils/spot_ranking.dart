@@ -3,10 +3,14 @@ import 'package:kelompok_strava_uas_moprog/features/map/models/place_spot.dart';
 
 const _distance = Distance();
 
-List<PlaceSpot> mergeSpots(List<PlaceSpot> primary, List<PlaceSpot> secondary) {
+List<PlaceSpot> mergeSpots(
+  List<PlaceSpot> primary,
+  List<PlaceSpot> secondary,
+) {
   final seen = <String>{};
+
   return [...primary, ...secondary]
-      .where((s) => seen.add('${s.type.name}:${s.name}'))
+      .where((spot) => seen.add(spot.id))
       .toList();
 }
 
