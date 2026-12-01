@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+import 'package:kelompok_strava_uas_moprog/features/groups/providers/club_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/search/club_detail_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/search/models/club.dart';
 import 'package:kelompok_strava_uas_moprog/features/search/models/club_filter.dart';
@@ -65,6 +66,11 @@ class _SearchClubsTabState extends ConsumerState<SearchClubsTab> {
     setState(() => _filter = const ClubFilter());
   }
 
+  Future<void> _refreshClubs() async {
+    ref.invalidate(clubsProvider);
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+  }
+
   @override
   Widget build(BuildContext context) {
     final watchedClubs = ref.watch(searchClubsProvider);
@@ -105,15 +111,33 @@ class _SearchClubsTabState extends ConsumerState<SearchClubsTab> {
           onClear: _clearFilters,
         ),
         Expanded(
-          child: visible.isEmpty
-              ? const _EmptyState()
-              : ListView.builder(
-                  itemCount: visible.length,
-                  itemBuilder: (_, i) {
-                    final club = visible[i];
-                    return ClubTile(club: club, onTap: () => _openDetail(club));
-                  },
-                ),
+          child: RefreshIndicator(
+            color: Styles.primary,
+            backgroundColor: Styles.surface,
+            onRefresh: _refreshClubs,
+            child: visible.isEmpty
+                ? ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: [
+                      const SizedBox(height: 120),
+                      _EmptyState(
+                        isFiltered: _filter.isActive,
+                        onReset: _clearFilters,
+                      ),
+                    ],
+                  )
+                : ListView.builder(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    itemCount: visible.length,
+                    itemBuilder: (_, i) {
+                      final club = visible[i];
+                      return ClubTile(
+                        club: club,
+                        onTap: () => _openDetail(club),
+                      );
+                    },
+                  ),
+          ),
         ),
       ],
     );
@@ -121,16 +145,38 @@ class _SearchClubsTabState extends ConsumerState<SearchClubsTab> {
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState();
+  final bool isFiltered;
+  final VoidCallback onReset;
+
+  const _EmptyState({
+    required this.isFiltered,
+    required this.onReset,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Text(
-        'No clubs found',
-        style: TextStyle(color: Styles.primaryLight, fontSize: 18),
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text(
+            'No clubs found',
+            style: TextStyle(color: Styles.primaryLight, fontSize: 18),
+          ),
+          if (isFiltered) ...[
+            const SizedBox(height: 10),
+            OutlinedButton(
+              onPressed: onReset,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Styles.primaryLight,
+                side: const BorderSide(color: Styles.borderStrong),
+                shape: const StadiumBorder(),
+              ),
+              child: const Text('Reset filters'),
+            ),
+          ],
+        ],
       ),
     );
   }
 }
-

@@ -1,12 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/extensions/int_extensions.dart';
 
-enum GearCategory {
-  bike,
-  shoes,
-  wearable,
-  swim,
-}
+enum GearCategory { bike, shoes, wearable, swim }
 
 extension GearCategoryExtension on GearCategory {
   String get label {
@@ -347,6 +342,7 @@ String translateLegacyGearTerm(String raw) {
 @immutable
 class AthleteGear {
   final String id;
+  final String userId;
   final GearCategory category;
   final String nickname;
   final String subType;
@@ -363,6 +359,7 @@ class AthleteGear {
 
   const AthleteGear({
     required this.id,
+    this.userId = '',
     required this.category,
     required this.nickname,
     required this.subType,
@@ -389,7 +386,7 @@ class AthleteGear {
   String get displaySubType => translateLegacyGearTerm(subType);
 
   List<String> get displayDefaultSports =>
-    defaultSports.map(translateLegacyGearTerm).toList();
+      defaultSports.map(translateLegacyGearTerm).toList();
 
   String get brandModelSubtitle {
     final parts = [
@@ -440,6 +437,7 @@ class AthleteGear {
 
   AthleteGear copyWith({
     String? id,
+    String? userId,
     GearCategory? category,
     String? nickname,
     String? subType,
@@ -459,6 +457,7 @@ class AthleteGear {
   }) {
     return AthleteGear(
       id: id ?? this.id,
+      userId: userId ?? this.userId,
       category: category ?? this.category,
       nickname: nickname ?? this.nickname,
       subType: subType ?? this.subType,
@@ -466,10 +465,12 @@ class AthleteGear {
       model: model ?? this.model,
       defaultSports: defaultSports ?? this.defaultSports,
       weightKg: clearWeightKg ? null : (weightKg ?? this.weightKg),
-      maxDistanceKm:
-        clearMaxDistanceKm ? null : (maxDistanceKm ?? this.maxDistanceKm),
-      batteryHours:
-        clearBatteryHours ? null : (batteryHours ?? this.batteryHours),
+      maxDistanceKm: clearMaxDistanceKm
+          ? null
+          : (maxDistanceKm ?? this.maxDistanceKm),
+      batteryHours: clearBatteryHours
+          ? null
+          : (batteryHours ?? this.batteryHours),
       currentDistanceKm: currentDistanceKm ?? this.currentDistanceKm,
       notes: notes ?? this.notes,
       isRetired: isRetired ?? this.isRetired,
@@ -480,6 +481,7 @@ class AthleteGear {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
+      'userId': userId,
       'category': category.name,
       'nickname': nickname,
       'subType': subType,
@@ -505,22 +507,24 @@ class AthleteGear {
 
     return AthleteGear(
       id: json['id'] as String,
+      userId: json['userId'] as String? ?? '',
       category: parsedCategory,
       nickname: json['nickname'] as String? ?? '',
       subType: json['subType'] as String? ?? '',
       brand: json['brand'] as String? ?? '',
       model: json['model'] as String? ?? '',
       defaultSports: (json['defaultSports'] as List<dynamic>? ?? [])
-        .map((e) => e.toString())
-        .toList(),
+          .map((e) => e.toString())
+          .toList(),
       weightKg: (json['weightKg'] as num?)?.toDouble(),
       maxDistanceKm: (json['maxDistanceKm'] as num?)?.toInt(),
       batteryHours: (json['batteryHours'] as num?)?.toInt(),
       currentDistanceKm: (json['currentDistanceKm'] as num?)?.toDouble() ?? 0.0,
       notes: json['notes'] as String? ?? '',
       isRetired: json['isRetired'] as bool? ?? false,
-      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
-        DateTime.now(),
+      createdAt:
+          DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+          DateTime.now(),
     );
   }
 }

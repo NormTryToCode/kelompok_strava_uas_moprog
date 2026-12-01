@@ -36,6 +36,30 @@ String normalizeAthleteGender(String raw) {
   }
 }
 
+String _formatBirthDate(DateTime date) {
+  final day = date.day.toString().padLeft(2, '0');
+  final month = date.month.toString().padLeft(2, '0');
+  final year = date.year.toString();
+  return '$day/$month/$year';
+}
+
+Timestamp? _parseBirthDateToTimestamp(String raw) {
+  final parts = raw.trim().split('/');
+  if (parts.length == 3) {
+    final day = int.tryParse(parts[0]);
+    final month = int.tryParse(parts[1]);
+    final year = int.tryParse(parts[2]);
+    if (day != null && month != null && year != null) {
+      return Timestamp.fromDate(DateTime(year, month, day));
+    }
+  }
+  final parsedIso = DateTime.tryParse(raw.trim());
+  if (parsedIso != null) {
+    return Timestamp.fromDate(parsedIso);
+  }
+  return null;
+}
+
 @immutable
 class AthleteProfileData {
   final String firstName;
@@ -48,6 +72,10 @@ class AthleteProfileData {
   final String gender;
   final String weightKg;
   final String avatarPath;
+  final bool donator;
+  final int streak;
+  final int weeklyStreak;
+  final String? lastStreakDate;
 
   const AthleteProfileData({
     required this.firstName,
@@ -60,6 +88,10 @@ class AthleteProfileData {
     required this.gender,
     required this.weightKg,
     this.avatarPath = '',
+    this.donator = false,
+    this.streak = 0,
+    this.weeklyStreak = 0,
+    this.lastStreakDate,
   });
 
   String get fullName {
@@ -78,6 +110,88 @@ class AthleteProfileData {
     return double.tryParse(normalized) ?? 74.0;
   }
 
+  static String formatIsoDate(DateTime date) {
+    final y = date.year.toString().padLeft(4, '0');
+    final m = date.month.toString().padLeft(2, '0');
+    final d = date.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
+
+  static DateTime mondayOfWeek(DateTime date) {
+    return DateTime(date.year, date.month, date.day - (date.weekday - 1));
+  }
+
+  static DateTime? _tryParseIsoDay(String? raw) {
+    if (raw == null || raw.trim().isEmpty) return null;
+    final parsed = DateTime.tryParse(raw.trim());
+    if (parsed == null) return null;
+    return DateTime(parsed.year, parsed.month, parsed.day);
+  }
+
+  int effectiveWeeklyStreak([DateTime? now]) {
+    final lastDay = _tryParseIsoDay(lastStreakDate);
+    if (lastDay != null) {
+      final monday = mondayOfWeek(now ?? DateTime.now());
+      if (lastDay.isBefore(monday)) return 0;
+    }
+    return weeklyStreak.clamp(0, 7);
+  }
+
+  int effectiveStreak([DateTime? now]) {
+    final lastDay = _tryParseIsoDay(lastStreakDate);
+    if (lastDay != null) {
+      final ref = now ?? DateTime.now();
+      final yesterday = DateTime(ref.year, ref.month, ref.day - 1);
+      if (lastDay.isBefore(yesterday)) return 0;
+    }
+    return streak < 0 ? 0 : streak;
+  }
+
+  AthleteProfileData withRecordedStreakDay(DateTime activityDate) {
+    final targetDay = DateTime(
+      activityDate.year,
+      activityDate.month,
+      activityDate.day,
+    );
+    final targetIso = formatIsoDate(targetDay);
+    if (lastStreakDate == targetIso) return this;
+
+    final prevDay = _tryParseIsoDay(lastStreakDate);
+    if (prevDay != null && targetDay.isBefore(prevDay)) return this;
+
+    final yesterday = DateTime(
+      targetDay.year,
+      targetDay.month,
+      targetDay.day - 1,
+    );
+    final int nextStreak;
+    if (prevDay != null) {
+      final isConsecutive =
+          prevDay.year == yesterday.year &&
+          prevDay.month == yesterday.month &&
+          prevDay.day == yesterday.day;
+      nextStreak = isConsecutive ? (streak < 0 ? 0 : streak) + 1 : 1;
+    } else {
+      nextStreak = (streak < 0 ? 0 : streak) + 1;
+    }
+
+    final monday = mondayOfWeek(targetDay);
+    final int nextWeeklyStreak;
+    if (prevDay != null) {
+      nextWeeklyStreak = !prevDay.isBefore(monday)
+          ? (weeklyStreak + 1).clamp(1, 7)
+          : 1;
+    } else {
+      nextWeeklyStreak = (weeklyStreak + 1).clamp(1, 7);
+    }
+
+    return copyWith(
+      streak: nextStreak,
+      weeklyStreak: nextWeeklyStreak,
+      lastStreakDate: targetIso,
+    );
+  }
+
   AthleteProfileData copyWith({
     String? firstName,
     String? lastName,
@@ -89,6 +203,11 @@ class AthleteProfileData {
     String? gender,
     String? weightKg,
     String? avatarPath,
+    bool? donator,
+    int? streak,
+    int? weeklyStreak,
+    String? lastStreakDate,
+    bool clearLastStreakDate = false,
   }) {
     return AthleteProfileData(
       firstName: firstName ?? this.firstName,
@@ -101,72 +220,104 @@ class AthleteProfileData {
       gender: gender ?? this.gender,
       weightKg: weightKg ?? this.weightKg,
       avatarPath: avatarPath ?? this.avatarPath,
+      donator: donator ?? this.donator,
+      streak: streak ?? this.streak,
+      weeklyStreak: weeklyStreak ?? this.weeklyStreak,
+      lastStreakDate: clearLastStreakDate
+          ? null
+          : (lastStreakDate ?? this.lastStreakDate),
     );
   }
 
-  Map<String, dynamic> toMap() {
+  Map<String, dynamic> toFirestoreMergeMap({String? email}) {
+    final String trimmedAvatar = avatarPath.trim();
+    final bool isRemoteUrl =
+        trimmedAvatar.toLowerCase().startsWith('http://') ||
+        trimmedAvatar.toLowerCase().startsWith('https://');
+
     return {
-      'firstName': firstName,
-      'lastName': lastName,
-      'city': city,
-      'country': country,
+      if (email != null && email.trim().isNotEmpty) 'email': email.trim(),
+      'firstName': firstName.trim(),
+      'lastName': lastName.trim(),
+      'city': city.trim(),
+      'country': country.trim(),
       'primarySport': primarySport,
-      'bio': bio,
-      'birthDate': birthDate,
+      'bio': bio.trim(),
+      'birthDate': _parseBirthDateToTimestamp(birthDate),
       'gender': gender,
-      'weightKg': weightKg,
-      'avatarPath': avatarPath,
-      if (avatarPath.isNotEmpty) 'photoUrl': avatarPath,
-      'updatedAt': DateTime.now().toIso8601String(),
+      'weightKg': parsedWeightKg,
+      'avatarPath': trimmedAvatar,
+      if (isRemoteUrl) 'photoUrl': trimmedAvatar,
+      'updatedAt': FieldValue.serverTimestamp(),
     };
   }
+
+  Map<String, dynamic> toMap() => toFirestoreMergeMap();
 
   factory AthleteProfileData.fromMap(
     Map<String, dynamic> map, {
     required AthleteProfileData fallback,
   }) {
-    final rawBirthDate = map['birthDate'];
+    final rawBirth = map['birthDate'];
     String parsedBirthDate = fallback.birthDate;
-    if (rawBirthDate is String && rawBirthDate.isNotEmpty) {
-      parsedBirthDate = rawBirthDate;
-    } else if (rawBirthDate is Timestamp) {
-      final dt = rawBirthDate.toDate();
-      final d = dt.day.toString().padLeft(2, '0');
-      final m = dt.month.toString().padLeft(2, '0');
-      parsedBirthDate = '$d/$m/${dt.year}';
+    if (rawBirth is Timestamp) {
+      parsedBirthDate = _formatBirthDate(rawBirth.toDate());
+    } else if (rawBirth is String && rawBirth.trim().isNotEmpty) {
+      parsedBirthDate = rawBirth.trim();
     }
 
     final rawWeight = map['weightKg'];
     String parsedWeight = fallback.weightKg;
-    if (rawWeight is String && rawWeight.isNotEmpty) {
-      parsedWeight = rawWeight;
-    } else if (rawWeight is num) {
-      parsedWeight = rawWeight.toStringAsFixed(1).replaceAll('.', ',');
+    if (rawWeight is num) {
+      parsedWeight = rawWeight.toDouble().toStringAsFixed(1);
+    } else if (rawWeight is String && rawWeight.trim().isNotEmpty) {
+      parsedWeight = rawWeight.trim();
     }
 
-    final rawAvatar = map['avatarPath'] as String?;
-    final rawPhotoUrl = map['photoUrl'] as String?;
-    final parsedAvatar = (rawAvatar != null && rawAvatar.isNotEmpty)
-        ? rawAvatar
-        : ((rawPhotoUrl != null && rawPhotoUrl.isNotEmpty)
-            ? rawPhotoUrl
-            : fallback.avatarPath);
+    final String remoteAvatarPath = (map['avatarPath'] as String? ?? '').trim();
+    final String remotePhotoUrl = (map['photoUrl'] as String? ?? '').trim();
+    final String resolvedAvatar = remoteAvatarPath.isNotEmpty
+        ? remoteAvatarPath
+        : (remotePhotoUrl.isNotEmpty ? remotePhotoUrl : fallback.avatarPath);
+
+    final String rawFirst = (map['firstName'] as String? ?? '').trim();
+    final String rawLast = (map['lastName'] as String? ?? '').trim();
+    final String rawCity = (map['city'] as String? ?? '').trim();
+    final String rawCountry = (map['country'] as String? ?? '').trim();
+    final String rawBio = (map['bio'] as String? ?? '').trim();
+
+    final bool parsedDonator = map['donator'] is bool
+        ? map['donator'] as bool
+        : fallback.donator;
+    final int parsedStreak =
+        (map['streak'] as num?)?.toInt() ?? fallback.streak;
+    final int parsedWeeklyStreak =
+        (map['weeklyStreak'] as num?)?.toInt() ?? fallback.weeklyStreak;
+    final String? parsedLastStreakDate = map.containsKey('lastStreakDate')
+        ? (map['lastStreakDate'] as String?)?.trim()
+        : fallback.lastStreakDate;
 
     return AthleteProfileData(
-      firstName: map['firstName'] as String? ?? fallback.firstName,
-      lastName: map['lastName'] as String? ?? fallback.lastName,
-      city: map['city'] as String? ?? fallback.city,
-      country: map['country'] as String? ?? fallback.country,
+      firstName: rawFirst.isNotEmpty ? rawFirst : fallback.firstName,
+      lastName: map.containsKey('lastName') ? rawLast : fallback.lastName,
+      city: rawCity.isNotEmpty ? rawCity : fallback.city,
+      country: rawCountry.isNotEmpty ? rawCountry : fallback.country,
       primarySport: normalizeAthleteSport(
-        map['primarySport'] as String? ?? fallback.primarySport,
+        (map['primarySport'] as String?) ?? fallback.primarySport,
       ),
-      bio: map['bio'] as String? ?? fallback.bio,
+      bio: map.containsKey('bio') ? rawBio : fallback.bio,
       birthDate: parsedBirthDate,
       gender: normalizeAthleteGender(
-        map['gender'] as String? ?? fallback.gender,
+        (map['gender'] as String?) ?? fallback.gender,
       ),
       weightKg: parsedWeight,
-      avatarPath: parsedAvatar,
+      avatarPath: resolvedAvatar,
+      donator: parsedDonator,
+      streak: parsedStreak < 0 ? 0 : parsedStreak,
+      weeklyStreak: parsedWeeklyStreak.clamp(0, 7),
+      lastStreakDate: (parsedLastStreakDate?.isEmpty ?? true)
+          ? null
+          : parsedLastStreakDate,
     );
   }
 }

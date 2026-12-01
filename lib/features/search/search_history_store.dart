@@ -19,55 +19,62 @@ abstract class SearchHistoryStore {
 }
 
 class PrefsSearchHistoryStore implements SearchHistoryStore {
-  static const String _key = 'search_history_items';
+  static const String _keyPrefix = 'search_history_items';
 
+  final String Function() _userId;
   SharedPreferencesAsync? _cache;
+
+  PrefsSearchHistoryStore({String Function()? userId})
+      : _userId = userId ?? resolveStorageUserId;
 
   SharedPreferencesAsync get _prefs => _cache ??= SharedPreferencesAsync();
 
+  String get _scopedKey => '${_keyPrefix}_${_userId()}';
+
   @override
   Future<List<String>> read() async {
-    return (await _prefs.getStringList(_key)) ?? const <String>[];
+    return (await _prefs.getStringList(_scopedKey)) ?? const <String>[];
   }
 
   @override
-  Future<void> write(List<String> items) => _prefs.setStringList(_key, items);
+  Future<void> write(List<String> items) =>
+      _prefs.setStringList(_scopedKey, items);
 }
 
 class FirestoreSearchHistoryStore implements SearchHistoryStore {
   static const String collectionName = 'user_search_history';
 
   final SearchHistoryStore _fallback;
-  final HistoryReadAll? _readAll;
-  final HistorySaveDoc? _saveDoc;
+  final HistoryReadAll? readAll;
+  final HistorySaveDoc? saveDoc;
   final String Function() _userId;
 
   FirestoreSearchHistoryStore({
     SearchHistoryStore? fallback,
-    HistoryReadAll? readAll,
-    HistorySaveDoc? saveDoc,
+    this.readAll,
+    this.saveDoc,
     String Function()? userId,
-  })  : _fallback = fallback ?? PrefsSearchHistoryStore(),
-        _readAll = readAll,
-        _saveDoc = saveDoc,
-        _userId = userId ?? resolveStorageUserId;
+  })  : _userId = userId ?? resolveStorageUserId,
+        _fallback = fallback ?? PrefsSearchHistoryStore(userId: userId);
 
   @override
   Future<List<String>> read() async {
     final docId = _userId();
     try {
-      final reader = _readAll ?? DatabaseService.instance.getAll;
+      final reader = readAll ?? DatabaseService.instance.getAll;
       final docs = await reader(collectionName);
       for (final doc in docs) {
         if (doc['id'] == docId && doc['items'] is List) {
           return (doc['items'] as List).whereType<String>().toList();
         }
       }
-    } catch (_) {}
-    try {
-      return await _fallback.read();
-    } catch (_) {
       return const <String>[];
+    } catch (_) {
+      try {
+        return await _fallback.read();
+      } catch (_) {
+        return const <String>[];
+      }
     }
   }
 
@@ -77,7 +84,7 @@ class FirestoreSearchHistoryStore implements SearchHistoryStore {
       await _fallback.write(items);
     } catch (_) {}
     try {
-      final writer = _saveDoc ?? DatabaseService.instance.save;
+      final writer = saveDoc ?? DatabaseService.instance.save;
       await writer(collectionName, _userId(), {
         'items': items,
         'updatedAt': DateTime.now().toIso8601String(),

@@ -22,36 +22,34 @@ class CustomImageNetwork extends StatelessWidget {
       height: height,
       width: width,
       fit: fit,
-      errorBuilder: (
-        BuildContext context,
-        Object error,
-        StackTrace? stackTrace,
-      ) {
+      loadingBuilder:
+          (
+            BuildContext context,
+            Widget child,
+            ImageChunkEvent? loadingProgress,
+          ) {
+            if (loadingProgress == null) return child;
+            return Center(
+              child: CircularProgressIndicator(
+                color: Styles.accent,
+                strokeWidth: 2.2,
+                value: loadingProgress.expectedTotalBytes != null
+                    ? loadingProgress.cumulativeBytesLoaded /
+                          loadingProgress.expectedTotalBytes!
+                    : null,
+              ),
+            );
+          },
+      errorBuilder: (context, error, stackTrace) {
         return Container(
           height: height,
           width: width,
-          color: Styles.surfaceElevated,
+          color: Styles.surfaceHighlight,
           alignment: Alignment.center,
           child: Icon(
             Icons.person_rounded,
+            color: Styles.primaryLight,
             size: (height ?? 48) * 0.5,
-            color: Styles.textSecondary,
-          ),
-        );
-      },
-      loadingBuilder: (
-        BuildContext context,
-        Widget child,
-        ImageChunkEvent? loadingProgress,
-      ) {
-        if (loadingProgress == null) return child;
-        return Center(
-          child: CircularProgressIndicator(
-            color: Styles.accent,
-            value: loadingProgress.expectedTotalBytes != null
-                ? loadingProgress.cumulativeBytesLoaded /
-                    loadingProgress.expectedTotalBytes!
-                : null,
           ),
         );
       },

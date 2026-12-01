@@ -41,14 +41,20 @@ class PlaceSpot {
     final lon = (e['lon'] ?? center?['lon']) as num?;
     if (name == null || lat == null || lon == null) return null;
 
-    final cycleway = tags['cycleway'] ??
-        tags['cycleway:right'] ??
-        tags['cycleway:left'] ??
-        tags['cycleway:both'];
+    const supportedCyclewayValues = {'lane', 'track'};
+
+    final hasCycleway = [
+      tags['cycleway'],
+      tags['cycleway:right'],
+      tags['cycleway:left'],
+      tags['cycleway:both'],
+    ].any(
+      (value) => supportedCyclewayValues.contains(value),
+    );
+
     final isBike = tags['highway'] == 'cycleway' ||
         tags['route'] == 'bicycle' ||
-        cycleway == 'lane' ||
-        cycleway == 'track';
+        hasCycleway;
     final leisure = tags['leisure'];
     if (!isBike && leisure != 'park' && leisure != 'track') return null;
     return PlaceSpot(

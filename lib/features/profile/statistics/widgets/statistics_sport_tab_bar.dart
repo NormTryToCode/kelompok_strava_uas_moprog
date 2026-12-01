@@ -17,11 +17,7 @@ class StatisticsSportTabBar extends StatelessWidget {
     Icons.pool_rounded,
   ];
 
-  static const List<String> _sportLabels = [
-    'Cycling',
-    'Running',
-    'Swimming',
-  ];
+  static const List<String> _sportLabels = ['Cycling', 'Running', 'Swimming'];
 
   @override
   Widget build(BuildContext context) {
@@ -52,8 +48,8 @@ class StatisticsSportTabBar extends StatelessWidget {
                     gradient: isSelected ? Styles.primaryGradient : null,
                     borderRadius: BorderRadius.circular(14),
                     boxShadow: isSelected
-                      ? Styles.glow(intensity: 0.28, blur: 12)
-                      : null,
+                        ? Styles.glow(intensity: 0.28, blur: 12)
+                        : null,
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -62,8 +58,8 @@ class StatisticsSportTabBar extends StatelessWidget {
                         _sportIcons[index],
                         size: 18,
                         color: isSelected
-                          ? Styles.canvas
-                          : Styles.textSecondary,
+                            ? Styles.canvas
+                            : Styles.textSecondary,
                       ),
                       const SizedBox(width: 6),
                       Flexible(
@@ -74,11 +70,11 @@ class StatisticsSportTabBar extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: isSelected
-                              ? FontWeight.w800
-                              : FontWeight.w600,
+                                ? FontWeight.w800
+                                : FontWeight.w600,
                             color: isSelected
-                              ? Styles.canvas
-                              : Styles.textSecondary,
+                                ? Styles.canvas
+                                : Styles.textSecondary,
                           ),
                         ),
                       ),

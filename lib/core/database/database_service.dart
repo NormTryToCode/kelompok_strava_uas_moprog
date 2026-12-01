@@ -136,6 +136,10 @@ class DatabaseService {
             'totalActivitiesCount': 0,
             'followersCount': 0,
             'followingCount': 0,
+            'donator': false,
+            'streak': 0,
+            'weeklyStreak': 0,
+            'lastStreakDate': null,
             'createdAt': FieldValue.serverTimestamp(),
             'updatedAt': FieldValue.serverTimestamp(),
             'deletedAt': null,
@@ -150,6 +154,12 @@ class DatabaseService {
               if (firebaseUser.photoURL != null &&
                   existing?['photoUrl'] == null)
                 'photoUrl': firebaseUser.photoURL,
+              if (existing == null || !existing.containsKey('donator'))
+                'donator': false,
+              if (existing == null || !existing.containsKey('streak'))
+                'streak': 0,
+              if (existing == null || !existing.containsKey('weeklyStreak'))
+                'weeklyStreak': 0,
               'updatedAt': FieldValue.serverTimestamp(),
             },
             SetOptions(merge: true),
@@ -252,6 +262,42 @@ class DatabaseService {
       debugPrint('Firestore updateProfileFields FAILED: $e');
       rethrow;
     }
+  }
+
+  /// Sets the `donator` flag on `athlete_profiles/{uid}`.
+  Future<void> setDonatorStatus({
+    required String uid,
+    bool donator = true,
+  }) async {
+    await save(
+      'athlete_profiles',
+      uid,
+      {
+        'donator': donator,
+        'updatedAt': FieldValue.serverTimestamp(),
+      },
+      merge: true,
+    );
+  }
+
+  /// Persists streak counters and last active date on `athlete_profiles/{uid}`.
+  Future<void> updateAthleteStreak({
+    required String uid,
+    required int streak,
+    required int weeklyStreak,
+    String? lastStreakDate,
+  }) async {
+    await save(
+      'athlete_profiles',
+      uid,
+      {
+        'streak': streak < 0 ? 0 : streak,
+        'weeklyStreak': weeklyStreak.clamp(0, 7),
+        if (lastStreakDate != null) 'lastStreakDate': lastStreakDate,
+        'updatedAt': FieldValue.serverTimestamp(),
+      },
+      merge: true,
+    );
   }
 }
 

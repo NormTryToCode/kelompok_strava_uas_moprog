@@ -5,7 +5,9 @@ import 'package:kelompok_strava_uas_moprog/features/activity/activity_list_page.
 import 'package:kelompok_strava_uas_moprog/features/activity/activity_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/activity/models/manual_activity.dart';
 import 'package:kelompok_strava_uas_moprog/features/activity/utils/activity_format.dart';
+import 'package:kelompok_strava_uas_moprog/features/home/providers/weekly_activity_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/notifications/notification_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/profile/edit_profile/providers/athlete_profile_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/settings/settings_provider.dart';
 import 'package:kelompok_strava_uas_moprog/shared/widgets/app_header.dart';
 import 'package:kelompok_strava_uas_moprog/shared/widgets/header_icon_button.dart';
@@ -60,6 +62,24 @@ class _ManualActivityPageState extends ConsumerState<ManualActivityPage> {
     return '${duration.inMinutes}';
   }
 
+  int _estimateCalories(ActivityType type, double distanceKm) {
+    final kcalPerKm = switch (type) {
+      ActivityType.run || ActivityType.hike => 62,
+      ActivityType.walk => 45,
+      ActivityType.ride => 35,
+      ActivityType.swim || ActivityType.workout => 75,
+    };
+    return (distanceKm * kcalPerKm).round();
+  }
+
+  int _estimateSteps(ActivityType type, double distanceKm) {
+    return switch (type) {
+      ActivityType.run || ActivityType.walk || ActivityType.hike =>
+        (distanceKm * 1300).round(),
+      ActivityType.ride || ActivityType.swim || ActivityType.workout => 0,
+    };
+  }
+
   @override
   void dispose() {
     _title.dispose();
@@ -107,6 +127,11 @@ class _ManualActivityPageState extends ConsumerState<ManualActivityPage> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
 
+    final unit = ref.read(settingsProvider).unit;
+    final rawDistance = parseDistance(_distance.text)!;
+    final distanceKm =
+        unit == SettingsDistanceUnit.miles ? rawDistance / 0.621371 : rawDistance;
+
     final activity = ManualActivity(
       id: widget.existing?.id ??
           DateTime.now().microsecondsSinceEpoch.toString(),
@@ -114,17 +139,33 @@ class _ManualActivityPageState extends ConsumerState<ManualActivityPage> {
       type: _type,
       date: _date,
       duration: parseDuration(_duration.text)!,
-      distanceKm: parseDistance(_distance.text)!,
+      distanceKm: distanceKm,
       notes: _notes.text.trim(),
     );
 
     await ref.read(activityProvider.notifier).add(activity);
     if (!_isEditing) {
-      final unit = ref.read(settingsProvider).unit;
       ref.read(notificationsProvider.notifier).notifyActivityLogged(
             title: activity.title,
             distanceLabel: formatDistanceWithUnit(activity.distanceKm, unit),
           );
+      try {
+        await ref.read(weeklyActivityProvider.notifier).addRecordedActivity(
+              distanceKm: activity.distanceKm,
+              calories: _estimateCalories(activity.type, activity.distanceKm),
+              steps: _estimateSteps(activity.type, activity.distanceKm),
+              date: activity.date,
+            );
+      } catch (_) {
+        // Lewati jika Firebase belum diinisialisasi (misalnya di widget test).
+      }
+      try {
+        await ref
+            .read(athleteProfileProvider.notifier)
+            .recordDailyStreak(date: activity.date);
+      } catch (_) {
+        // Lewati jika Firebase belum diinisialisasi (misalnya di widget test).
+      }
     }
     if (!mounted) return;
 
@@ -138,6 +179,7 @@ class _ManualActivityPageState extends ConsumerState<ManualActivityPage> {
 
   @override
   Widget build(BuildContext context) {
+    final unit = ref.watch(settingsProvider).unit;
     return Scaffold(
       backgroundColor: Styles.canvas,
       appBar: AppHeader(
@@ -220,7 +262,10 @@ class _ManualActivityPageState extends ConsumerState<ManualActivityPage> {
                 decimal: true,
               ),
               style: const TextStyle(color: Styles.textPrimary),
-              decoration: _decoration('Distance (km)', hint: '5.2'),
+              decoration: _decoration(
+                'Distance (${unit.abbreviation})',
+                hint: '5.2',
+              ),
               validator: (value) => parseDistance(value ?? '') == null
                   ? 'Enter a distance greater than 0'
                   : null,

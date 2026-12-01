@@ -1,29 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/app_brand.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+
 import '../../edit_profile/models/athlete_profile_data.dart';
 import '../../shared/widgets/athlete_avatar_widget.dart';
 
 class ProfileHeaderWidget extends StatelessWidget {
   final AthleteProfileData profileData;
   final int activityCount;
+  final int followersCount;
   final int followingCount;
   final VoidCallback onTapAvatar;
   final VoidCallback onEditProfile;
   final VoidCallback onShareProfile;
   final VoidCallback onTapFollowers;
   final VoidCallback onTapFollowing;
+  final VoidCallback? onOpenSettings;
 
   const ProfileHeaderWidget({
     super.key,
     required this.profileData,
     required this.activityCount,
+    this.followersCount = 0,
     this.followingCount = 0,
     required this.onTapAvatar,
     required this.onEditProfile,
     required this.onShareProfile,
     required this.onTapFollowers,
     required this.onTapFollowing,
+    this.onOpenSettings,
   });
 
   String _formatSportLabel(String raw) {
@@ -48,7 +53,7 @@ class ProfileHeaderWidget extends StatelessWidget {
     final String city = profileData.city.trim();
     final String country = profileData.country.trim();
     final String locationLine =
-      '${city.isEmpty ? 'Jakarta' : city}, ${country.isEmpty ? 'INDONESIA' : country}';
+        '${city.isEmpty ? 'Jakarta' : city}, ${country.isEmpty ? 'INDONESIA' : country}';
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
@@ -122,21 +127,47 @@ class ProfileHeaderWidget extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      GestureDetector(
-                        onTap: onEditProfile,
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: Styles.canvas.withValues(alpha: 0.6),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Styles.borderStrong),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          GestureDetector(
+                            onTap: onEditProfile,
+                            child: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Styles.canvas.withValues(alpha: 0.6),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: Styles.borderStrong),
+                              ),
+                              child: const Icon(
+                                Icons.tune_rounded,
+                                color: Styles.textPrimary,
+                                size: 18,
+                              ),
+                            ),
                           ),
-                          child: const Icon(
-                            Icons.tune_rounded,
-                            color: Styles.textPrimary,
-                            size: 18,
-                          ),
-                        ),
+                          if (onOpenSettings != null) ...[
+                            const SizedBox(width: 8),
+                            GestureDetector(
+                              onTap: onOpenSettings,
+                              child: Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: Styles.canvas.withValues(alpha: 0.6),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: Styles.borderStrong,
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.settings_outlined,
+                                  color: Styles.textPrimary,
+                                  size: 18,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ],
                   ),
@@ -235,7 +266,7 @@ class ProfileHeaderWidget extends StatelessWidget {
                           color: Styles.borderStrong,
                         ),
                         _PassportMetric(
-                          value: '0',
+                          value: '$followersCount',
                           label: 'Followers',
                           onTap: onTapFollowers,
                         ),
@@ -274,8 +305,9 @@ class ProfileHeaderWidget extends StatelessWidget {
                               foregroundColor: Styles.canvas,
                               padding: const EdgeInsets.symmetric(vertical: 11),
                               shape: RoundedRectangleBorder(
-                                borderRadius:
-                                  BorderRadius.circular(Radii.button),
+                                borderRadius: BorderRadius.circular(
+                                  Radii.button,
+                                ),
                               ),
                             ),
                           ),
@@ -291,8 +323,9 @@ class ProfileHeaderWidget extends StatelessWidget {
                             style: TextStyle(fontWeight: FontWeight.w700),
                           ),
                           style: OutlinedButton.styleFrom(
-                            backgroundColor:
-                              Styles.canvas.withValues(alpha: 0.55),
+                            backgroundColor: Styles.canvas.withValues(
+                              alpha: 0.55,
+                            ),
                             foregroundColor: Styles.textPrimary,
                             side: const BorderSide(color: Styles.borderStrong),
                             padding: const EdgeInsets.symmetric(vertical: 11),
@@ -319,11 +352,7 @@ class _PassportMetric extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
 
-  const _PassportMetric({
-    required this.value,
-    required this.label,
-    this.onTap,
-  });
+  const _PassportMetric({required this.value, required this.label, this.onTap});
 
   @override
   Widget build(BuildContext context) {

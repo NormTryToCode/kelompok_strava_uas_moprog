@@ -5,6 +5,8 @@ import 'package:kelompok_strava_uas_moprog/features/relationship/models/chat_mes
 import 'package:kelompok_strava_uas_moprog/features/relationship/repositories/chat_repository.dart';
 import 'package:kelompok_strava_uas_moprog/features/relationship/widgets/chat_bubble.dart';
 import 'package:kelompok_strava_uas_moprog/features/relationship/widgets/message_input.dart';
+import 'package:kelompok_strava_uas_moprog/features/relationship/utils/chat_time.dart';
+import 'package:kelompok_strava_uas_moprog/features/relationship/widgets/date_separator.dart';
 
 class ConversationPage extends StatefulWidget {
   final String peerUid;
@@ -22,21 +24,22 @@ class ConversationPage extends StatefulWidget {
 
 class _ConversationPageState extends State<ConversationPage> {
   final _repo = ChatRepository.instance;
-  late final String _myUid;
-  late final String _chatId;
+  late final String? _myUid;
   late final Stream<List<ChatMessage>> _stream;
   String? _lastMarked;
 
   @override
   void initState() {
     super.initState();
-    _myUid = FirebaseAuth.instance.currentUser!.uid;
-    _chatId = ChatRepository.dmChatId(_myUid, widget.peerUid);
-    _stream = _repo.watchMessages(_chatId);
+    _myUid = FirebaseAuth.instance.currentUser?.uid;
+    _stream = _myUid == null
+        ? Stream.value(const <ChatMessage>[])
+        : _repo.watchMessages(ChatRepository.dmChatId(_myUid, widget.peerUid));
   }
 
   @override
   Widget build(BuildContext context) {
+    final myUid = _myUid;
     return Scaffold(
       backgroundColor: Styles.canvas,
       appBar: AppBar(
@@ -44,53 +47,77 @@ class _ConversationPageState extends State<ConversationPage> {
         backgroundColor: Styles.canvas,
         foregroundColor: Colors.white,
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: StreamBuilder<List<ChatMessage>>(
-              stream: _stream,
-              builder: (context, snapshot) {
-                if (snapshot.hasError) {
-                  return const Center(
-                    child: Text(
-                      'Gagal memuat pesan',
-                      style: TextStyle(color: Colors.white70),
-                    ),
-                  );
-                }
-                if (!snapshot.hasData) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                final messages = snapshot.data!;
-                if (messages.isEmpty) {
-                  return const Center(
-                    child: Text(
-                      'Belum ada pesan',
-                      style: TextStyle(color: Colors.white70),
-                    ),
-                  );
-                }
-                final last = messages.last;
-                if (last.senderUid != _myUid && _lastMarked != last.id) {
-                  _lastMarked = last.id;
-                  WidgetsBinding.instance.addPostFrameCallback(
-                    (_) => _repo.markRead(widget.peerUid),
-                  );
-                }
-                return ListView.builder(
-                  reverse: true,
-                  itemCount: messages.length,
-                  itemBuilder: (context, i) {
-                    final m = messages[messages.length - 1 - i];
-                    return ChatBubble(text: m.text, isMine: m.isMine(_myUid));
-                  },
-                );
-              },
+      body: myUid == null
+          ? const Center(
+              child: Text(
+                'Sesi login berakhir. Silakan login kembali.',
+                style: TextStyle(color: Colors.white70),
+              ),
+            )
+          : Column(
+              children: [
+                Expanded(
+                  child: StreamBuilder<List<ChatMessage>>(
+                    stream: _stream,
+                    builder: (context, snapshot) {
+                      if (snapshot.hasError) {
+                        return const Center(
+                          child: Text(
+                            'Gagal memuat pesan',
+                            style: TextStyle(color: Colors.white70),
+                          ),
+                        );
+                      }
+                      if (!snapshot.hasData) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      final messages = snapshot.data!;
+                      if (messages.isEmpty) {
+                        return const Center(
+                          child: Text(
+                            'Belum ada pesan',
+                            style: TextStyle(color: Colors.white70),
+                          ),
+                        );
+                      }
+                      final last = messages.last;
+                      if (last.senderUid != myUid && _lastMarked != last.id) {
+                        _lastMarked = last.id;
+                        WidgetsBinding.instance.addPostFrameCallback(
+                          (_) => _repo.markRead(widget.peerUid),
+                        );
+                      }
+                      return ListView.builder(
+                        reverse: true,
+                        itemCount: messages.length,
+                        itemBuilder: (context, i) {
+                          final index = messages.length - 1 - i;
+                          final m = messages[index];
+                          final prev = index > 0 ? messages[index - 1] : null;
+                          final showDate =
+                              prev == null || !isSameDay(prev.sentAt, m.sentAt);
+                          return Column(
+                            children: [
+                              if (showDate)
+                                DateSeparator(label: dayLabel(m.sentAt)),
+                              ChatBubble(
+                                text: m.text,
+                                isMine: m.isMine(myUid),
+                                time: formatClock(m.sentAt),
+                              ),
+                            ],
+                          );
+                        },
+                      );
+                    },
+                  ),
+                ),
+                MessageInput(
+                  onSend: (text) =>
+                      _repo.sendDirectMessage(widget.peerUid, text),
+                ),
+              ],
             ),
-          ),
-          MessageInput(onSend: (text) => _repo.sendDirectMessage(widget.peerUid, text)),
-        ],
-      ),
     );
   }
 }

@@ -4,9 +4,17 @@ import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/relationship/models/user_profile.dart';
 import 'package:kelompok_strava_uas_moprog/features/relationship/pages/conversation_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/relationship/repositories/user_repository.dart';
+import 'package:kelompok_strava_uas_moprog/features/relationship/widgets/initial_avatar.dart';
 
 class NewChatPage extends StatefulWidget {
-  const NewChatPage({super.key});
+  final String title;
+  final void Function(UserProfile user)? onSelect;
+
+  const NewChatPage({
+    super.key,
+    this.title = 'Pesan baru',
+    this.onSelect,
+  });
 
   @override
   State<NewChatPage> createState() => _NewChatPageState();
@@ -50,7 +58,7 @@ class _NewChatPageState extends State<NewChatPage> {
     return Scaffold(
       backgroundColor: Styles.canvas,
       appBar: AppBar(
-        title: const Text('Pesan baru'),
+        title: Text(widget.title),
         backgroundColor: Styles.canvas,
         foregroundColor: Colors.white,
       ),
@@ -89,13 +97,7 @@ class _NewChatPageState extends State<NewChatPage> {
                         itemBuilder: (context, i) {
                           final u = users[i];
                           return ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor: Styles.accent,
-                              child: Text(
-                                u.name.isNotEmpty ? u.name[0] : '?',
-                                style: const TextStyle(color: Colors.white),
-                              ),
-                            ),
+                            leading: InitialAvatar(name: u.name),
                             title: Text(
                               u.name,
                               style: const TextStyle(color: Colors.white),
@@ -104,15 +106,22 @@ class _NewChatPageState extends State<NewChatPage> {
                               '@${u.username}',
                               style: const TextStyle(color: Colors.white70),
                             ),
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => ConversationPage(
-                                  peerUid: u.uid,
-                                  peerName: u.name,
+                            onTap: () {
+                              final select = widget.onSelect;
+                              if (select != null) {
+                                select(u);
+                                return;
+                              }
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => ConversationPage(
+                                    peerUid: u.uid,
+                                    peerName: u.name,
+                                  ),
                                 ),
-                              ),
-                            ),
+                              );
+                            },
                           );
                         },
                       ),

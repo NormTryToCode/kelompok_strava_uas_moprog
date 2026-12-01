@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+
 import '../widgets/best_efforts_widget.dart';
 import '../widgets/weekly_run_counter.dart';
 
@@ -40,9 +41,7 @@ class _KemajuanTabState extends State<KemajuanTab> {
           padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 8),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: isSelected
-              ? Styles.surfaceHighlight
-              : Styles.surface,
+            color: isSelected ? Styles.surfaceHighlight : Styles.surface,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: isSelected ? Styles.primaryLight : Styles.border,

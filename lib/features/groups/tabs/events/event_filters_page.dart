@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+import 'package:kelompok_strava_uas_moprog/features/groups/models/event_filter_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/models/event_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/clubs/subfeatures/club_creation/location_search_page.dart';
-import 'package:kelompok_strava_uas_moprog/features/groups/models/event_filter_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/utils/event_date_format.dart';
 
 class EventFiltersPage extends StatefulWidget {
@@ -47,10 +47,10 @@ class _EventFiltersPageState extends State<EventFiltersPage> {
         return Theme(
           data: ThemeData.dark(useMaterial3: true).copyWith(
             colorScheme: const ColorScheme.dark(
-              primary: Styles.accent,
-              onPrimary: Colors.white,
+              primary: Styles.primary,
+              onPrimary: Styles.textPrimary,
               surface: Styles.surface,
-              onSurface: Colors.white,
+              onSurface: Styles.textPrimary,
             ),
           ),
           child: child ?? const SizedBox.shrink(),
@@ -136,7 +136,7 @@ class _EventFiltersPageState extends State<EventFiltersPage> {
       appBar: AppBar(
         backgroundColor: Styles.canvas,
         surfaceTintColor: Colors.transparent,
-        foregroundColor: Colors.white,
+        foregroundColor: Styles.textPrimary,
         title: const Text(
           'Filters',
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
@@ -236,7 +236,7 @@ class _EventFiltersPageState extends State<EventFiltersPage> {
                           );
                         }),
                         style: TextButton.styleFrom(
-                          foregroundColor: Styles.accent,
+                          foregroundColor: Styles.primaryLight,
                           padding: EdgeInsets.zero,
                           minimumSize: Size.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -254,10 +254,10 @@ class _EventFiltersPageState extends State<EventFiltersPage> {
                 const SizedBox(height: 10),
                 SliderTheme(
                   data: SliderTheme.of(context).copyWith(
-                    activeTrackColor: Styles.accent,
+                    activeTrackColor: Styles.primary,
                     inactiveTrackColor: Styles.surfaceHighlight,
-                    thumbColor: Colors.white,
-                    overlayColor: Styles.accent.withAlpha(40),
+                    thumbColor: Styles.textPrimary,
+                    overlayColor: Styles.primary.withValues(alpha: 0.2),
                     trackHeight: 4,
                   ),
                   child: RangeSlider(
@@ -287,14 +287,16 @@ class _EventFiltersPageState extends State<EventFiltersPage> {
                         '${_draft.minDistanceKm.round()} km',
                         style: const TextStyle(
                           fontSize: 13,
-                          color: Styles.surfaceHighlight,
+                          fontWeight: FontWeight.w600,
+                          color: Styles.textSecondary,
                         ),
                       ),
                       Text(
                         '${_draft.maxDistanceKm.round()} km',
                         style: const TextStyle(
                           fontSize: 13,
-                          color: Styles.surfaceHighlight,
+                          fontWeight: FontWeight.w600,
+                          color: Styles.textSecondary,
                         ),
                       ),
                     ],
@@ -306,7 +308,7 @@ class _EventFiltersPageState extends State<EventFiltersPage> {
           Container(
             decoration: const BoxDecoration(
               color: Styles.canvas,
-              border: Border(top: BorderSide(color: Styles.cardBorder)),
+              border: Border(top: BorderSide(color: Styles.divider)),
             ),
             child: SafeArea(
               top: false,
@@ -322,8 +324,8 @@ class _EventFiltersPageState extends State<EventFiltersPage> {
                             _draft = _draft.resetSecondaryFilters();
                           }),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: Styles.surfaceHighlight,
-                            side: const BorderSide(color: Styles.cardBorder),
+                            foregroundColor: Styles.textSecondary,
+                            side: const BorderSide(color: Styles.borderStrong),
                             shape: const StadiumBorder(),
                           ),
                           child: const Text(
@@ -343,8 +345,8 @@ class _EventFiltersPageState extends State<EventFiltersPage> {
                         child: FilledButton(
                           onPressed: () => Navigator.of(context).pop(_draft),
                           style: FilledButton.styleFrom(
-                            backgroundColor: Styles.accent,
-                            foregroundColor: Colors.white,
+                            backgroundColor: Styles.primary,
+                            foregroundColor: Styles.textPrimary,
                             shape: const StadiumBorder(),
                           ),
                           child: const Text(
@@ -380,7 +382,7 @@ class _SectionHeading extends StatelessWidget {
       style: const TextStyle(
         fontSize: 16.5,
         fontWeight: FontWeight.w800,
-        color: Colors.white,
+        color: Styles.textPrimary,
       ),
     );
   }
@@ -402,10 +404,10 @@ class _FilterOptionChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? Styles.accent.withAlpha(28) : Styles.surface,
+      color: selected ? Styles.surfaceHighlight : Styles.surface,
       shape: StadiumBorder(
         side: BorderSide(
-          color: selected ? Styles.accent : Styles.cardBorder,
+          color: selected ? Styles.primary : Styles.border,
           width: selected ? 1.4 : 1,
         ),
       ),
@@ -421,7 +423,7 @@ class _FilterOptionChip extends StatelessWidget {
                 Icon(
                   icon,
                   size: 16,
-                  color: selected ? Styles.accent : Colors.white,
+                  color: selected ? Styles.primaryLight : Styles.textSecondary,
                 ),
                 const SizedBox(width: 6),
               ],
@@ -429,8 +431,8 @@ class _FilterOptionChip extends StatelessWidget {
                 label,
                 style: TextStyle(
                   fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: selected ? Styles.accent : Colors.white,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                  color: selected ? Styles.textPrimary : Styles.textSecondary,
                 ),
               ),
             ],
@@ -440,4 +442,3 @@ class _FilterOptionChip extends StatelessWidget {
     );
   }
 }
-

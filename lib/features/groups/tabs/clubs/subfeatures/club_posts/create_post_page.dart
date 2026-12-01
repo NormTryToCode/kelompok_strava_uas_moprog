@@ -354,6 +354,7 @@ class _CreatePostPageState extends ConsumerState<CreatePostPage> {
                             width: double.infinity,
                             height: 200,
                             fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => const SizedBox.shrink(),
                           ),
                         ),
                         Positioned(

@@ -13,14 +13,17 @@ class SpotFilterBar extends StatelessWidget {
   });
 
   Widget _chip(String label, SpotType? value) {
-    return ChoiceChip(
-      label: Text(label),
-      selected: selected == value,
-      onSelected: (_) => onChanged(value),
-      selectedColor: Styles.accent,
-      backgroundColor: Styles.surface,
-      labelStyle: const TextStyle(color: Colors.white),
-      showCheckmark: false,
+    return Material(
+      color: Colors.transparent,
+      child: ChoiceChip(
+        label: Text(label),
+        selected: selected == value,
+        onSelected: (_) => onChanged(value),
+        selectedColor: Styles.accent,
+        backgroundColor: Styles.surface,
+        labelStyle: const TextStyle(color: Colors.white),
+        showCheckmark: false,
+      )
     );
   }
 

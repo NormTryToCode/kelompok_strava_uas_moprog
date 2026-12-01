@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 
@@ -26,8 +27,17 @@ class WeeklyRunCounter extends StatelessWidget {
     final double progress = (runSessions / 10).clamp(0.0, 1.0);
 
     const List<double> historicHeights = [
-      0.28, 0.42, 0.35, 0.56, 0.48, 0.65,
-      0.40, 0.72, 0.52, 0.62, 0.50,
+      0.28,
+      0.42,
+      0.35,
+      0.56,
+      0.48,
+      0.65,
+      0.40,
+      0.72,
+      0.52,
+      0.62,
+      0.50,
     ];
 
     return Padding(
@@ -78,8 +88,8 @@ class WeeklyRunCounter extends StatelessWidget {
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: runSessions >= 10
-                            ? Styles.success
-                            : Styles.borderStrong,
+                              ? Styles.success
+                              : Styles.borderStrong,
                         ),
                       ),
                       child: Text(
@@ -88,8 +98,8 @@ class WeeklyRunCounter extends StatelessWidget {
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: runSessions >= 10
-                            ? Styles.success
-                            : Styles.primaryLight,
+                              ? Styles.success
+                              : Styles.primaryLight,
                         ),
                       ),
                     ),
@@ -133,14 +143,14 @@ class WeeklyRunCounter extends StatelessWidget {
                               const SizedBox(height: 2),
                               Text(
                                 remainingKm == 0
-                                  ? 'Goal Hit!'
-                                  : '$remainingKm km left',
+                                    ? 'Goal Hit!'
+                                    : '$remainingKm km left',
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w600,
                                   color: remainingKm == 0
-                                    ? Styles.success
-                                    : Styles.textSecondary,
+                                      ? Styles.success
+                                      : Styles.textSecondary,
                                 ),
                               ),
                             ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+
 import '../../overview/providers/profile_activity_provider.dart';
 import '../../shared/utils/profile_page_route.dart';
 import '../models/trophy_badge.dart';
@@ -11,15 +12,12 @@ import 'milestone_all_screen.dart';
 class TrophyCaseView extends ConsumerWidget {
   final VoidCallback onBack;
 
-  const TrophyCaseView({
-    super.key,
-    required this.onBack,
-  });
+  const TrophyCaseView({super.key, required this.onBack});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final trophiesAsync = ref.watch(trophyListProvider);
-    final int currentActivities = ref.watch(runSessionsProvider);
+    final int currentActivities = ref.watch(totalActivitiesCountProvider);
     final Set<String> claimedIds = ref.watch(claimedTrophiesProvider);
 
     return Column(
@@ -76,18 +74,17 @@ class TrophyCaseView extends ConsumerWidget {
           child: trophiesAsync.when(
             data: (allBadges) {
               bool isBadgeUnlocked(TrophyBadge b) =>
-                claimedIds.contains(b.id) ||
-                currentActivities >= b.requiredActivities;
+                  claimedIds.contains(b.id) ||
+                  currentActivities >= b.requiredActivities;
 
-              final int unlockedTotal =
-                allBadges.where(isBadgeUnlocked).length;
+              final int unlockedTotal = allBadges.where(isBadgeUnlocked).length;
               final double vaultRatio = allBadges.isEmpty
-                ? 0.0
-                : (unlockedTotal / allBadges.length).clamp(0.0, 1.0);
+                  ? 0.0
+                  : (unlockedTotal / allBadges.length).clamp(0.0, 1.0);
               final TrophyBadge? nextTarget = allBadges
-                .where((b) => !isBadgeUnlocked(b))
-                .cast<TrophyBadge?>()
-                .firstWhere((_) => true, orElse: () => null);
+                  .where((b) => !isBadgeUnlocked(b))
+                  .cast<TrophyBadge?>()
+                  .firstWhere((_) => true, orElse: () => null);
               final previewBadges = allBadges.take(6).toList();
 
               return SingleChildScrollView(
@@ -158,8 +155,9 @@ class TrophyCaseView extends ConsumerWidget {
                               ),
                               decoration: BoxDecoration(
                                 color: Styles.canvas.withValues(alpha: 0.65),
-                                borderRadius:
-                                  BorderRadius.circular(Radii.field),
+                                borderRadius: BorderRadius.circular(
+                                  Radii.field,
+                                ),
                                 border: Border.all(color: Styles.border),
                               ),
                               child: Row(
@@ -234,13 +232,13 @@ class TrophyCaseView extends ConsumerWidget {
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            childAspectRatio: 0.70,
-                            crossAxisCount: 3,
-                          ),
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              childAspectRatio: 0.70,
+                              crossAxisCount: 3,
+                            ),
                         itemCount: previewBadges.length,
                         itemBuilder: (context, index) =>
-                          TrophyCard(badge: previewBadges[index]),
+                            TrophyCard(badge: previewBadges[index]),
                       ),
                     ),
                     const SizedBox(height: 16),

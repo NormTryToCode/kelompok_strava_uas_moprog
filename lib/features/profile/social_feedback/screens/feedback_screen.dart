@@ -1,11 +1,15 @@
 import 'dart:io';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kelompok_strava_uas_moprog/core/database/database_service.dart';
+import 'package:kelompok_strava_uas_moprog/core/database/storage_user_id.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/app_brand.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:path_provider/path_provider.dart';
+
 import '../../edit_profile/providers/athlete_profile_provider.dart';
 import '../../shared/utils/profile_snackbar_helper.dart';
 import '../widgets/feedback_thank_you_dialog.dart';
@@ -25,10 +29,7 @@ class _PulseOption {
 class FeedbackView extends ConsumerStatefulWidget {
   final VoidCallback onSubmitFeedback;
 
-  const FeedbackView({
-    super.key,
-    required this.onSubmitFeedback,
-  });
+  const FeedbackView({super.key, required this.onSubmitFeedback});
 
   @override
   ConsumerState<FeedbackView> createState() => _FeedbackViewState();
@@ -73,7 +74,8 @@ class _FeedbackViewState extends ConsumerState<FeedbackView> {
 
   Future<File> get _localFile async {
     final path = await _localPath;
-    return File('$path/text_storage.txt');
+    final uid = resolveStorageUserId();
+    return File('$path/feedback_draft_$uid.txt');
   }
 
   @override
@@ -104,9 +106,12 @@ class _FeedbackViewState extends ConsumerState<FeedbackView> {
   Future<void> _handleSendFeedback() async {
     FocusManager.instance.primaryFocus?.unfocus();
 
+    final User? currentUser = FirebaseAuth.instance.currentUser;
+    final String uid = resolveStorageUserId();
     final String athleteName = ref.read(athleteProfileProvider).fullName;
-    final String ratingLabel =
-      _selectedOption >= 0 ? _options[_selectedOption].label : 'Unrated';
+    final String ratingLabel = _selectedOption >= 0
+        ? _options[_selectedOption].label
+        : 'Unrated';
     final String comment = _controller.text.trim();
 
     try {
@@ -115,13 +120,19 @@ class _FeedbackViewState extends ConsumerState<FeedbackView> {
     } catch (_) {}
 
     try {
-      final String docId = 'fb_${DateTime.now().millisecondsSinceEpoch}';
-      await DatabaseService.instance.save('athlete_feedbacks', docId, {
-        'athleteName': athleteName,
-        'rating': ratingLabel,
-        'comment': comment,
-        'submittedAt': DateTime.now().toIso8601String(),
-      });
+      final String docId = 'fb_${uid}_${DateTime.now().millisecondsSinceEpoch}';
+      await FirebaseFirestore.instance
+          .collection('athlete_feedbacks')
+          .doc(docId)
+          .set({
+            'userId': uid,
+            'email': currentUser?.email ?? '',
+            'athleteName': athleteName,
+            'rating': ratingLabel,
+            'comment': comment,
+            'submittedAt': FieldValue.serverTimestamp(),
+          })
+          .timeout(const Duration(seconds: 10));
     } catch (_) {
       if (mounted) {
         ProfileSnackbarHelper.showInfo(
@@ -137,9 +148,7 @@ class _FeedbackViewState extends ConsumerState<FeedbackView> {
       barrierDismissible: false,
       barrierColor: const Color.fromARGB(210, 7, 6, 12),
       builder: (BuildContext context) {
-        return FeedbackThankYouDialog(
-          onConfirmOk: widget.onSubmitFeedback,
-        );
+        return FeedbackThankYouDialog(onConfirmOk: widget.onSubmitFeedback);
       },
     );
   }
@@ -147,7 +156,7 @@ class _FeedbackViewState extends ConsumerState<FeedbackView> {
   @override
   Widget build(BuildContext context) {
     final bool canSend =
-      _selectedOption != -1 || _controller.text.trim().isNotEmpty;
+        _selectedOption != -1 || _controller.text.trim().isNotEmpty;
 
     return Column(
       children: [
@@ -206,10 +215,12 @@ class _FeedbackViewState extends ConsumerState<FeedbackView> {
               const SizedBox(width: 8),
               TextButton(
                 style: TextButton.styleFrom(
-                  backgroundColor:
-                    canSend ? Styles.surfaceHighlight : Styles.surface,
-                  foregroundColor:
-                    canSend ? Styles.primaryLight : Styles.textSecondary,
+                  backgroundColor: canSend
+                      ? Styles.surfaceHighlight
+                      : Styles.surface,
+                  foregroundColor: canSend
+                      ? Styles.primaryLight
+                      : Styles.textSecondary,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 7,
@@ -281,8 +292,8 @@ class _FeedbackViewState extends ConsumerState<FeedbackView> {
                     padding: const EdgeInsets.only(bottom: 10.0),
                     child: Material(
                       color: isSelected
-                        ? Styles.surfaceHighlight.withValues(alpha: 0.78)
-                        : Styles.surface,
+                          ? Styles.surfaceHighlight.withValues(alpha: 0.78)
+                          : Styles.surface,
                       borderRadius: BorderRadius.circular(Radii.field),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(Radii.field),
@@ -300,8 +311,8 @@ class _FeedbackViewState extends ConsumerState<FeedbackView> {
                             borderRadius: BorderRadius.circular(Radii.field),
                             border: Border.all(
                               color: isSelected
-                                ? Styles.primaryLight
-                                : Styles.borderStrong,
+                                  ? Styles.primaryLight
+                                  : Styles.borderStrong,
                               width: isSelected ? 1.4 : 1.0,
                             ),
                           ),
@@ -311,16 +322,16 @@ class _FeedbackViewState extends ConsumerState<FeedbackView> {
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
                                   color: isSelected
-                                    ? Styles.primary.withValues(alpha: 0.25)
-                                    : Styles.surfaceElevated,
+                                      ? Styles.primary.withValues(alpha: 0.25)
+                                      : Styles.surfaceElevated,
                                   borderRadius: BorderRadius.circular(11),
                                 ),
                                 child: Icon(
                                   option.icon,
                                   size: 22,
                                   color: isSelected
-                                    ? Styles.primaryLight
-                                    : Styles.textSecondary,
+                                      ? Styles.primaryLight
+                                      : Styles.textSecondary,
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -333,11 +344,11 @@ class _FeedbackViewState extends ConsumerState<FeedbackView> {
                                       style: TextStyle(
                                         fontSize: 15,
                                         fontWeight: isSelected
-                                          ? FontWeight.w800
-                                          : FontWeight.w600,
+                                            ? FontWeight.w800
+                                            : FontWeight.w600,
                                         color: isSelected
-                                          ? Styles.primaryLight
-                                          : Styles.textPrimary,
+                                            ? Styles.primaryLight
+                                            : Styles.textPrimary,
                                       ),
                                     ),
                                     const SizedBox(height: 2),
@@ -354,11 +365,11 @@ class _FeedbackViewState extends ConsumerState<FeedbackView> {
                               const SizedBox(width: 8),
                               Icon(
                                 isSelected
-                                  ? Icons.radio_button_checked_rounded
-                                  : Icons.radio_button_off_rounded,
+                                    ? Icons.radio_button_checked_rounded
+                                    : Icons.radio_button_off_rounded,
                                 color: isSelected
-                                  ? Styles.primaryLight
-                                  : Styles.textSecondary,
+                                    ? Styles.primaryLight
+                                    : Styles.textSecondary,
                                 size: 22,
                               ),
                             ],
@@ -410,7 +421,7 @@ class _FeedbackViewState extends ConsumerState<FeedbackView> {
                       setState(() {});
                     },
                     placeholder:
-                      'What stood out? What can we make even sharper?',
+                        'What stood out? What can we make even sharper?',
                     placeholderStyle: TextStyle(
                       fontSize: 14.5,
                       color: Styles.textSecondary.withValues(alpha: 0.72),
@@ -420,9 +431,7 @@ class _FeedbackViewState extends ConsumerState<FeedbackView> {
                       fontSize: 15,
                       color: Styles.textPrimary,
                     ),
-                    decoration: const BoxDecoration(
-                      color: Colors.transparent,
-                    ),
+                    decoration: const BoxDecoration(color: Colors.transparent),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -456,11 +465,11 @@ class _FeedbackViewState extends ConsumerState<FeedbackView> {
                   ),
                 ),
                 const SizedBox(height: 20),
-              ],  
-            ),   
-          ),    
-        ),       
-      ],        
-    );           
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }

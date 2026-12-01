@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+import 'package:kelompok_strava_uas_moprog/features/relationship/widgets/initial_avatar.dart';
 
 class ConversationTile extends StatelessWidget {
   final String name;
@@ -21,13 +22,7 @@ class ConversationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       onTap: onTap,
-      leading: CircleAvatar(
-        backgroundColor: Styles.accent,
-        child: Text(
-          name.isNotEmpty ? name[0] : '?',
-          style: const TextStyle(color: Colors.white),
-        ),
-      ),
+      leading: InitialAvatar(name: name),
       title: Text(
         name,
         style: TextStyle(

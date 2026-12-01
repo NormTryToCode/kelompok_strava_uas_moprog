@@ -18,7 +18,7 @@ class GearBrandSearchScreen extends ConsumerStatefulWidget {
 
   @override
   ConsumerState<GearBrandSearchScreen> createState() =>
-    _GearBrandSearchScreenState();
+      _GearBrandSearchScreenState();
 }
 
 class _GearBrandSearchScreenState extends ConsumerState<GearBrandSearchScreen> {
@@ -42,9 +42,10 @@ class _GearBrandSearchScreenState extends ConsumerState<GearBrandSearchScreen> {
     final trimmed = brandName.trim();
     if (trimmed.isEmpty) return;
 
+    FocusManager.instance.primaryFocus?.unfocus();
     await ref
-      .read(customBrandsProvider.notifier)
-      .addCustomBrand(widget.category, trimmed);
+        .read(customBrandsProvider.notifier)
+        .addCustomBrand(widget.category, trimmed);
 
     if (!mounted) return;
     Navigator.of(context).pop(trimmed);
@@ -52,8 +53,8 @@ class _GearBrandSearchScreenState extends ConsumerState<GearBrandSearchScreen> {
 
   Future<void> _deleteCustomBrand(String brandName) async {
     await ref
-      .read(customBrandsProvider.notifier)
-      .removeCustomBrand(widget.category, brandName);
+        .read(customBrandsProvider.notifier)
+        .removeCustomBrand(widget.category, brandName);
 
     if (!mounted) return;
     if (_selectedBrand.trim().toLowerCase() == brandName.toLowerCase()) {
@@ -69,126 +70,21 @@ class _GearBrandSearchScreenState extends ConsumerState<GearBrandSearchScreen> {
   }
 
   Future<void> _showEditCustomBrandDialog(String oldBrand) async {
-    final TextEditingController editController = TextEditingController(
-      text: oldBrand,
-    );
+    FocusManager.instance.primaryFocus?.unfocus();
 
     final String? updatedName = await showDialog<String>(
       context: context,
       barrierColor: const Color.fromARGB(210, 7, 6, 12),
-      builder: (BuildContext dialogContext) {
-        return Dialog(
-          backgroundColor: Styles.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Radii.card),
-            side: const BorderSide(color: Styles.borderStrong),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Rename Custom Brand',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: Styles.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Update the spelling of your saved custom brand.',
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    color: Styles.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: editController,
-                  autofocus: true,
-                  textCapitalization: TextCapitalization.words,
-                  cursorColor: Styles.primaryLight,
-                  style: const TextStyle(
-                    color: Styles.textPrimary,
-                    fontSize: 15.5,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: 'Enter corrected brand name',
-                    hintStyle: TextStyle(
-                      color: Styles.textSecondary.withValues(alpha: 0.72),
-                    ),
-                    filled: true,
-                    fillColor: Styles.fieldFill,
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(Radii.chip),
-                      borderSide: const BorderSide(color: Styles.borderStrong),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(Radii.chip),
-                      borderSide: const BorderSide(
-                        color: Styles.primaryLight,
-                        width: 1.5,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.of(dialogContext).pop(),
-                      child: const Text(
-                        'Cancel',
-                        style: TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w600,
-                          color: Styles.textSecondary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Styles.primary,
-                        foregroundColor: Styles.textPrimary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(Radii.chip),
-                        ),
-                      ),
-                      onPressed: () {
-                        Navigator.of(dialogContext)
-                          .pop(editController.text.trim());
-                      },
-                      child: const Text(
-                        'Save',
-                        style: TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+      builder: (_) => _RenameCustomBrandDialog(initialBrand: oldBrand),
     );
-
-    editController.dispose();
 
     if (updatedName == null || updatedName.isEmpty || updatedName == oldBrand) {
       return;
     }
 
     await ref
-      .read(customBrandsProvider.notifier)
-      .updateCustomBrand(widget.category, oldBrand, updatedName);
+        .read(customBrandsProvider.notifier)
+        .updateCustomBrand(widget.category, oldBrand, updatedName);
 
     if (!mounted) return;
     if (_selectedBrand.trim().toLowerCase() == oldBrand.toLowerCase()) {
@@ -208,8 +104,8 @@ class _GearBrandSearchScreenState extends ConsumerState<GearBrandSearchScreen> {
     final customBrandsMap = ref.watch(customBrandsProvider);
     final customList = customBrandsMap[widget.category.name] ?? const [];
     final Set<String> presetLowerSet = widget.category.presetBrands
-      .map((e) => e.toLowerCase())
-      .toSet();
+        .map((e) => e.toLowerCase())
+        .toSet();
 
     final Set<String> mergedSet = {
       ...widget.category.presetBrands,
@@ -220,18 +116,19 @@ class _GearBrandSearchScreenState extends ConsumerState<GearBrandSearchScreen> {
 
     final String trimmedQuery = _query.trim();
     final List<String> filteredBrands = trimmedQuery.isEmpty
-      ? allBrands
-      : allBrands
-        .where(
-          (brand) =>
-            brand.toLowerCase().contains(trimmedQuery.toLowerCase()),
-        )
-        .toList();
+        ? allBrands
+        : allBrands
+              .where(
+                (brand) =>
+                    brand.toLowerCase().contains(trimmedQuery.toLowerCase()),
+              )
+              .toList();
 
-    final bool hasExactMatch = trimmedQuery.isNotEmpty &&
-      allBrands.any(
-        (brand) => brand.toLowerCase() == trimmedQuery.toLowerCase(),
-      );
+    final bool hasExactMatch =
+        trimmedQuery.isNotEmpty &&
+        allBrands.any(
+          (brand) => brand.toLowerCase() == trimmedQuery.toLowerCase(),
+        );
 
     return PopScope(
       canPop: false,
@@ -268,7 +165,6 @@ class _GearBrandSearchScreenState extends ConsumerState<GearBrandSearchScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                 child: TextField(
                   controller: _searchController,
-                  autofocus: true,
                   cursorColor: Styles.primaryLight,
                   style: const TextStyle(
                     color: Styles.textPrimary,
@@ -291,19 +187,19 @@ class _GearBrandSearchScreenState extends ConsumerState<GearBrandSearchScreen> {
                       color: Styles.primaryLight,
                     ),
                     suffixIcon: _query.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(
-                            Icons.clear_rounded,
-                            color: Styles.textSecondary,
-                          ),
-                          onPressed: () {
-                            _searchController.clear();
-                            setState(() {
-                              _query = '';
-                            });
-                          },
-                        )
-                      : null,
+                        ? IconButton(
+                            icon: const Icon(
+                              Icons.clear_rounded,
+                              color: Styles.textSecondary,
+                            ),
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() {
+                                _query = '';
+                              });
+                            },
+                          )
+                        : null,
                     filled: true,
                     fillColor: Styles.fieldFill,
                     enabledBorder: OutlineInputBorder(
@@ -365,123 +261,253 @@ class _GearBrandSearchScreenState extends ConsumerState<GearBrandSearchScreen> {
                 ),
               Expanded(
                 child: filteredBrands.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24.0),
-                        child: Text(
-                          '"$trimmedQuery" is not in the directory yet.\nTap the card above to save it as a custom brand.',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 14.5,
-                            height: 1.45,
-                            color: Styles.textSecondary,
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24.0),
+                          child: Text(
+                            '"$trimmedQuery" is not in the directory yet.\nTap the card above to save it as a custom brand.',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 14.5,
+                              height: 1.45,
+                              color: Styles.textSecondary,
+                            ),
                           ),
                         ),
-                      ),
-                    )
-                  : ListView.separated(
-                      itemCount: filteredBrands.length,
-                      separatorBuilder: (_, _) => const Divider(
-                        height: 1,
-                        color: Styles.divider,
-                      ),
-                      itemBuilder: (context, index) {
-                        final brand = filteredBrands[index];
-                        final bool isCustom = !presetLowerSet.contains(
-                          brand.toLowerCase(),
-                        );
-                        final bool isSelected = brand.toLowerCase() ==
-                          _selectedBrand.trim().toLowerCase();
+                      )
+                    : ListView.separated(
+                        itemCount: filteredBrands.length,
+                        separatorBuilder: (_, _) =>
+                            const Divider(height: 1, color: Styles.divider),
+                        itemBuilder: (context, index) {
+                          final brand = filteredBrands[index];
+                          final bool isCustom = !presetLowerSet.contains(
+                            brand.toLowerCase(),
+                          );
+                          final bool isSelected =
+                              brand.toLowerCase() ==
+                              _selectedBrand.trim().toLowerCase();
 
-                        return ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 18,
-                            vertical: 2,
-                          ),
-                          onTap: () => Navigator.of(context).pop(brand),
-                          title: Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  brand,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: isSelected
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                    color: isSelected
-                                      ? Styles.primaryLight
-                                      : Styles.textPrimary,
-                                  ),
-                                ),
-                              ),
-                              if (isCustom) ...[
-                                const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 7,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Styles.primary.withValues(
-                                      alpha: 0.2,
-                                    ),
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
-                                      color: Styles.primaryLight,
-                                    ),
-                                  ),
-                                  child: const Text(
-                                    'CUSTOM',
+                          return ListTile(
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 18,
+                              vertical: 2,
+                            ),
+                            onTap: () => Navigator.of(context).pop(brand),
+                            title: Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    brand,
+                                    overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      fontSize: 9.5,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 0.6,
-                                      color: Styles.primaryLight,
+                                      fontSize: 16,
+                                      fontWeight: isSelected
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                      color: isSelected
+                                          ? Styles.primaryLight
+                                          : Styles.textPrimary,
                                     ),
                                   ),
                                 ),
-                              ],
-                            ],
-                          ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (isCustom) ...[
-                                IconButton(
-                                  tooltip: 'Rename custom brand',
-                                  icon: const Icon(
-                                    Icons.edit_outlined,
-                                    size: 20,
-                                    color: Styles.textSecondary,
+                                if (isCustom) ...[
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 7,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Styles.primary.withValues(
+                                        alpha: 0.2,
+                                      ),
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                        color: Styles.primaryLight,
+                                      ),
+                                    ),
+                                    child: const Text(
+                                      'CUSTOM',
+                                      style: TextStyle(
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.6,
+                                        color: Styles.primaryLight,
+                                      ),
+                                    ),
                                   ),
-                                  onPressed: () =>
-                                    _showEditCustomBrandDialog(brand),
-                                ),
-                                IconButton(
-                                  tooltip: 'Delete custom brand',
-                                  icon: const Icon(
-                                    Icons.delete_outline_rounded,
-                                    size: 20,
-                                    color: Styles.danger,
-                                  ),
-                                  onPressed: () => _deleteCustomBrand(brand),
-                                ),
+                                ],
                               ],
-                              if (isSelected)
-                                const Icon(
-                                  Icons.check_rounded,
-                                  color: Styles.primaryLight,
-                                ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
+                            ),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (isCustom) ...[
+                                  IconButton(
+                                    tooltip: 'Rename custom brand',
+                                    icon: const Icon(
+                                      Icons.edit_outlined,
+                                      size: 20,
+                                      color: Styles.textSecondary,
+                                    ),
+                                    onPressed: () =>
+                                        _showEditCustomBrandDialog(brand),
+                                  ),
+                                  IconButton(
+                                    tooltip: 'Delete custom brand',
+                                    icon: const Icon(
+                                      Icons.delete_outline_rounded,
+                                      size: 20,
+                                      color: Styles.danger,
+                                    ),
+                                    onPressed: () => _deleteCustomBrand(brand),
+                                  ),
+                                ],
+                                if (isSelected)
+                                  const Icon(
+                                    Icons.check_rounded,
+                                    color: Styles.primaryLight,
+                                  ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RenameCustomBrandDialog extends StatefulWidget {
+  final String initialBrand;
+
+  const _RenameCustomBrandDialog({required this.initialBrand});
+
+  @override
+  State<_RenameCustomBrandDialog> createState() =>
+      _RenameCustomBrandDialogState();
+}
+
+class _RenameCustomBrandDialogState extends State<_RenameCustomBrandDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialBrand);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    FocusScope.of(context).unfocus();
+    Navigator.of(context).pop(_controller.text.trim());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: Styles.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.card),
+        side: const BorderSide(color: Styles.borderStrong),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Rename Custom Brand',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: Styles.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Update the spelling of your saved custom brand.',
+              style: TextStyle(fontSize: 13.5, color: Styles.textSecondary),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _controller,
+              autofocus: true,
+              textCapitalization: TextCapitalization.words,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _submit(),
+              cursorColor: Styles.primaryLight,
+              style: const TextStyle(color: Styles.textPrimary, fontSize: 15.5),
+              decoration: InputDecoration(
+                hintText: 'Enter corrected brand name',
+                hintStyle: TextStyle(
+                  color: Styles.textSecondary.withValues(alpha: 0.72),
+                ),
+                filled: true,
+                fillColor: Styles.fieldFill,
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(Radii.chip),
+                  borderSide: const BorderSide(color: Styles.borderStrong),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(Radii.chip),
+                  borderSide: const BorderSide(
+                    color: Styles.primaryLight,
+                    width: 1.5,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () {
+                    FocusScope.of(context).unfocus();
+                    Navigator.of(context).pop();
+                  },
+                  child: const Text(
+                    'Cancel',
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                      color: Styles.textSecondary,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Styles.primary,
+                    foregroundColor: Styles.textPrimary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(Radii.chip),
+                    ),
+                  ),
+                  onPressed: _submit,
+                  child: const Text(
+                    'Save',
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

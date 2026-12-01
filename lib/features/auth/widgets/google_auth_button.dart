@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Google sign-in/sign-up button with an asset icon fallback and loading state.
 class GoogleAuthButton extends StatelessWidget {
   final String label;
   final bool isLoading;

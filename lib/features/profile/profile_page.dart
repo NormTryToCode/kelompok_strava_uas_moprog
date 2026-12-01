@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
-import 'package:kelompok_strava_uas_moprog/shared/providers/follow_provider.dart';
-import 'package:kelompok_strava_uas_moprog/features/activity/add_action_router.dart';
-import 'package:kelompok_strava_uas_moprog/features/search/search_page.dart';
+import 'package:kelompok_strava_uas_moprog/features/relationship/pages/friend_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/settings/settings_page.dart';
-import 'package:kelompok_strava_uas_moprog/shared/widgets/add_menu_button.dart';
-import 'package:kelompok_strava_uas_moprog/shared/widgets/app_header.dart';
-import 'package:kelompok_strava_uas_moprog/shared/widgets/header_icon_button.dart';
+
 import 'edit_profile/models/athlete_profile_data.dart';
 import 'edit_profile/providers/athlete_profile_provider.dart';
 import 'edit_profile/screens/edit_profile_screen.dart';
@@ -22,6 +18,7 @@ import 'overview/widgets/profile_tab_bar.dart';
 import 'shared/services/profile_share_service.dart';
 import 'shared/utils/profile_page_route.dart';
 import 'shared/utils/profile_snackbar_helper.dart';
+import 'social_feedback/providers/athlete_network_provider.dart';
 import 'social_feedback/screens/feedback_screen.dart';
 import 'social_feedback/screens/followers_following_screen.dart';
 import 'social_feedback/screens/segment_location_screen.dart';
@@ -30,7 +27,9 @@ import 'statistics/screens/statistics_screen.dart';
 import 'trophies/screens/trophy_case_screen.dart';
 
 class ProfilePage extends ConsumerWidget {
-  const ProfilePage({super.key});
+  final bool isActiveTab;
+
+  const ProfilePage({super.key, this.isActiveTab = true});
 
   void _openAvatarPreviewDialog(
     BuildContext context,
@@ -52,15 +51,28 @@ class ProfilePage extends ConsumerWidget {
     BuildContext context,
     String fullName,
   ) async {
-    final String status =
-      await ProfileShareHelper.shareAthleteProfile(fullName);
+    final String status = await ProfileShareHelper.shareAthleteProfile(
+      fullName,
+    );
     if (!context.mounted) return;
     ProfileSnackbarHelper.showSuccess(context, status);
   }
 
-  Widget _buildActiveScreenContent(BuildContext context, WidgetRef ref) {
-    final ProfileNavigationState navState =
-      ref.watch(profileNavigationProvider);
+  void _openFriendsPage(BuildContext context) {
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const FriendsPage()));
+  }
+
+  void _openSettingsPage(BuildContext context) {
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const SettingsPage()));
+  }
+
+  Widget _buildActiveScreenContent(
+    BuildContext context,
+    WidgetRef ref,
+    ProfileNavigationState navState,
+  ) {
     final navNotifier = ref.read(profileNavigationProvider.notifier);
 
     switch (navState.activeScreen) {
@@ -74,6 +86,7 @@ class ProfilePage extends ConsumerWidget {
         return FollowersFollowingView(
           initialTabIndex: navState.followInitialTab,
           onBack: navNotifier.backToOverview,
+          onFindAthletes: () => _openFriendsPage(context),
         );
       case ProfileSubScreen.gearManagement:
         return GearManagementView(onBack: navNotifier.backToOverview);
@@ -87,7 +100,9 @@ class ProfilePage extends ConsumerWidget {
 
     final AthleteProfileData profileData = ref.watch(athleteProfileProvider);
     final int runSessions = ref.watch(runSessionsProvider);
-    final int followingCount = ref.watch(followingCountProvider);
+    final int totalSessions = ref.watch(totalActivitiesCountProvider);
+    final int followersCount = ref.watch(followersCountProvider);
+    final int followingCount = ref.watch(resolvedFollowingCountProvider);
     final statsNotifier = ref.read(sportStatisticsProvider.notifier);
 
     return SingleChildScrollView(
@@ -97,17 +112,19 @@ class ProfilePage extends ConsumerWidget {
         children: [
           ProfileHeaderWidget(
             profileData: profileData,
-            activityCount: runSessions,
+            activityCount: totalSessions,
+            followersCount: followersCount,
             followingCount: followingCount,
             onTapAvatar: () => _openAvatarPreviewDialog(context, profileData),
             onEditProfile: () =>
-              navNotifier.openScreen(ProfileSubScreen.editProfile),
+                navNotifier.openScreen(ProfileSubScreen.editProfile),
             onShareProfile: () =>
-              _handleShareProfile(context, profileData.fullName),
+                _handleShareProfile(context, profileData.fullName),
             onTapFollowers: () =>
-              navNotifier.openFollowersFollowing(initialTab: 1),
+                navNotifier.openFollowersFollowing(initialTab: 1),
             onTapFollowing: () =>
-              navNotifier.openFollowersFollowing(initialTab: 0),
+                navNotifier.openFollowersFollowing(initialTab: 0),
+            onOpenSettings: () => _openSettingsPage(context),
           ),
           ProfileTabBar(
             activeTab: navState.activeTab,
@@ -123,10 +140,10 @@ class ProfilePage extends ConsumerWidget {
                 onDecrement: () => statsNotifier.decrementRun(),
                 onReset: () => statsNotifier.resetRun(),
                 onIncrement: (runSessions < 10)
-                  ? () => statsNotifier.incrementRun(maxLimit: 10)
-                  : null,
+                    ? () => statsNotifier.incrementRun(maxLimit: 10)
+                    : null,
                 onOpenFeedback: () =>
-                  navNotifier.openScreen(ProfileSubScreen.feedback),
+                    navNotifier.openScreen(ProfileSubScreen.feedback),
               ),
               AktivitasTab(
                 activityCount: runSessions,
@@ -134,13 +151,13 @@ class ProfilePage extends ConsumerWidget {
               ),
               LainnyaTab(
                 onOpenTrophyCase: () =>
-                  navNotifier.openScreen(ProfileSubScreen.trophyCase),
+                    navNotifier.openScreen(ProfileSubScreen.trophyCase),
                 onOpenGearCatalog: () =>
-                  navNotifier.openScreen(ProfileSubScreen.gearManagement),
+                    navNotifier.openScreen(ProfileSubScreen.gearManagement),
                 onOpenSegments: () =>
-                  navNotifier.openScreen(ProfileSubScreen.segments),
+                    navNotifier.openScreen(ProfileSubScreen.segments),
                 onOpenStatistics: () =>
-                  navNotifier.openScreen(ProfileSubScreen.statistics),
+                    navNotifier.openScreen(ProfileSubScreen.statistics),
               ),
             ],
           ),
@@ -151,41 +168,29 @@ class ProfilePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final navState = ref.watch(profileNavigationProvider);
-    return Theme(
-      data: buildProfileDarkTheme(),
-      child: GestureDetector(
-        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-        child: Scaffold(
-          backgroundColor: Styles.canvas,
-          appBar: navState.activeScreen == ProfileSubScreen.overview
-              ? AppHeader(
-                  title: 'You',
-                  actions: [
-                    AddMenuButton(
-                      onSelected: (action) => openAddAction(context, action),
-                    ),
-                    HeaderIconButton(
-                      icon: Icons.search,
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const SearchPage(),
-                        ),
-                      ),
-                    ),
-                    HeaderIconButton(
-                      icon: Icons.settings_outlined,
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const SettingsPage(),
-                        ),
-                      ),
-                    ),
-                  ],
-                )
-              : null,
-          body: SafeArea(
-            child: _buildActiveScreenContent(context, ref),
+    final ProfileNavigationState navState = ref.watch(
+      profileNavigationProvider,
+    );
+    final bool interceptSubScreenBack =
+        isActiveTab &&
+        navState.activeScreen != ProfileSubScreen.overview &&
+        navState.activeScreen != ProfileSubScreen.editProfile;
+
+    return PopScope(
+      canPop: !interceptSubScreenBack,
+      onPopInvokedWithResult: (bool didPop, Object? result) {
+        if (didPop || !interceptSubScreenBack) return;
+        ref.read(profileNavigationProvider.notifier).backToOverview();
+      },
+      child: Theme(
+        data: buildProfileDarkTheme(),
+        child: GestureDetector(
+          onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+          child: Scaffold(
+            backgroundColor: Styles.canvas,
+            body: SafeArea(
+              child: _buildActiveScreenContent(context, ref, navState),
+            ),
           ),
         ),
       ),

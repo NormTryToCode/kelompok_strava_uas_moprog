@@ -81,10 +81,7 @@ class FeedbackThankYouDialog extends StatelessWidget {
                   },
                   child: const Text(
                     'Back to Profile',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
                   ),
                 ),
               ),

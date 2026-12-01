@@ -46,8 +46,8 @@ class ProfileOptionDialog extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 6.0),
                 child: Material(
                   color: isSelected
-                    ? Styles.surfaceHighlight.withValues(alpha: 0.75)
-                    : Colors.transparent,
+                      ? Styles.surfaceHighlight.withValues(alpha: 0.75)
+                      : Colors.transparent,
                   borderRadius: BorderRadius.circular(Radii.chip),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(Radii.chip),
@@ -64,19 +64,19 @@ class ProfileOptionDialog extends StatelessWidget {
                         borderRadius: BorderRadius.circular(Radii.chip),
                         border: Border.all(
                           color: isSelected
-                            ? Styles.primary.withValues(alpha: 0.6)
-                            : Colors.transparent,
+                              ? Styles.primary.withValues(alpha: 0.6)
+                              : Colors.transparent,
                         ),
                       ),
                       child: Row(
                         children: [
                           Icon(
                             isSelected
-                              ? Icons.radio_button_checked_rounded
-                              : Icons.radio_button_off_rounded,
+                                ? Icons.radio_button_checked_rounded
+                                : Icons.radio_button_off_rounded,
                             color: isSelected
-                              ? Styles.primaryLight
-                              : Styles.textSecondary,
+                                ? Styles.primaryLight
+                                : Styles.textSecondary,
                             size: 22,
                           ),
                           const SizedBox(width: 14),
@@ -86,11 +86,11 @@ class ProfileOptionDialog extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 15.5,
                                 fontWeight: isSelected
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
                                 color: isSelected
-                                  ? Styles.primaryLight
-                                  : Styles.textPrimary,
+                                    ? Styles.primaryLight
+                                    : Styles.textPrimary,
                               ),
                             ),
                           ),

@@ -1,7 +1,10 @@
 import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kelompok_strava_uas_moprog/core/database/database_service.dart';
+import 'package:kelompok_strava_uas_moprog/core/database/storage_user_id.dart';
+import 'package:kelompok_strava_uas_moprog/features/auth/auth_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 @immutable
@@ -15,6 +18,8 @@ class SportSessionsState {
     this.runSessions = 0,
     this.swimSessions = 0,
   });
+
+  int get totalQuickSessions => rideSessions + runSessions + swimSessions;
 
   int sessionsForSport(int sportIndex) {
     if (sportIndex == 0) return rideSessions;
@@ -34,12 +39,13 @@ class SportSessionsState {
     );
   }
 
-  Map<String, dynamic> toMap() {
+  Map<String, dynamic> toMap(String uid) {
     return {
+      'userId': uid,
       'rideSessions': rideSessions,
       'runSessions': runSessions,
       'swimSessions': swimSessions,
-      'updatedAt': DateTime.now().toIso8601String(),
+      'updatedAt': FieldValue.serverTimestamp(),
     };
   }
 
@@ -53,38 +59,55 @@ class SportSessionsState {
 }
 
 final sportStatisticsProvider =
-  NotifierProvider<SportStatisticsNotifier, SportSessionsState>(
-    SportStatisticsNotifier.new,
-);
+    NotifierProvider<SportStatisticsNotifier, SportSessionsState>(
+      SportStatisticsNotifier.new,
+    );
 
 class SportStatisticsNotifier extends Notifier<SportSessionsState> {
   static const String _collection = 'athlete_stats';
-  static const String _docId = 'current_athlete';
 
   final SharedPreferencesAsync _asyncPrefs = SharedPreferencesAsync();
-  StreamSubscription<List>? _firestoreSub;
+  StreamSubscription<DocumentSnapshot>? _firestoreSub;
   bool _isDisposed = false;
+  int _generation = 0;
+
+  String _resolveUid() {
+    final uid = ref.read(authStateProvider).valueOrNull?.uid.trim();
+    if (uid != null && uid.isNotEmpty) return uid;
+    return resolveStorageUserId();
+  }
+
+  String _key(String uid, String name) => 'stats_${uid}_$name';
 
   @override
   SportSessionsState build() {
     _isDisposed = false;
+    _firestoreSub?.cancel();
+    _firestoreSub = null;
+
     ref.onDispose(() {
       _isDisposed = true;
       _firestoreSub?.cancel();
     });
 
-    _loadLocalCache();
-    _listenFirestore();
+    final authUser = ref.watch(authStateProvider).valueOrNull;
+    final String uid = (authUser?.uid.trim().isNotEmpty ?? false)
+        ? authUser!.uid.trim()
+        : resolveStorageUserId();
+    final int gen = ++_generation;
+
+    _loadLocalCache(uid, gen);
+    _listenFirestore(uid, gen);
     return const SportSessionsState();
   }
 
-  Future<void> _loadLocalCache() async {
+  Future<void> _loadLocalCache(String uid, int gen) async {
     try {
-      final int ride = await _asyncPrefs.getInt('stats_ride_sessions') ?? 0;
-      final int run = await _asyncPrefs.getInt('stats_run_sessions') ?? 0;
-      final int swim = await _asyncPrefs.getInt('stats_swim_sessions') ?? 0;
+      final int ride = await _asyncPrefs.getInt(_key(uid, 'ride')) ?? 0;
+      final int run = await _asyncPrefs.getInt(_key(uid, 'run')) ?? 0;
+      final int swim = await _asyncPrefs.getInt(_key(uid, 'swim')) ?? 0;
 
-      if (_isDisposed) return;
+      if (_isDisposed || gen != _generation) return;
       state = SportSessionsState(
         rideSessions: ride,
         runSessions: run,
@@ -93,34 +116,61 @@ class SportStatisticsNotifier extends Notifier<SportSessionsState> {
     } catch (_) {}
   }
 
-  void _listenFirestore() {
+  void _listenFirestore(String uid, int gen) {
+    if (uid == defaultStorageUserId) return;
     try {
-      _firestoreSub = DatabaseService.instance.watch(_collection).listen(
-        (docs) {
-          if (_isDisposed) return;
-          final matches = docs.where((d) => d['id'] == _docId);
-          if (matches.isEmpty) return;
+      _firestoreSub = FirebaseFirestore.instance
+          .collection(_collection)
+          .doc(uid)
+          .snapshots()
+          .listen((snapshot) {
+            if (_isDisposed || gen != _generation) return;
+            final data = snapshot.data();
+            if (data == null) return;
 
-          state = SportSessionsState.fromMap(matches.first);
-        },
-        onError: (_) {},
-      );
+            final next = SportSessionsState.fromMap(data);
+            state = next;
+            _writeLocalCache(uid, next);
+          }, onError: (_) {});
+    } catch (_) {}
+  }
+
+  Future<void> _writeLocalCache(String uid, SportSessionsState next) async {
+    try {
+      await _asyncPrefs.setInt(_key(uid, 'ride'), next.rideSessions);
+      await _asyncPrefs.setInt(_key(uid, 'run'), next.runSessions);
+      await _asyncPrefs.setInt(_key(uid, 'swim'), next.swimSessions);
     } catch (_) {}
   }
 
   Future<void> _persist(SportSessionsState nextState) async {
+    final String uid = _resolveUid();
     state = nextState;
+    await _writeLocalCache(uid, nextState);
 
-    await _asyncPrefs.setInt('stats_ride_sessions', nextState.rideSessions);
-    await _asyncPrefs.setInt('stats_run_sessions', nextState.runSessions);
-    await _asyncPrefs.setInt('stats_swim_sessions', nextState.swimSessions);
+    if (uid == defaultStorageUserId) return;
 
     try {
-      await DatabaseService.instance.save(
-        _collection,
-        _docId,
-        nextState.toMap(),
-      );
+      await FirebaseFirestore.instance
+          .collection(_collection)
+          .doc(uid)
+          .set(nextState.toMap(uid), SetOptions(merge: true))
+          .timeout(const Duration(seconds: 10));
+
+      final double quickDistanceMeters =
+          (nextState.rideSessions * 15000) +
+          (nextState.runSessions * 3000) +
+          (nextState.swimSessions * 400.0);
+
+      await FirebaseFirestore.instance
+          .collection('athlete_profiles')
+          .doc(uid)
+          .set({
+            'totalActivitiesCount': nextState.totalQuickSessions,
+            'totalDistanceMeters': quickDistanceMeters,
+            'updatedAt': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true))
+          .timeout(const Duration(seconds: 10));
     } catch (_) {}
   }
 

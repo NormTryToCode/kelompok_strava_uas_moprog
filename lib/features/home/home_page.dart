@@ -4,9 +4,12 @@ import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/activity/add_action_router.dart';
 import 'package:kelompok_strava_uas_moprog/features/home/widgets/badges_section.dart';
 import 'package:kelompok_strava_uas_moprog/features/home/widgets/daily_stats_section.dart';
+import 'package:kelompok_strava_uas_moprog/features/home/widgets/record_motivation_widget.dart';
 import 'package:kelompok_strava_uas_moprog/features/home/widgets/streak_chart_widget.dart';
 import 'package:kelompok_strava_uas_moprog/features/home/widgets/welcome_banner_widget.dart';
+import 'package:kelompok_strava_uas_moprog/features/home/widgets/random_sport_widget.dart';
 import 'package:kelompok_strava_uas_moprog/features/home/widgets/daily_challenges_widget.dart';
+import 'package:kelompok_strava_uas_moprog/features/home/widgets/streak_widget.dart';
 import 'package:kelompok_strava_uas_moprog/features/notifications/notification_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/notifications/notifications_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/search/search_page.dart';
@@ -71,9 +74,21 @@ class HomePage extends StatelessWidget {
             ),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
+              child: StreakWidget(),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
               child: StreakChartWidget(),
             ),
             DailyStatsSection(),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: RecordMotivationWidget(),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: RandomSportWidget(),
+            ),
             BadgesSection(),
             HomePostsSection(),
           ],

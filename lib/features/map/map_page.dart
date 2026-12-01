@@ -11,7 +11,16 @@ import 'package:kelompok_strava_uas_moprog/features/map/widgets/spot_card.dart';
 import 'package:kelompok_strava_uas_moprog/features/map/widgets/spot_filter_bar.dart';
 import 'package:kelompok_strava_uas_moprog/features/map/repositories/overpass_spot_service.dart';
 import 'package:kelompok_strava_uas_moprog/features/map/repositories/spot_cache.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kelompok_strava_uas_moprog/features/groups/models/club_model.dart';
+import 'package:kelompok_strava_uas_moprog/features/groups/models/event_model.dart';
+import 'package:kelompok_strava_uas_moprog/features/groups/providers/club_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/groups/providers/event_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/map/widgets/map_layer_toggles.dart';
+import 'package:kelompok_strava_uas_moprog/features/map/widgets/place_marker.dart';
+import 'package:kelompok_strava_uas_moprog/features/map/utils/spot_ranking.dart';
 import 'dart:async';
+import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 
 class MapPage extends StatefulWidget {
   const MapPage({super.key});
@@ -33,17 +42,130 @@ class _MapPageState extends State<MapPage> {
   static const _cacheMaxAge = Duration(days: 30);
 
   // data API (lebih baru) diutamakan, snapshot selalu ikut sebagai cadangan
-  List<PlaceSpot> get _allSpots {
-    final seen = <String>{};
-    return [..._remote, ..._snapshot]
-        .where((s) => seen.add('${s.type.name}:${s.name}'))
-        .toList();
-  }
-    SpotType? _filter; // null = semua
+  SpotType? _filter;
+  bool _showClubs = true;
+  bool _showEvents = true;
   final _spotService = OverpassSpotService();
   bool _nearbyRequested = false;
 
-    Future<void> _loadNearby(LatLng center) async {
+
+  void _showPlaceSheet({
+    required String kind,
+    required String title,
+    required String subtitle,
+    required LatLng point,
+  }) {
+    final user = _userPosition;
+    final meters = user == null
+        ? null
+        : const Distance().as(LengthUnit.Meter, user, point);
+
+    String eta(double kmPerHour) =>
+        '${(meters! / 1000 / kmPerHour * 60).round()} mnt';
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Styles.canvas,
+      builder: (_) => Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(kind, style: const TextStyle(color: Styles.accent, fontSize: 12)),
+            const SizedBox(height: 4),
+            Text(
+              title,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            if (subtitle.isNotEmpty)
+              Text(subtitle, style: const TextStyle(color: Colors.white70)),
+            const SizedBox(height: 12),
+            if (meters == null)
+              const Text('Menunggu lokasi...', style: TextStyle(color: Colors.white70))
+            else ...[
+              Text(
+                'Jarak lurus ${(meters / 1000).toStringAsFixed(1)} km',
+                style: const TextStyle(color: Colors.white),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Perkiraan: jalan ${eta(5)}, lari ${eta(10)}, sepeda ${eta(15)}',
+                style: const TextStyle(color: Colors.white70),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _groupMarkers() {
+    return Consumer(
+      builder: (context, ref, _) {
+        final clubs = _showClubs
+            ? (ref.watch(clubsProvider).valueOrNull ?? const <Club>[])
+            : const <Club>[];
+        final events = _showEvents
+            ? (ref.watch(eventsProvider).valueOrNull ?? const <Event>[])
+            : const <Event>[];
+
+        final markers = <Marker>[];
+        for (final c in clubs) {
+          final loc = c.location;
+          if (loc?.latitude == null || loc?.longitude == null) continue;
+          final point = LatLng(loc!.latitude!, loc.longitude!);
+          markers.add(
+            Marker(
+              point: point,
+              width: 36,
+              height: 36,
+              child: GestureDetector(
+                onTap: () => _showPlaceSheet(
+                  kind: 'Club',
+                  title: c.name,
+                  subtitle: loc.name,
+                  point: point,
+                ),
+                child: const PlaceMarker(icon: Icons.groups, color: Colors.teal),
+              ),
+            ),
+          );
+        }
+        for (final e in events) {
+          final loc = e.location;
+          if (loc?.latitude == null || loc?.longitude == null) continue;
+          final point = LatLng(loc!.latitude!, loc.longitude!);
+          markers.add(
+            Marker(
+              point: point,
+              width: 36,
+              height: 36,
+              child: GestureDetector(
+                onTap: () => _showPlaceSheet(
+                  kind: 'Event',
+                  title: e.name,
+                  subtitle: loc.name,
+                  point: point,
+                ),
+                child: const PlaceMarker(
+                  icon: Icons.event,
+                  color: Colors.deepOrange,
+                ),
+              ),
+            ),
+          );
+        }
+        return MarkerLayer(markers: markers);
+      },
+    );
+  }
+
+  Future<void> _loadNearby(LatLng center) async {
     if (_nearbyRequested) return;
     _nearbyRequested = true;
 
@@ -75,30 +197,6 @@ class _MapPageState extends State<MapPage> {
     }
   }
 
-  double? _distanceTo(PlaceSpot spot) {
-    final user = _userPosition;
-    if (user == null) return null;
-    return const Distance().as(LengthUnit.Meter, user, spot.position);
-  }
-
-  List<PlaceSpot> get _visibleSpots {
-    final spots =
-        _allSpots.where((s) => _filter == null || s.type == _filter).toList();
-
-    int byDistance(PlaceSpot a, PlaceSpot b) =>
-        (_distanceTo(a) ?? 0).compareTo(_distanceTo(b) ?? 0);
-
-    if (_userPosition != null) spots.sort(byDistance);
-    if (_filter != null) return spots.take(15).toList();
-
-    // tampilan "Semua": sisihkan jatah untuk sepeda agar tidak tenggelam
-    final runs = spots.where((s) => s.type == SpotType.run).take(10);
-    final bikes = spots.where((s) => s.type == SpotType.bike).take(5);
-    final mixed = [...runs, ...bikes];
-    if (_userPosition != null) mixed.sort(byDistance);
-    return mixed;
-  }
-
   void _focusSpot(PlaceSpot spot) {
     setState(() => _follow = false);
     _mapController.move(spot.position, 16);
@@ -111,10 +209,20 @@ class _MapPageState extends State<MapPage> {
   }
 
   Future<void> _loadSpots() async {
+  try {
     final spots = await SpotRepository.instance.getSpots();
+
     if (!mounted) return;
+
     setState(() => _snapshot = spots);
+  } catch (error) {
+    debugPrint('Snapshot load failed: $error');
+
+    if (mounted) {
+      _showMessage('Gagal memuat data snapshot peta');
+    }
   }
+}
 
   Future<bool> _ensurePermission() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
@@ -180,7 +288,7 @@ class _MapPageState extends State<MapPage> {
   }
   @override
   Widget build(BuildContext context) {
-    final spots = _visibleSpots;
+    final spots = pickVisibleSpots(mergeSpots(_remote, _snapshot), filter: _filter, user: _userPosition);
     return Stack(
       children: [
         FlutterMap(
@@ -210,6 +318,7 @@ class _MapPageState extends State<MapPage> {
                   ),
               ],
             ),
+            _groupMarkers(),
             if (_userPosition != null)
               MarkerLayer(
                 markers: [
@@ -223,7 +332,7 @@ class _MapPageState extends State<MapPage> {
               ),
           ],
         ),
-                Positioned(
+        Positioned(
           top: 12,
           left: 12,
           right: 12,
@@ -247,7 +356,7 @@ class _MapPageState extends State<MapPage> {
                 width: 220,
                 child: SpotCard(
                   spot: spots[i],
-                  distanceMeters: _distanceTo(spots[i]),
+                  distanceMeters: distanceMeters(_userPosition, spots[i]),
                   onTap: () => _focusSpot(spots[i]),
                 ),
               ),
@@ -258,6 +367,24 @@ class _MapPageState extends State<MapPage> {
           right: 16,
           bottom: 116,
           child: MyLocationButton(following: _follow, onPressed: _recenter),
+        ),
+        Positioned(
+          top: 56,
+          left: 12,
+          child: MapLayerToggles(
+            showClubs: _showClubs,
+            showEvents: _showEvents,
+            onClubsChanged: (v) => setState(() => _showClubs = v),
+            onEventsChanged: (v) => setState(() => _showEvents = v),
+          ),
+        ),
+        const Positioned(
+          left: 12,
+          bottom: 108,
+          child: Text(
+            '© OpenStreetMap contributors',
+            style: TextStyle(fontSize: 10, color: Colors.black54),
+          ),
         ),
       ],
     );

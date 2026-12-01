@@ -93,7 +93,7 @@ class ClubOverviewSummaryCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    'strava.com/clubs/$vanity',
+                    'stride.com/clubs/$vanity',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(

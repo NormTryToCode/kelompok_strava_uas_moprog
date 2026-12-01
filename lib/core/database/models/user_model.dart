@@ -19,6 +19,10 @@ class UserModel {
   final int totalActivitiesCount;
   final int followersCount;
   final int followingCount;
+  final bool donator;
+  final int streak;
+  final int weeklyStreak;
+  final String? lastStreakDate;
   final Timestamp? createdAt;
   final Timestamp? updatedAt;
   final Timestamp? deletedAt;
@@ -42,6 +46,10 @@ class UserModel {
     this.totalActivitiesCount = 0,
     this.followersCount = 0,
     this.followingCount = 0,
+    this.donator = false,
+    this.streak = 0,
+    this.weeklyStreak = 0,
+    this.lastStreakDate,
     this.createdAt,
     this.updatedAt,
     this.deletedAt,
@@ -75,6 +83,10 @@ class UserModel {
       totalActivitiesCount: (map['totalActivitiesCount'] as num?)?.toInt() ?? 0,
       followersCount: (map['followersCount'] as num?)?.toInt() ?? 0,
       followingCount: (map['followingCount'] as num?)?.toInt() ?? 0,
+      donator: map['donator'] as bool? ?? false,
+      streak: (map['streak'] as num?)?.toInt() ?? 0,
+      weeklyStreak: (map['weeklyStreak'] as num?)?.toInt() ?? 0,
+      lastStreakDate: map['lastStreakDate'] as String?,
       createdAt: map['createdAt'] as Timestamp?,
       updatedAt: map['updatedAt'] as Timestamp?,
       deletedAt: map['deletedAt'] as Timestamp?,
@@ -100,6 +112,10 @@ class UserModel {
       'totalActivitiesCount': totalActivitiesCount,
       'followersCount': followersCount,
       'followingCount': followingCount,
+      'donator': donator,
+      'streak': streak,
+      'weeklyStreak': weeklyStreak,
+      'lastStreakDate': lastStreakDate,
       'createdAt': createdAt ?? FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
       'deletedAt': deletedAt,
@@ -124,6 +140,11 @@ class UserModel {
     int? totalActivitiesCount,
     int? followersCount,
     int? followingCount,
+    bool? donator,
+    int? streak,
+    int? weeklyStreak,
+    String? lastStreakDate,
+    bool clearLastStreakDate = false,
     Timestamp? createdAt,
     Timestamp? updatedAt,
     Timestamp? deletedAt,
@@ -147,6 +168,11 @@ class UserModel {
       totalActivitiesCount: totalActivitiesCount ?? this.totalActivitiesCount,
       followersCount: followersCount ?? this.followersCount,
       followingCount: followingCount ?? this.followingCount,
+      donator: donator ?? this.donator,
+      streak: streak ?? this.streak,
+      weeklyStreak: weeklyStreak ?? this.weeklyStreak,
+      lastStreakDate:
+          clearLastStreakDate ? null : (lastStreakDate ?? this.lastStreakDate),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,

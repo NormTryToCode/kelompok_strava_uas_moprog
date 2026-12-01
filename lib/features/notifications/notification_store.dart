@@ -22,15 +22,21 @@ abstract class NotificationStore {
 }
 
 class PrefsNotificationStore implements NotificationStore {
-  static const String _key = 'user_notifications_json';
+  static const String _keyPrefix = 'user_notifications_json';
 
+  final String Function() _userId;
   SharedPreferencesAsync? _cache;
+
+  PrefsNotificationStore({String Function()? userId})
+      : _userId = userId ?? resolveStorageUserId;
 
   SharedPreferencesAsync get _prefs => _cache ??= SharedPreferencesAsync();
 
+  String get _scopedKey => '${_keyPrefix}_${_userId()}';
+
   @override
   Future<List<NotificationItem>?> read() async {
-    final raw = await _prefs.getString(_key);
+    final raw = await _prefs.getString(_scopedKey);
     if (raw == null || raw.isEmpty) return null;
     final decoded = jsonDecode(raw) as List<dynamic>;
     return [
@@ -42,7 +48,7 @@ class PrefsNotificationStore implements NotificationStore {
   @override
   Future<void> write(List<NotificationItem> items) {
     final encoded = jsonEncode([for (final item in items) item.toJson()]);
-    return _prefs.setString(_key, encoded);
+    return _prefs.setString(_scopedKey, encoded);
   }
 }
 
@@ -50,25 +56,23 @@ class FirestoreNotificationStore implements NotificationStore {
   static const String collectionName = 'user_notifications';
 
   final NotificationStore _fallback;
-  final NotificationReadAll? _readAll;
-  final NotificationSaveDoc? _saveDoc;
+  final NotificationReadAll? readAll;
+  final NotificationSaveDoc? saveDoc;
   final String Function() _userId;
 
   FirestoreNotificationStore({
     NotificationStore? fallback,
-    NotificationReadAll? readAll,
-    NotificationSaveDoc? saveDoc,
+    this.readAll,
+    this.saveDoc,
     String Function()? userId,
-  })  : _fallback = fallback ?? PrefsNotificationStore(),
-        _readAll = readAll,
-        _saveDoc = saveDoc,
-        _userId = userId ?? resolveStorageUserId;
+  })  : _userId = userId ?? resolveStorageUserId,
+        _fallback = fallback ?? PrefsNotificationStore(userId: userId);
 
   @override
   Future<List<NotificationItem>?> read() async {
     final docId = _userId();
     try {
-      final reader = _readAll ?? DatabaseService.instance.getAll;
+      final reader = readAll ?? DatabaseService.instance.getAll;
       final docs = await reader(collectionName);
       for (final doc in docs) {
         if (doc['id'] == docId && doc['items'] is List) {
@@ -81,11 +85,13 @@ class FirestoreNotificationStore implements NotificationStore {
           ];
         }
       }
-    } catch (_) {}
-    try {
-      return await _fallback.read();
+      return const <NotificationItem>[];
     } catch (_) {
-      return null;
+      try {
+        return await _fallback.read();
+      } catch (_) {
+        return null;
+      }
     }
   }
 
@@ -95,7 +101,7 @@ class FirestoreNotificationStore implements NotificationStore {
       await _fallback.write(items);
     } catch (_) {}
     try {
-      final writer = _saveDoc ?? DatabaseService.instance.save;
+      final writer = saveDoc ?? DatabaseService.instance.save;
       await writer(collectionName, _userId(), {
         'items': [for (final item in items) item.toJson()],
         'updatedAt': DateTime.now().toIso8601String(),

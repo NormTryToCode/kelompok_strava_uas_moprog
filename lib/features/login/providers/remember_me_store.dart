@@ -8,7 +8,6 @@ class RememberedCredentials {
   const RememberedCredentials({this.rememberMe = false, this.savedEmail = ''});
 }
 
-/// Persists the "Remember Me" preference and last signed-in email locally.
 class RememberMeStore {
   static const String rememberMeKey = 'auth_remember_me';
   static const String savedEmailKey = 'auth_saved_email';
