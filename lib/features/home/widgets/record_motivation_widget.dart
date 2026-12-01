@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+import 'package:kelompok_strava_uas_moprog/features/home/widgets/looping_image_widget.dart';
+import 'package:kelompok_strava_uas_moprog/features/map/map_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/record_page.dart';
+import 'package:kelompok_strava_uas_moprog/features/home/data/motivation_quotes_data.dart';
 
 class RecordMotivationWidget extends StatelessWidget {
   const RecordMotivationWidget({super.key});
@@ -10,7 +13,7 @@ class RecordMotivationWidget extends StatelessWidget {
     return Center(
       child: Container(
         width: 350,
-        height: 420,
+        height: 350,
         decoration: Styles.cardDecoration(
           withGlow: true,
           borderColor: Styles.borderStrong,
@@ -21,7 +24,7 @@ class RecordMotivationWidget extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 12,
             children: [
-              Image.asset('asset/images/running_man.webp'),
+              const LoopingImageWidget(),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 spacing: 12,
@@ -36,8 +39,8 @@ class RecordMotivationWidget extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 8,
                       children: [
-                        const Text(
-                          "Time to run today!",
+                        Text(
+                          getRandomRecordMotivation(),
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
@@ -50,33 +53,64 @@ class RecordMotivationWidget extends StatelessWidget {
                             color: Colors.grey,
                           ),
                         ),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Styles.primary,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 12,
-                            ),
-                            elevation: 4,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              side: const BorderSide(
-                                color: Colors.white24,
-                                width: 1,
+                        Row(
+                        spacing: 5,
+                        children: [
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Styles.primary,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 12,
+                              ),
+                              elevation: 4,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                side: const BorderSide(
+                                  color: Colors.white24,
+                                  width: 1,
+                                ),
                               ),
                             ),
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const Record(),
+                                ),
+                              );
+                            },
+                            child: const Text("Let's Go!"),
                           ),
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const Record(),
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Styles.primary,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 12,
                               ),
-                            );
-                          },
-                          child: const Text("Let's Go!"),
-                        ),
+                              elevation: 4,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                side: const BorderSide(
+                                  color: Colors.white24,
+                                  width: 1,
+                                ),
+                              ),
+                            ),
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const MapPage(),
+                                ),
+                              );
+                            },
+                            child: const Text("Look Around"),
+                          ),
+                        ],)
                       ],
                     ),
                   ),
