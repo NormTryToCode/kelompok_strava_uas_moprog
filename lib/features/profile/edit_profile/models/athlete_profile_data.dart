@@ -36,6 +36,30 @@ String normalizeAthleteGender(String raw) {
   }
 }
 
+String _formatBirthDate(DateTime date) {
+  final day = date.day.toString().padLeft(2, '0');
+  final month = date.month.toString().padLeft(2, '0');
+  final year = date.year.toString();
+  return '$day/$month/$year';
+}
+
+Timestamp? _parseBirthDateToTimestamp(String raw) {
+  final parts = raw.trim().split('/');
+  if (parts.length == 3) {
+    final day = int.tryParse(parts[0]);
+    final month = int.tryParse(parts[1]);
+    final year = int.tryParse(parts[2]);
+    if (day != null && month != null && year != null) {
+      return Timestamp.fromDate(DateTime(year, month, day));
+    }
+  }
+  final parsedIso = DateTime.tryParse(raw.trim());
+  if (parsedIso != null) {
+    return Timestamp.fromDate(parsedIso);
+  }
+  return null;
+}
+
 @immutable
 class AthleteProfileData {
   final String firstName;
@@ -104,69 +128,77 @@ class AthleteProfileData {
     );
   }
 
-  Map<String, dynamic> toMap() {
+  Map<String, dynamic> toFirestoreMergeMap({String? email}) {
+    final String trimmedAvatar = avatarPath.trim();
+    final bool isRemoteUrl = trimmedAvatar.toLowerCase().startsWith('http://') ||
+        trimmedAvatar.toLowerCase().startsWith('https://');
+
     return {
-      'firstName': firstName,
-      'lastName': lastName,
-      'city': city,
-      'country': country,
+      if (email != null && email.trim().isNotEmpty) 'email': email.trim(),
+      'firstName': firstName.trim(),
+      'lastName': lastName.trim(),
+      'city': city.trim(),
+      'country': country.trim(),
       'primarySport': primarySport,
-      'bio': bio,
-      'birthDate': birthDate,
+      'bio': bio.trim(),
+      'birthDate': _parseBirthDateToTimestamp(birthDate),
       'gender': gender,
-      'weightKg': weightKg,
-      'avatarPath': avatarPath,
-      if (avatarPath.isNotEmpty) 'photoUrl': avatarPath,
-      'updatedAt': DateTime.now().toIso8601String(),
+      'weightKg': parsedWeightKg,
+      'avatarPath': trimmedAvatar,
+      if (isRemoteUrl) 'photoUrl': trimmedAvatar,
+      'updatedAt': FieldValue.serverTimestamp(),
     };
   }
+
+  Map<String, dynamic> toMap() => toFirestoreMergeMap();
 
   factory AthleteProfileData.fromMap(
     Map<String, dynamic> map, {
     required AthleteProfileData fallback,
   }) {
-    final rawBirthDate = map['birthDate'];
+    final rawBirth = map['birthDate'];
     String parsedBirthDate = fallback.birthDate;
-    if (rawBirthDate is String && rawBirthDate.isNotEmpty) {
-      parsedBirthDate = rawBirthDate;
-    } else if (rawBirthDate is Timestamp) {
-      final dt = rawBirthDate.toDate();
-      final d = dt.day.toString().padLeft(2, '0');
-      final m = dt.month.toString().padLeft(2, '0');
-      parsedBirthDate = '$d/$m/${dt.year}';
+    if (rawBirth is Timestamp) {
+      parsedBirthDate = _formatBirthDate(rawBirth.toDate());
+    } else if (rawBirth is String && rawBirth.trim().isNotEmpty) {
+      parsedBirthDate = rawBirth.trim();
     }
 
     final rawWeight = map['weightKg'];
     String parsedWeight = fallback.weightKg;
-    if (rawWeight is String && rawWeight.isNotEmpty) {
-      parsedWeight = rawWeight;
-    } else if (rawWeight is num) {
-      parsedWeight = rawWeight.toStringAsFixed(1).replaceAll('.', ',');
+    if (rawWeight is num) {
+      parsedWeight = rawWeight.toDouble().toStringAsFixed(1);
+    } else if (rawWeight is String && rawWeight.trim().isNotEmpty) {
+      parsedWeight = rawWeight.trim();
     }
 
-    final rawAvatar = map['avatarPath'] as String?;
-    final rawPhotoUrl = map['photoUrl'] as String?;
-    final parsedAvatar = (rawAvatar != null && rawAvatar.isNotEmpty)
-        ? rawAvatar
-        : ((rawPhotoUrl != null && rawPhotoUrl.isNotEmpty)
-            ? rawPhotoUrl
-            : fallback.avatarPath);
+    final String remoteAvatarPath = (map['avatarPath'] as String? ?? '').trim();
+    final String remotePhotoUrl = (map['photoUrl'] as String? ?? '').trim();
+    final String resolvedAvatar = remoteAvatarPath.isNotEmpty
+      ? remoteAvatarPath
+      : (remotePhotoUrl.isNotEmpty ? remotePhotoUrl : fallback.avatarPath);
+
+    final String rawFirst = (map['firstName'] as String? ?? '').trim();
+    final String rawLast = (map['lastName'] as String? ?? '').trim();
+    final String rawCity = (map['city'] as String? ?? '').trim();
+    final String rawCountry = (map['country'] as String? ?? '').trim();
+    final String rawBio = (map['bio'] as String? ?? '').trim();
 
     return AthleteProfileData(
-      firstName: map['firstName'] as String? ?? fallback.firstName,
-      lastName: map['lastName'] as String? ?? fallback.lastName,
-      city: map['city'] as String? ?? fallback.city,
-      country: map['country'] as String? ?? fallback.country,
+      firstName: rawFirst.isNotEmpty ? rawFirst : fallback.firstName,
+      lastName: map.containsKey('lastName') ? rawLast : fallback.lastName,
+      city: rawCity.isNotEmpty ? rawCity : fallback.city,
+      country: rawCountry.isNotEmpty ? rawCountry : fallback.country,
       primarySport: normalizeAthleteSport(
-        map['primarySport'] as String? ?? fallback.primarySport,
+        (map['primarySport'] as String?) ?? fallback.primarySport,
       ),
-      bio: map['bio'] as String? ?? fallback.bio,
+      bio: map.containsKey('bio') ? rawBio : fallback.bio,
       birthDate: parsedBirthDate,
       gender: normalizeAthleteGender(
-        map['gender'] as String? ?? fallback.gender,
+        (map['gender'] as String?) ?? fallback.gender,
       ),
       weightKg: parsedWeight,
-      avatarPath: parsedAvatar,
+      avatarPath: resolvedAvatar,
     );
   }
 }

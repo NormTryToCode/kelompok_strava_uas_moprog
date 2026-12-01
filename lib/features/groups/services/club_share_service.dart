@@ -29,7 +29,7 @@ class ClubShareService {
   static String clubUrl(Club club) {
     final vanity = club.vanityUrl?.trim();
     final slug = (vanity != null && vanity.isNotEmpty) ? vanity : club.id;
-    return 'https://strava.com/clubs/$slug';
+    return 'https://stride.com/clubs/$slug';
   }
 
   static String shareMessage(Club club) {

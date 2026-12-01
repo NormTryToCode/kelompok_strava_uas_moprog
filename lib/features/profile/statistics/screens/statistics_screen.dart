@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+import 'package:kelompok_strava_uas_moprog/features/activity/activity_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/activity/models/manual_activity.dart';
 import '../../edit_profile/providers/athlete_profile_provider.dart';
 import '../models/sport_statistics_data.dart';
 import '../providers/sport_statistics_provider.dart';
@@ -23,6 +25,16 @@ class StatisticsView extends ConsumerStatefulWidget {
 class _StatisticsViewState extends ConsumerState<StatisticsView> {
   int _selectedSportIndex = 0;
 
+  bool _matchesSport(ActivityType type, int sportIndex) {
+    if (sportIndex == 0) return type == ActivityType.ride;
+    if (sportIndex == 1) {
+      return type == ActivityType.run ||
+        type == ActivityType.walk ||
+        type == ActivityType.hike;
+    }
+    return type == ActivityType.swim;
+  }
+
   @override
   Widget build(BuildContext context) {
     final SportSessionsState sessionsState = ref.watch(sportStatisticsProvider);
@@ -30,6 +42,21 @@ class _StatisticsViewState extends ConsumerState<StatisticsView> {
       ref.watch(athleteProfileProvider).parsedWeightKg;
     final int activeSessionCount =
       sessionsState.sessionsForSport(_selectedSportIndex);
+
+    final List<ManualActivity> matchedActivities = ref
+      .watch(activityProvider)
+      .items
+      .where((item) => _matchesSport(item.type, _selectedSportIndex))
+      .toList();
+
+    final double loggedDistanceKm = matchedActivities.fold<double>(
+      0.0,
+      (sum, item) => sum + item.distanceKm,
+    );
+    final int loggedDurationMinutes = matchedActivities.fold<int>(
+      0,
+      (sum, item) => sum + item.duration.inMinutes,
+    );
 
     final stats = SportStatisticsData(
       sportIndex: _selectedSportIndex,
@@ -40,6 +67,9 @@ class _StatisticsViewState extends ConsumerState<StatisticsView> {
           ? 10
           : 4,
       athleteWeightKg: athleteWeightKg,
+      loggedActivitiesCount: matchedActivities.length,
+      loggedDistanceKm: loggedDistanceKm,
+      loggedDurationMinutes: loggedDurationMinutes,
     );
 
     return Column(

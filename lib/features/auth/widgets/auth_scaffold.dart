@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 
-/// Shared page shell for authentication screens with a radial glow background
-/// and an optional floating back button when the route can pop.
 class AuthScaffold extends StatelessWidget {
   final Widget child;
   final bool showBackButton;

@@ -4,6 +4,7 @@ import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/auth/auth_providers.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/models/club_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/providers/club_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/groups/widgets/confirm_delete_dialog.dart';
 import 'package:kelompok_strava_uas_moprog/features/relationship/models/user_profile.dart';
 import 'package:kelompok_strava_uas_moprog/features/relationship/repositories/user_repository.dart';
 import 'package:kelompok_strava_uas_moprog/features/search/models/person.dart';
@@ -22,6 +23,56 @@ class ClubMembersPage extends ConsumerWidget {
     return Navigator.of(context, rootNavigator: true).push<void>(
       MaterialPageRoute<void>(builder: (_) => ClubMembersPage(club: club)),
     );
+  }
+
+  Future<void> _onToggleAdmin(
+    BuildContext context,
+    WidgetRef ref, {
+    required Club club,
+    required Person member,
+    required bool isCurrentlyAdmin,
+  }) async {
+    await ref
+        .read(clubsProvider.notifier)
+        .toggleMemberAdmin(club.id, member.id);
+    if (!context.mounted) return;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            isCurrentlyAdmin
+                ? '${member.name} removed from Admins'
+                : '${member.name} is now a Club Admin',
+          ),
+        ),
+      );
+  }
+
+  Future<void> _onKickMember(
+    BuildContext context,
+    WidgetRef ref, {
+    required Club club,
+    required Person member,
+  }) async {
+    final confirmed = await showConfirmDeleteDialog(
+      context,
+      title: 'Remove member?',
+      message:
+          '${member.name} will be removed from "${club.name}" and lose admin access if any.',
+      confirmLabel: 'Remove',
+    );
+    if (!confirmed || !context.mounted) return;
+
+    await ref.read(clubsProvider.notifier).removeMember(club.id, member.id);
+    if (!context.mounted) return;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text('${member.name} removed from ${club.name}')),
+      );
   }
 
   @override
@@ -164,13 +215,39 @@ class ClubMembersPage extends ConsumerWidget {
                             endIndent: 14,
                             color: Styles.divider,
                           ),
-                        _MemberTile(
-                          initials: members[i].initials,
-                          name: members[i].name,
-                          subtitle: members[i].location,
-                          roleLabel: current.adminIds.contains(members[i].id)
-                              ? 'ADMIN'
-                              : null,
+                        Builder(
+                          builder: (_) {
+                            final member = members[i];
+                            final isMemberOwner = current.ownerId == member.id;
+                            final isMemberAdmin =
+                                !isMemberOwner &&
+                                current.adminIds.contains(member.id);
+
+                            return _MemberTile(
+                              initials: member.initials,
+                              name: member.name,
+                              subtitle: member.location,
+                              roleLabel: isMemberOwner
+                                  ? 'OWNER'
+                                  : (isMemberAdmin ? 'ADMIN' : null),
+                              canToggleAdmin:
+                                  current.isOwner && !isMemberOwner,
+                              isAdmin: isMemberAdmin,
+                              onToggleAdmin: () => _onToggleAdmin(
+                                context,
+                                ref,
+                                club: current,
+                                member: member,
+                                isCurrentlyAdmin: isMemberAdmin,
+                              ),
+                              onKickMember: () => _onKickMember(
+                                context,
+                                ref,
+                                club: current,
+                                member: member,
+                              ),
+                            );
+                          },
                         ),
                       ],
                     ],
@@ -194,18 +271,41 @@ class ClubMembersPage extends ConsumerWidget {
                           subtitle: current.locationLabel,
                           roleLabel: current.isOwner ? 'OWNER' : 'ADMIN',
                         ),
-                      for (final admin in admins) ...[
-                        const Divider(
-                          height: 1,
-                          indent: 14,
-                          endIndent: 14,
-                          color: Styles.divider,
-                        ),
-                        _MemberTile(
-                          initials: admin.initials,
-                          name: admin.name,
-                          subtitle: admin.location,
-                          roleLabel: 'ADMIN',
+                      for (var i = 0; i < admins.length; i++) ...[
+                        if (current.canManage || i > 0)
+                          const Divider(
+                            height: 1,
+                            indent: 14,
+                            endIndent: 14,
+                            color: Styles.divider,
+                          ),
+                        Builder(
+                          builder: (_) {
+                            final admin = admins[i];
+                            final isMemberOwner = current.ownerId == admin.id;
+                            return _MemberTile(
+                              initials: admin.initials,
+                              name: admin.name,
+                              subtitle: admin.location,
+                              roleLabel: isMemberOwner ? 'OWNER' : 'ADMIN',
+                              canToggleAdmin:
+                                  current.isOwner && !isMemberOwner,
+                              isAdmin: true,
+                              onToggleAdmin: () => _onToggleAdmin(
+                                context,
+                                ref,
+                                club: current,
+                                member: admin,
+                                isCurrentlyAdmin: true,
+                              ),
+                              onKickMember: () => _onKickMember(
+                                context,
+                                ref,
+                                club: current,
+                                member: admin,
+                              ),
+                            );
+                          },
                         ),
                       ],
                     ],
@@ -344,12 +444,20 @@ class _MemberTile extends StatelessWidget {
   final String name;
   final String subtitle;
   final String? roleLabel;
+  final bool canToggleAdmin;
+  final bool isAdmin;
+  final VoidCallback? onToggleAdmin;
+  final VoidCallback? onKickMember;
 
   const _MemberTile({
     required this.initials,
     required this.name,
     required this.subtitle,
     this.roleLabel,
+    this.canToggleAdmin = false,
+    this.isAdmin = false,
+    this.onToggleAdmin,
+    this.onKickMember,
   });
 
   @override
@@ -434,6 +542,71 @@ class _MemberTile extends StatelessWidget {
               ],
             ),
           ),
+          if (canToggleAdmin && onToggleAdmin != null)
+            PopupMenuButton<String>(
+              color: Styles.surfaceElevated,
+              icon: const Icon(
+                Icons.more_vert,
+                size: 20,
+                color: Styles.textSecondary,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: Styles.borderStrong),
+              ),
+              onSelected: (value) {
+                if (value == 'toggle_admin') {
+                  onToggleAdmin!();
+                } else if (value == 'kick' && onKickMember != null) {
+                  onKickMember!();
+                }
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem<String>(
+                  value: 'toggle_admin',
+                  child: Row(
+                    children: [
+                      Icon(
+                        isAdmin
+                            ? Icons.remove_moderator_outlined
+                            : Icons.admin_panel_settings_outlined,
+                        size: 18,
+                        color: isAdmin ? Styles.warning : Styles.primaryLight,
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        isAdmin ? 'Remove Admin' : 'Make Admin',
+                        style: TextStyle(
+                          color: isAdmin ? Styles.warning : Styles.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (onKickMember != null)
+                  const PopupMenuItem<String>(
+                    value: 'kick',
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.person_remove_outlined,
+                          size: 18,
+                          color: Styles.danger,
+                        ),
+                        SizedBox(width: 10),
+                        Text(
+                          'Remove from Club',
+                          style: TextStyle(
+                            color: Styles.danger,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
         ],
       ),
     );

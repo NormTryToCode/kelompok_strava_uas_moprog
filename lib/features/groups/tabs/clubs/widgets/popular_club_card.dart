@@ -24,7 +24,7 @@ class PopularClubCard extends StatelessWidget {
     final hasAvatar = club.avatarPath != null && club.avatarPath!.isNotEmpty;
 
     return Container(
-      width: 244,
+      width: 240,
       decoration: Styles.cardDecoration(radius: Radii.card),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -61,7 +61,7 @@ class PopularClubCard extends StatelessWidget {
             child: InkWell(
               onTap: onTap,
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -69,13 +69,13 @@ class PopularClubCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
-                          width: 52,
-                          height: 52,
+                          width: 48,
+                          height: 48,
                           alignment: Alignment.center,
                           clipBehavior: Clip.antiAlias,
                           decoration: BoxDecoration(
                             gradient: Styles.coverFor(club.id),
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(13),
                             boxShadow: Styles.glow(
                               color: coverColors.first,
                               intensity: 0.25,
@@ -85,13 +85,13 @@ class PopularClubCard extends StatelessWidget {
                           child: hasAvatar
                               ? Image.file(
                                   File(club.avatarPath!),
-                                  width: 52,
-                                  height: 52,
+                                  width: 48,
+                                  height: 48,
                                   fit: BoxFit.cover,
                                   errorBuilder: (_, _, _) => Text(
                                     club.initials,
                                     style: const TextStyle(
-                                      fontSize: 17,
+                                      fontSize: 16,
                                       fontWeight: FontWeight.w800,
                                       color: Styles.textPrimary,
                                     ),
@@ -100,7 +100,7 @@ class PopularClubCard extends StatelessWidget {
                               : Text(
                                   club.initials,
                                   style: const TextStyle(
-                                    fontSize: 17,
+                                    fontSize: 16,
                                     fontWeight: FontWeight.w800,
                                     color: Styles.textPrimary,
                                   ),
@@ -109,8 +109,8 @@ class PopularClubCard extends StatelessWidget {
                         const Spacer(),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 11,
-                            vertical: 5,
+                            horizontal: 10,
+                            vertical: 4,
                           ),
                           decoration: BoxDecoration(
                             color: Styles.surfaceElevated,
@@ -120,7 +120,7 @@ class PopularClubCard extends StatelessWidget {
                           child: Text(
                             club.sport.name,
                             style: const TextStyle(
-                              fontSize: 11.5,
+                              fontSize: 11,
                               fontWeight: FontWeight.w600,
                               color: Styles.secondary,
                             ),
@@ -128,23 +128,23 @@ class PopularClubCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 12),
                     Text(
                       club.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 17,
+                        fontSize: 16,
                         fontWeight: FontWeight.w800,
                         color: Styles.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 3),
                     Row(
                       children: [
                         const Icon(
                           Icons.location_on_outlined,
-                          size: 14,
+                          size: 13.5,
                           color: Styles.textMuted,
                         ),
                         const SizedBox(width: 4),
@@ -154,14 +154,14 @@ class PopularClubCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: 13,
+                              fontSize: 12.5,
                               color: Styles.textSecondary,
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
                     Row(
                       children: [
                         const _MemberDots(),
@@ -172,7 +172,7 @@ class PopularClubCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: 12.5,
+                              fontSize: 12,
                               fontWeight: FontWeight.w500,
                               color: Styles.textSecondary,
                             ),
@@ -183,21 +183,25 @@ class PopularClubCard extends StatelessWidget {
                     const Spacer(),
                     SizedBox(
                       width: double.infinity,
-                      height: 40,
+                      height: 38,
                       child: Material(
                         color: Colors.transparent,
                         child: Ink(
                           decoration: (isJoined || club.hasPendingRequest)
                               ? BoxDecoration(
                                   color: Styles.surfaceHighlight,
-                                  borderRadius: BorderRadius.circular(Radii.chip),
+                                  borderRadius: BorderRadius.circular(
+                                    Radii.chip,
+                                  ),
                                   border: Border.all(
-                                    color: Styles.borderGlow.withValues(alpha: 0.55),
+                                    color: Styles.borderGlow.withValues(
+                                      alpha: 0.55,
+                                    ),
                                   ),
                                 )
                               : Styles.buttonDecoration(
                                   radius: Radii.chip,
-                                  withGlow: true,
+                                  withGlow: false,
                                 ),
                           child: InkWell(
                             onTap: onJoinTap,
@@ -213,7 +217,7 @@ class PopularClubCard extends StatelessWidget {
                                       : club.isPrivate
                                       ? Icons.lock_outline
                                       : Icons.add,
-                                  size: 17,
+                                  size: 16,
                                   color: (isJoined || club.hasPendingRequest)
                                       ? Styles.primaryLight
                                       : Styles.textPrimary,
@@ -228,7 +232,7 @@ class PopularClubCard extends StatelessWidget {
                                       ? 'Request to join'
                                       : 'Join club',
                                   style: TextStyle(
-                                    fontSize: 13.5,
+                                    fontSize: 13,
                                     fontWeight: FontWeight.w700,
                                     color: (isJoined || club.hasPendingRequest)
                                         ? Styles.primaryLight

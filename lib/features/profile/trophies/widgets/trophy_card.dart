@@ -18,7 +18,7 @@ class TrophyCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final int currentActivities = ref.watch(runSessionsProvider);
+    final int currentActivities = ref.watch(totalActivitiesCountProvider);
     final bool isClaimed = ref.watch(claimedTrophiesProvider).contains(badge.id);
     final bool isUnlocked =
       isClaimed || (currentActivities >= badge.requiredActivities);
