@@ -74,7 +74,7 @@ class HomePage extends StatelessWidget {
             ),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
-              child: StreakWidget(),
+              child: StreakWidget(weeklyProgress: 10, overallProgress: 10),
             ),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
