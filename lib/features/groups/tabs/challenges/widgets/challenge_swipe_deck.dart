@@ -9,12 +9,14 @@ class ChallengeSwipeDeck extends StatefulWidget {
   final List<Challenge> challenges;
   final ValueChanged<Challenge> onOpenDetail;
   final ValueChanged<Challenge> onToggleJoin;
+  final double height;
 
   const ChallengeSwipeDeck({
     super.key,
     required this.challenges,
     required this.onOpenDetail,
     required this.onToggleJoin,
+    this.height = 320,
   });
 
   @override
@@ -59,13 +61,13 @@ class _ChallengeSwipeDeckState extends State<ChallengeSwipeDeck> {
     return Column(
       children: [
         SizedBox(
-          height: 368,
+          height: widget.height,
           child: Stack(
             alignment: Alignment.topCenter,
             children: [
               if (backIndex != null)
                 Positioned(
-                  top: 24,
+                  top: 22,
                   left: 26,
                   right: 26,
                   child: AnimatedOpacity(
@@ -85,7 +87,7 @@ class _ChallengeSwipeDeckState extends State<ChallengeSwipeDeck> {
                 ),
               if (nextIndex != null)
                 Positioned(
-                  top: 12,
+                  top: 11,
                   left: 14,
                   right: 14,
                   child: AnimatedOpacity(
@@ -180,7 +182,7 @@ class _ChallengeSwipeDeckState extends State<ChallengeSwipeDeck> {
           ),
         ),
         if (items.length > 1) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -238,7 +240,7 @@ class _ChallengeDeckCard extends StatelessWidget {
         child: InkWell(
           onTap: onOpen,
           child: Padding(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(15),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -249,9 +251,9 @@ class _ChallengeDeckCard extends StatelessWidget {
                       code: challenge.reward.badgeCode,
                       seedId: challenge.id,
                       sportIcon: primarySport.icon,
-                      size: 62,
+                      size: 56,
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -259,7 +261,7 @@ class _ChallengeDeckCard extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 9,
-                              vertical: 4,
+                              vertical: 3.5,
                             ),
                             decoration: BoxDecoration(
                               color: Styles.surfaceElevated,
@@ -271,19 +273,19 @@ class _ChallengeDeckCard extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontSize: 11,
+                                fontSize: 10.5,
                                 fontWeight: FontWeight.w700,
                                 color: Styles.primaryLight,
                               ),
                             ),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 6),
                           Text(
                             challenge.title,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: 18,
+                              fontSize: 16.5,
                               height: 1.2,
                               fontWeight: FontWeight.w800,
                               color: Styles.textPrimary,
@@ -294,22 +296,22 @@ class _ChallengeDeckCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
                 Text(
                   challenge.summary,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 13.5,
-                    height: 1.4,
+                    fontSize: 13,
+                    height: 1.35,
                     color: Styles.textSecondary,
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
-                    vertical: 10,
+                    vertical: 9,
                   ),
                   decoration: BoxDecoration(
                     color: Styles.fieldFill,
@@ -320,7 +322,7 @@ class _ChallengeDeckCard extends StatelessWidget {
                     children: [
                       const Icon(
                         Icons.emoji_events_outlined,
-                        size: 17,
+                        size: 16,
                         color: Styles.primaryLight,
                       ),
                       const SizedBox(width: 8),
@@ -328,7 +330,7 @@ class _ChallengeDeckCard extends StatelessWidget {
                         child: Text(
                           formatChallengeTarget(challenge),
                           style: const TextStyle(
-                            fontSize: 13,
+                            fontSize: 12.5,
                             fontWeight: FontWeight.w800,
                             color: Styles.textPrimary,
                           ),
@@ -348,12 +350,12 @@ class _ChallengeDeckCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
                 Row(
                   children: [
                     Expanded(
                       child: SizedBox(
-                        height: 44,
+                        height: 42,
                         child: FilledButton(
                           onPressed: onToggleJoin,
                           style: FilledButton.styleFrom(
@@ -371,7 +373,7 @@ class _ChallengeDeckCard extends StatelessWidget {
                           child: Text(
                             challenge.isJoined ? 'Joined' : 'Join Challenge',
                             style: const TextStyle(
-                              fontSize: 14,
+                              fontSize: 13.5,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -380,7 +382,7 @@ class _ChallengeDeckCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 10),
                     SizedBox(
-                      height: 44,
+                      height: 42,
                       child: OutlinedButton(
                         onPressed: onOpen,
                         style: OutlinedButton.styleFrom(
@@ -393,7 +395,7 @@ class _ChallengeDeckCard extends StatelessWidget {
                         child: const Text(
                           'Details',
                           style: TextStyle(
-                            fontSize: 13.5,
+                            fontSize: 13,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
