@@ -4,6 +4,7 @@ import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/auth/auth_providers.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/models/club_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/providers/club_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/groups/widgets/confirm_delete_dialog.dart';
 import 'package:kelompok_strava_uas_moprog/features/relationship/models/user_profile.dart';
 import 'package:kelompok_strava_uas_moprog/features/relationship/repositories/user_repository.dart';
 import 'package:kelompok_strava_uas_moprog/features/search/models/person.dart';
@@ -46,6 +47,31 @@ class ClubMembersPage extends ConsumerWidget {
                 : '${member.name} is now a Club Admin',
           ),
         ),
+      );
+  }
+
+  Future<void> _onKickMember(
+    BuildContext context,
+    WidgetRef ref, {
+    required Club club,
+    required Person member,
+  }) async {
+    final confirmed = await showConfirmDeleteDialog(
+      context,
+      title: 'Remove member?',
+      message:
+          '${member.name} will be removed from "${club.name}" and lose admin access if any.',
+      confirmLabel: 'Remove',
+    );
+    if (!confirmed || !context.mounted) return;
+
+    await ref.read(clubsProvider.notifier).removeMember(club.id, member.id);
+    if (!context.mounted) return;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text('${member.name} removed from ${club.name}')),
       );
   }
 
@@ -214,6 +240,12 @@ class ClubMembersPage extends ConsumerWidget {
                                 member: member,
                                 isCurrentlyAdmin: isMemberAdmin,
                               ),
+                              onKickMember: () => _onKickMember(
+                                context,
+                                ref,
+                                club: current,
+                                member: member,
+                              ),
                             );
                           },
                         ),
@@ -265,6 +297,12 @@ class ClubMembersPage extends ConsumerWidget {
                                 club: current,
                                 member: admin,
                                 isCurrentlyAdmin: true,
+                              ),
+                              onKickMember: () => _onKickMember(
+                                context,
+                                ref,
+                                club: current,
+                                member: admin,
                               ),
                             );
                           },
@@ -409,6 +447,7 @@ class _MemberTile extends StatelessWidget {
   final bool canToggleAdmin;
   final bool isAdmin;
   final VoidCallback? onToggleAdmin;
+  final VoidCallback? onKickMember;
 
   const _MemberTile({
     required this.initials,
@@ -418,6 +457,7 @@ class _MemberTile extends StatelessWidget {
     this.canToggleAdmin = false,
     this.isAdmin = false,
     this.onToggleAdmin,
+    this.onKickMember,
   });
 
   @override
@@ -515,7 +555,11 @@ class _MemberTile extends StatelessWidget {
                 side: const BorderSide(color: Styles.borderStrong),
               ),
               onSelected: (value) {
-                if (value == 'toggle_admin') onToggleAdmin!();
+                if (value == 'toggle_admin') {
+                  onToggleAdmin!();
+                } else if (value == 'kick' && onKickMember != null) {
+                  onKickMember!();
+                }
               },
               itemBuilder: (_) => [
                 PopupMenuItem<String>(
@@ -527,19 +571,40 @@ class _MemberTile extends StatelessWidget {
                             ? Icons.remove_moderator_outlined
                             : Icons.admin_panel_settings_outlined,
                         size: 18,
-                        color: isAdmin ? Styles.danger : Styles.primaryLight,
+                        color: isAdmin ? Styles.warning : Styles.primaryLight,
                       ),
                       const SizedBox(width: 10),
                       Text(
                         isAdmin ? 'Remove Admin' : 'Make Admin',
                         style: TextStyle(
-                          color: isAdmin ? Styles.danger : Styles.textPrimary,
+                          color: isAdmin ? Styles.warning : Styles.textPrimary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
                   ),
                 ),
+                if (onKickMember != null)
+                  const PopupMenuItem<String>(
+                    value: 'kick',
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.person_remove_outlined,
+                          size: 18,
+                          color: Styles.danger,
+                        ),
+                        SizedBox(width: 10),
+                        Text(
+                          'Remove from Club',
+                          style: TextStyle(
+                            color: Styles.danger,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
               ],
             ),
         ],

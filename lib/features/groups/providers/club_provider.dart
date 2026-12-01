@@ -155,6 +155,30 @@ class ClubsNotifier extends AsyncNotifier<List<Club>> {
     await updateClub(club.copyWith(adminIds: nextAdmins));
   }
 
+  Future<void> removeMember(String clubId, String memberId) async {
+    final current = state.valueOrNull ?? const <Club>[];
+    final match = current.where((c) => c.id == clubId);
+    if (match.isEmpty) return;
+
+    final club = match.first;
+    if (!club.isOwner || memberId == club.ownerId) return;
+
+    final nextMembers = club.memberIds.where((id) => id != memberId).toList();
+    final nextAdmins = club.adminIds.where((id) => id != memberId).toList();
+    final uniqueCount = {
+      ...nextMembers,
+      if (club.ownerId != null && club.ownerId!.isNotEmpty) club.ownerId!,
+    }.length;
+
+    await updateClub(
+      club.copyWith(
+        memberIds: nextMembers,
+        adminIds: nextAdmins,
+        memberCount: uniqueCount,
+      ),
+    );
+  }
+
   Future<void> deleteClub(String clubId) async {
     await _repository.deleteClub(clubId);
     final current = state.valueOrNull ?? const <Club>[];
