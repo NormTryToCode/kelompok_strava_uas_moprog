@@ -39,9 +39,17 @@ class AthleteDirectoryEntry {
     final String handle =
       email.contains('@') ? email.split('@').first.toLowerCase() : '';
     final String combined = [first, last].where((s) => s.isNotEmpty).join(' ');
-    final String photo = (data['avatarPath'] as String? ?? '').trim().isNotEmpty
-      ? (data['avatarPath'] as String).trim()
-      : (data['photoUrl'] as String? ?? '').trim();
+
+    bool isRemoteUrl(String value) {
+      final lower = value.toLowerCase();
+      return lower.startsWith('http://') || lower.startsWith('https://');
+    }
+
+    final String rawPhotoUrl = (data['photoUrl'] as String? ?? '').trim();
+    final String rawAvatarPath = (data['avatarPath'] as String? ?? '').trim();
+    final String resolvedRemotePhoto = isRemoteUrl(rawPhotoUrl)
+      ? rawPhotoUrl
+      : (isRemoteUrl(rawAvatarPath) ? rawAvatarPath : '');
 
     return AthleteDirectoryEntry(
       uid: docId,
@@ -49,7 +57,7 @@ class AthleteDirectoryEntry {
         ? combined
         : (handle.isNotEmpty ? handle : 'Stride Athlete'),
       username: handle,
-      avatarUrl: photo,
+      avatarUrl: resolvedRemotePhoto,
       primarySport: (data['primarySport'] as String? ?? '').trim(),
       city: (data['city'] as String? ?? '').trim(),
     );
