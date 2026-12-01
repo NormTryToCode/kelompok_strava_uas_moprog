@@ -3,13 +3,11 @@ import 'dart:math';
 const recordMotivationTitles = [
   'Time to run!',
   'Chase your dreams.',
-  'Keep moving forward.',
-  'Own every step.',
+  'Keep moving.',
+  'Every step.',
   'Push your limits.',
-  'Run with purpose.',
   'Make miles count.',
   'Stay strong today.',
-  'Beat your yesterday.',
   'Never stop running.',
 ];
 

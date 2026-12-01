@@ -8,9 +8,7 @@ const quotes = [
   'I Am Speed',
   'Gotta Go Fast',
   'Run, Barry, Run!',
-  'Catch Me If You Can',
   'Usain Bolt Who?',
-  'Breaking Sound Barriers',
   'Leaving Dust Behind',
   'No Brakes Allowed',
   'Built For Speed',
@@ -18,9 +16,6 @@ const quotes = [
   'Quicksilver Mode',
   'Too Fast To Track',
   'Pace Like A Rocket',
-  'Chasing New Records',
-  'Unstoppable Momentum',
-  'Outrunning Gravity',
 ];
 
 String getRandomQuote() {
