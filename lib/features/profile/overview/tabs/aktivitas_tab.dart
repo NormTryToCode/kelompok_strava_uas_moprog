@@ -6,6 +6,7 @@ import 'package:kelompok_strava_uas_moprog/features/activity/activity_provider.d
 import 'package:kelompok_strava_uas_moprog/features/activity/manual_activity_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/activity/models/manual_activity.dart';
 import 'package:kelompok_strava_uas_moprog/features/activity/utils/activity_format.dart';
+import 'package:kelompok_strava_uas_moprog/features/settings/settings_provider.dart';
 
 class AktivitasTab extends ConsumerWidget {
   final int activityCount;
@@ -41,6 +42,7 @@ class AktivitasTab extends ConsumerWidget {
     final int totalKm = activityCount * 3;
     final int totalMins = activityCount * 20;
     final int estCalories = activityCount * 215;
+    final unit = ref.watch(settingsProvider).unit;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
@@ -306,7 +308,7 @@ class AktivitasTab extends ConsumerWidget {
                               children: [
                                 _SessionStat(
                                   label: 'Distance',
-                                  value: formatDistance(activity.distanceKm),
+                                  value: formatDistanceWithUnit(activity.distanceKm, unit),
                                 ),
                                 _SessionStat(
                                   label: 'Duration',
