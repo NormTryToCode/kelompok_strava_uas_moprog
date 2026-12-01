@@ -50,25 +50,23 @@ class FirestoreJoinedClubsStore implements JoinedClubsStore {
   static const String collectionName = 'user_joined_clubs';
 
   final JoinedClubsStore _fallback;
-  final JoinedClubReadAll? _readAll;
-  final JoinedClubSaveDoc? _saveDoc;
+  final JoinedClubReadAll? readAll;
+  final JoinedClubSaveDoc? saveDoc;
   final String Function() _userId;
 
   FirestoreJoinedClubsStore({
     JoinedClubsStore? fallback,
-    JoinedClubReadAll? readAll,
-    JoinedClubSaveDoc? saveDoc,
+    this.readAll,
+    this.saveDoc,
     String Function()? userId,
   })  : _userId = userId ?? resolveStorageUserId,
-        _fallback = fallback ?? PrefsJoinedClubsStore(userId: userId),
-        _readAll = readAll,
-        _saveDoc = saveDoc;
+        _fallback = fallback ?? PrefsJoinedClubsStore(userId: userId);
 
   @override
   Future<Set<String>> read() async {
     final docId = _userId();
     try {
-      final reader = _readAll ?? DatabaseService.instance.getAll;
+      final reader = readAll ?? DatabaseService.instance.getAll;
       final docs = await reader(collectionName);
       for (final doc in docs) {
         if (doc['id'] == docId && doc['ids'] is List) {
@@ -91,7 +89,7 @@ class FirestoreJoinedClubsStore implements JoinedClubsStore {
       await _fallback.write(ids);
     } catch (_) {}
     try {
-      final writer = _saveDoc ?? DatabaseService.instance.save;
+      final writer = saveDoc ?? DatabaseService.instance.save;
       await writer(collectionName, _userId(), {
         'ids': ids.toList(growable: false),
         'updatedAt': DateTime.now().toIso8601String(),

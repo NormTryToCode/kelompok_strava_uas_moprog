@@ -2,13 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/app_brand.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+import 'package:kelompok_strava_uas_moprog/features/activity/activity_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/auth/auth_providers.dart';
+import 'package:kelompok_strava_uas_moprog/features/notifications/notification_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/search/joined_clubs_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/search/search_history_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/settings/notification_preferences_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/settings/settings_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/settings/widgets/settings_section_label.dart';
 import 'package:kelompok_strava_uas_moprog/features/settings/widgets/settings_tile.dart';
 import 'package:kelompok_strava_uas_moprog/features/settings/widgets/unit_picker_sheet.dart';
+import 'package:kelompok_strava_uas_moprog/shared/providers/follow_provider.dart';
 import 'package:kelompok_strava_uas_moprog/shared/widgets/app_header.dart';
+import 'package:kelompok_strava_uas_moprog/shell/user_data_hydrator.dart';
 
 class SettingsPage extends ConsumerStatefulWidget {
   final VoidCallback? onLogout;
@@ -20,7 +26,6 @@ class SettingsPage extends ConsumerStatefulWidget {
 }
 
 class _SettingsPageState extends ConsumerState<SettingsPage> {
-
   @override
   void initState() {
     super.initState();
@@ -32,10 +37,23 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     });
   }
 
+  Future<void> _syncNow(BuildContext sheetContext) async {
+    final messenger = ScaffoldMessenger.of(context);
+    Navigator.of(sheetContext).pop();
+    await ref.read(userDataHydratorProvider)();
+    if (!mounted) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(content: Text('Cloud data synced with Firestore')),
+      );
+  }
+
   void _openInfoSheet({
     required String title,
     required String body,
     List<String> bullets = const [],
+    bool showSyncButton = false,
   }) {
     showModalBottomSheet<void>(
       context: context,
@@ -82,6 +100,21 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   ),
               ],
               const SizedBox(height: 16),
+              if (showSyncButton) ...[
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => _syncNow(sheetContext),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Styles.primaryLight,
+                      side: const BorderSide(color: Styles.borderStrong),
+                    ),
+                    icon: const Icon(Icons.sync_rounded, size: 18),
+                    label: const Text('Sync Now'),
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
@@ -151,7 +184,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       ),
     );
   }
-  
+
   void _openNotificationPreferences() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -159,7 +192,16 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       ),
     );
   }
-  
+
+  void _invalidateUserProviders() {
+    ref.invalidate(settingsProvider);
+    ref.invalidate(activityProvider);
+    ref.invalidate(notificationsProvider);
+    ref.invalidate(followProvider);
+    ref.invalidate(searchHistoryProvider);
+    ref.invalidate(joinedClubsProvider);
+  }
+
   Future<void> _confirmLogout() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -201,6 +243,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       return;
     }
 
+    _invalidateUserProviders();
     if (!mounted) return;
 
     final handler = widget.onLogout;
@@ -230,7 +273,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           SettingsTile(
             icon: Icons.watch_outlined,
             title: 'Connected devices',
-            subtitle: 'GPS & Manual Sync',
+            subtitle: 'GPS & Cloud Sync',
             onTap: () => _openInfoSheet(
               title: 'Connected devices',
               body:
@@ -239,6 +282,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 'Built-in Phone GPS — Ready',
                 'Manual Activity Log — Synced',
               ],
+              showSyncButton: true,
             ),
           ),
           const SettingsSectionLabel('PREFERENCES'),
@@ -264,7 +308,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               body:
                   'Quick tips for getting the most out of ${AppBrand.name}:',
               bullets: const [
-                'Use the + menu on Home or You to log activities or publish club posts.',
+                'Use the + menu on Home or You to log activities or publish community posts.',
                 'Switch between Kilometers and Miles anytime under Units of measurement.',
                 'Manage alert triggers under Notification preferences.',
               ],

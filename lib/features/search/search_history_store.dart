@@ -45,25 +45,23 @@ class FirestoreSearchHistoryStore implements SearchHistoryStore {
   static const String collectionName = 'user_search_history';
 
   final SearchHistoryStore _fallback;
-  final HistoryReadAll? _readAll;
-  final HistorySaveDoc? _saveDoc;
+  final HistoryReadAll? readAll;
+  final HistorySaveDoc? saveDoc;
   final String Function() _userId;
 
   FirestoreSearchHistoryStore({
     SearchHistoryStore? fallback,
-    HistoryReadAll? readAll,
-    HistorySaveDoc? saveDoc,
+    this.readAll,
+    this.saveDoc,
     String Function()? userId,
   })  : _userId = userId ?? resolveStorageUserId,
-        _fallback = fallback ?? PrefsSearchHistoryStore(userId: userId),
-        _readAll = readAll,
-        _saveDoc = saveDoc;
+        _fallback = fallback ?? PrefsSearchHistoryStore(userId: userId);
 
   @override
   Future<List<String>> read() async {
     final docId = _userId();
     try {
-      final reader = _readAll ?? DatabaseService.instance.getAll;
+      final reader = readAll ?? DatabaseService.instance.getAll;
       final docs = await reader(collectionName);
       for (final doc in docs) {
         if (doc['id'] == docId && doc['items'] is List) {
@@ -86,7 +84,7 @@ class FirestoreSearchHistoryStore implements SearchHistoryStore {
       await _fallback.write(items);
     } catch (_) {}
     try {
-      final writer = _saveDoc ?? DatabaseService.instance.save;
+      final writer = saveDoc ?? DatabaseService.instance.save;
       await writer(collectionName, _userId(), {
         'items': items,
         'updatedAt': DateTime.now().toIso8601String(),

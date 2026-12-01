@@ -13,7 +13,8 @@ class AuthGate extends ConsumerWidget {
     final authState = ref.watch(authStateProvider);
 
     return authState.when(
-      data: (user) => user != null ? const MainShell() : const WelcomePage(),
+      data: (user) =>
+          user != null ? MainShell(key: ValueKey(user.uid)) : const WelcomePage(),
       loading: () => const Scaffold(
         backgroundColor: Styles.canvas,
         body: Center(child: CircularProgressIndicator()),
