@@ -13,7 +13,7 @@ class RecordMotivationWidget extends StatelessWidget {
     return Center(
       child: Container(
         width: 350,
-        height: 450,
+        height: 350,
         decoration: Styles.cardDecoration(
           withGlow: true,
           borderColor: Styles.borderStrong,
