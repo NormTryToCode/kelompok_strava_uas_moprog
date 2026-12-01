@@ -34,7 +34,7 @@ class _ConversationPageState extends State<ConversationPage> {
     _myUid = FirebaseAuth.instance.currentUser?.uid;
     _stream = _myUid == null
         ? Stream.value(const <ChatMessage>[])
-        : _repo.watchMessages(ChatRepository.dmChatId(_myUid!, widget.peerUid));
+        : _repo.watchMessages(ChatRepository.dmChatId(_myUid, widget.peerUid));
   }
 
   @override
