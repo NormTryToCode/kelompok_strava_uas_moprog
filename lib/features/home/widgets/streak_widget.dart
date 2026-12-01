@@ -3,11 +3,13 @@ import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/home/widgets/circular_progress_icon_widget.dart';
 
 class StreakWidget extends StatelessWidget {
-  final double progress;
+  final double weeklyProgress;
+  final double overallProgress;
 
   const StreakWidget({
     super.key,
-    required this.progress,
+    required this.weeklyProgress,
+    required this.overallProgress,
   });
 
   @override
@@ -25,7 +27,7 @@ class StreakWidget extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 CircularProgressIconWidget(
-                  progress: progress / 7,
+                  progress: weeklyProgress / 7,
                   icon: Icons.local_fire_department_rounded,
                 ),
                 const SizedBox(height: 16),
@@ -39,8 +41,8 @@ class StreakWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '$progress / 7 Days',
-                  style: TextStyle(
+                  '$weeklyProgress / 7 Days',
+                  style: const TextStyle(
                     fontSize: 13,
                     color: Styles.textSecondary,
                   ),
@@ -63,7 +65,7 @@ class StreakWidget extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 CircularProgressIconWidget(
-                  progress: progress / 30,
+                  progress: overallProgress / 30,
                   icon: Icons.local_fire_department_rounded,
                 ),
                 const SizedBox(height: 16),
@@ -77,8 +79,8 @@ class StreakWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '$progress / 30 Days',
-                  style: TextStyle(
+                  '$overallProgress / 30 Days',
+                  style: const TextStyle(
                     fontSize: 13,
                     color: Styles.textSecondary,
                   ),
