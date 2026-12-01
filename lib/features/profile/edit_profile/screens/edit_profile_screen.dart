@@ -131,6 +131,26 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
   Future<void> _handleSaveWithLoading() async {
     FocusManager.instance.primaryFocus?.unfocus();
 
+    if (_firstNameController.text.trim().isEmpty) {
+      ProfileSnackbarHelper.showError(
+        context,
+        'First name cannot be empty.',
+      );
+      return;
+    }
+
+    final String rawWeight = _weightController.text.trim().replaceAll(',', '.');
+    if (rawWeight.isNotEmpty) {
+      final double? parsedWeight = double.tryParse(rawWeight);
+      if (parsedWeight == null || parsedWeight <= 0 || parsedWeight > 300) {
+        ProfileSnackbarHelper.showError(
+          context,
+          'Please enter a valid body weight in kg.',
+        );
+        return;
+      }
+    }
+
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -311,11 +331,15 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
   }
 
   void _pickBirthDate() async {
+    final DateTime today = DateTime.now();
+    final DateTime safeInitial =
+        _selectedBirthDate.isAfter(today) ? today : _selectedBirthDate;
+
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: _selectedBirthDate,
+      initialDate: safeInitial,
       firstDate: DateTime(1930),
-      lastDate: DateTime(2026, 12, 31),
+      lastDate: today,
       helpText: 'SELECT BIRTH DATE',
       cancelText: 'Cancel',
       confirmText: 'Confirm',
