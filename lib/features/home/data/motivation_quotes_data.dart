@@ -2,15 +2,15 @@ import 'dart:math';
 
 const recordMotivationTitles = [
   'Time to run!',
-  'Every run makes you stronger.',
-  'Your journey starts with one step.',
-  'Run today, feel stronger tomorrow.',
-  'Find your pace and keep going.',
-  'One more run, one step closer.',
-  'The best time to run is now.',
-  'Leave your limits behind.',
-  'Small steps lead to big progress.',
-  'Make every mile count.',
+  'Chase your dreams.',
+  'Keep moving forward.',
+  'Own every step.',
+  'Push your limits.',
+  'Run with purpose.',
+  'Make miles count.',
+  'Stay strong today.',
+  'Beat your yesterday.',
+  'Never stop running.',
 ];
 
 String getRandomRecordMotivation() {

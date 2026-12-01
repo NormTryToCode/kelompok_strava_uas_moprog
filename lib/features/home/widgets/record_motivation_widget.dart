@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/record_page.dart';
+import 'package:kelompok_strava_uas_moprog/features/home/data/motivation_quotes_data.dart';
 
 class RecordMotivationWidget extends StatelessWidget {
   const RecordMotivationWidget({super.key});
@@ -36,8 +37,8 @@ class RecordMotivationWidget extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 8,
                       children: [
-                        const Text(
-                          "Time to run today!",
+                        Text(
+                          getRandomRecordMotivation(),
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
