@@ -24,6 +24,31 @@ class ClubMembersPage extends ConsumerWidget {
     );
   }
 
+  Future<void> _onToggleAdmin(
+    BuildContext context,
+    WidgetRef ref, {
+    required Club club,
+    required Person member,
+    required bool isCurrentlyAdmin,
+  }) async {
+    await ref
+        .read(clubsProvider.notifier)
+        .toggleMemberAdmin(club.id, member.id);
+    if (!context.mounted) return;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            isCurrentlyAdmin
+                ? '${member.name} removed from Admins'
+                : '${member.name} is now a Club Admin',
+          ),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentUid = ref.watch(authStateProvider).valueOrNull?.uid;
@@ -164,13 +189,33 @@ class ClubMembersPage extends ConsumerWidget {
                             endIndent: 14,
                             color: Styles.divider,
                           ),
-                        _MemberTile(
-                          initials: members[i].initials,
-                          name: members[i].name,
-                          subtitle: members[i].location,
-                          roleLabel: current.adminIds.contains(members[i].id)
-                              ? 'ADMIN'
-                              : null,
+                        Builder(
+                          builder: (_) {
+                            final member = members[i];
+                            final isMemberOwner = current.ownerId == member.id;
+                            final isMemberAdmin =
+                                !isMemberOwner &&
+                                current.adminIds.contains(member.id);
+
+                            return _MemberTile(
+                              initials: member.initials,
+                              name: member.name,
+                              subtitle: member.location,
+                              roleLabel: isMemberOwner
+                                  ? 'OWNER'
+                                  : (isMemberAdmin ? 'ADMIN' : null),
+                              canToggleAdmin:
+                                  current.isOwner && !isMemberOwner,
+                              isAdmin: isMemberAdmin,
+                              onToggleAdmin: () => _onToggleAdmin(
+                                context,
+                                ref,
+                                club: current,
+                                member: member,
+                                isCurrentlyAdmin: isMemberAdmin,
+                              ),
+                            );
+                          },
                         ),
                       ],
                     ],
@@ -194,18 +239,35 @@ class ClubMembersPage extends ConsumerWidget {
                           subtitle: current.locationLabel,
                           roleLabel: current.isOwner ? 'OWNER' : 'ADMIN',
                         ),
-                      for (final admin in admins) ...[
-                        const Divider(
-                          height: 1,
-                          indent: 14,
-                          endIndent: 14,
-                          color: Styles.divider,
-                        ),
-                        _MemberTile(
-                          initials: admin.initials,
-                          name: admin.name,
-                          subtitle: admin.location,
-                          roleLabel: 'ADMIN',
+                      for (var i = 0; i < admins.length; i++) ...[
+                        if (current.canManage || i > 0)
+                          const Divider(
+                            height: 1,
+                            indent: 14,
+                            endIndent: 14,
+                            color: Styles.divider,
+                          ),
+                        Builder(
+                          builder: (_) {
+                            final admin = admins[i];
+                            final isMemberOwner = current.ownerId == admin.id;
+                            return _MemberTile(
+                              initials: admin.initials,
+                              name: admin.name,
+                              subtitle: admin.location,
+                              roleLabel: isMemberOwner ? 'OWNER' : 'ADMIN',
+                              canToggleAdmin:
+                                  current.isOwner && !isMemberOwner,
+                              isAdmin: true,
+                              onToggleAdmin: () => _onToggleAdmin(
+                                context,
+                                ref,
+                                club: current,
+                                member: admin,
+                                isCurrentlyAdmin: true,
+                              ),
+                            );
+                          },
                         ),
                       ],
                     ],
@@ -344,12 +406,18 @@ class _MemberTile extends StatelessWidget {
   final String name;
   final String subtitle;
   final String? roleLabel;
+  final bool canToggleAdmin;
+  final bool isAdmin;
+  final VoidCallback? onToggleAdmin;
 
   const _MemberTile({
     required this.initials,
     required this.name,
     required this.subtitle,
     this.roleLabel,
+    this.canToggleAdmin = false,
+    this.isAdmin = false,
+    this.onToggleAdmin,
   });
 
   @override
@@ -434,6 +502,46 @@ class _MemberTile extends StatelessWidget {
               ],
             ),
           ),
+          if (canToggleAdmin && onToggleAdmin != null)
+            PopupMenuButton<String>(
+              color: Styles.surfaceElevated,
+              icon: const Icon(
+                Icons.more_vert,
+                size: 20,
+                color: Styles.textSecondary,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: Styles.borderStrong),
+              ),
+              onSelected: (value) {
+                if (value == 'toggle_admin') onToggleAdmin!();
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem<String>(
+                  value: 'toggle_admin',
+                  child: Row(
+                    children: [
+                      Icon(
+                        isAdmin
+                            ? Icons.remove_moderator_outlined
+                            : Icons.admin_panel_settings_outlined,
+                        size: 18,
+                        color: isAdmin ? Styles.danger : Styles.primaryLight,
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        isAdmin ? 'Remove Admin' : 'Make Admin',
+                        style: TextStyle(
+                          color: isAdmin ? Styles.danger : Styles.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
     );

@@ -20,6 +20,7 @@ import 'package:kelompok_strava_uas_moprog/features/groups/tabs/clubs/subfeature
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/clubs/subfeatures/club_settings/club_settings_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/clubs/subfeatures/club_overview/club_members_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/clubs/subfeatures/club_challenges/create_challenge_page.dart';
+import 'package:kelompok_strava_uas_moprog/features/groups/tabs/clubs/subfeatures/club_races/create_race_page.dart';
 
 class ClubDetailPage extends ConsumerStatefulWidget {
   final Club club;
@@ -145,6 +146,7 @@ class _ClubDetailPageState extends ConsumerState<ClubDetailPage> {
                     onOverviewTap: () => _openOverview(club),
                     onPostsTap: _scrollToPosts,
                     onCreateChallengeTap: () => CreateChallengePage.open(context, club),
+                    onCreateRaceTap: () => CreateRacePage.open(context, club),
                   ),                  
                   const SizedBox(height: 28),
                   ClubChannelsSection(
