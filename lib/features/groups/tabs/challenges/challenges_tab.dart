@@ -10,6 +10,7 @@ import 'package:kelompok_strava_uas_moprog/features/groups/tabs/challenges/chall
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/challenges/widgets/challenge_badge_emblem.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/challenges/widgets/challenge_swipe_deck.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/utils/event_date_format.dart';
+import 'package:kelompok_strava_uas_moprog/features/groups/widgets/count_pill.dart';
 
 class ChallengesTab extends ConsumerStatefulWidget {
   const ChallengesTab({super.key});
@@ -21,6 +22,7 @@ class ChallengesTab extends ConsumerStatefulWidget {
 class _ChallengesTabState extends ConsumerState<ChallengesTab> {
   String? _selectedSportId;
   String? _spotlightId;
+  bool _gridMode = false;
 
   @override
   Widget build(BuildContext context) {
@@ -63,195 +65,459 @@ class _ChallengesTabState extends ConsumerState<ChallengesTab> {
       ('walking', 'Walk', Icons.directions_walk),
     ];
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(0, 8, 0, 28),
-      children: [
-        if (joined.isNotEmpty) ...[
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              'Your Active Challenges',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: Styles.textPrimary,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final viewportH = constraints.maxHeight;
+        final gridCols = constraints.maxWidth >= 600 ? 3 : 2;
+        final activeCardWidth = (constraints.maxWidth * 0.72).clamp(224.0, 290.0);
+
+        final aboveDiscoverH =
+            6 +
+            (joined.isNotEmpty ? (24 + 10 + 78 + 16) : 0) +
+            (spotlight != null ? (82 + 14) : 0) +
+            (36 + 16) +
+            (30 + 12);
+        final remainingH = viewportH - aboveDiscoverH - 22;
+        final deckHeight = (remainingH - 18).clamp(296.0, 352.0);
+        final challengeGridExtent = remainingH >= 360
+            ? ((remainingH - 12) / 2).clamp(176.0, 204.0)
+            : remainingH.clamp(182.0, 220.0);
+
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(0, 6, 0, 28),
+          children: [
+            if (joined.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Active Challenges',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: Styles.textPrimary,
+                        ),
+                      ),
+                    ),
+                    CountPill(count: joined.length),
+                  ],
+                ),
               ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              children: [
-                for (var i = 0; i < joined.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 10),
-                  InkWell(
-                    onTap: () => ChallengeDetailPage.open(context, joined[i]),
-                    borderRadius: BorderRadius.circular(Radii.card),
-                    child: Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: Styles.cardDecoration(radius: Radii.card),
-                      child: Row(
-                        children: [
-                          ChallengeBadgeEmblem(
-                            code: joined[i].reward.badgeCode,
-                            seedId: joined[i].id,
-                            sportIcon: joined[i].qualifyingSports.isNotEmpty
-                                ? joined[i].qualifyingSports.first.icon
-                                : ClubSport.allSports.icon,
-                            size: 46,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 78,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: joined.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 10),
+                  itemBuilder: (_, index) {
+                    final ch = joined[index];
+                    return SizedBox(
+                      width: joined.length == 1
+                          ? constraints.maxWidth - 32
+                          : activeCardWidth,
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: () => ChallengeDetailPage.open(context, ch),
+                          borderRadius: BorderRadius.circular(16),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
+                            decoration: Styles.cardDecoration(
+                              radius: 16,
+                              borderColor: Styles.borderGlow.withValues(
+                                alpha: 0.45,
+                              ),
+                            ),
+                            child: Row(
                               children: [
-                                Text(
-                                  joined[i].title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 14.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: Styles.textPrimary,
+                                ChallengeBadgeEmblem(
+                                  code: ch.reward.badgeCode,
+                                  seedId: ch.id,
+                                  sportIcon: ch.qualifyingSports.isNotEmpty
+                                      ? ch.qualifyingSports.first.icon
+                                      : ClubSport.allSports.icon,
+                                  size: 46,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        ch.title,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w700,
+                                          color: Styles.textPrimary,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        '${formatChallengeTarget(ch)} \u00b7 ${ch.organizingClubName}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: Styles.textSecondary,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  '${formatChallengeTarget(joined[i])} \u00b7 ${joined[i].organizingClubName}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 12.5,
-                                    color: Styles.textSecondary,
-                                  ),
+                                const Icon(
+                                  Icons.chevron_right,
+                                  size: 18,
+                                  color: Styles.primaryLight,
                                 ),
                               ],
                             ),
                           ),
-                          const Icon(
-                            Icons.chevron_right,
-                            color: Styles.textMuted,
-                          ),
-                        ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
+            if (spotlight != null) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: _SpotlightChallengeCard(
+                  challenge: spotlight,
+                  onTap: () => ChallengeDetailPage.open(context, spotlight),
+                  onToggleJoin: () => ref
+                      .read(challengesProvider.notifier)
+                      .toggleJoin(spotlight.id),
+                ),
+              ),
+              const SizedBox(height: 14),
+            ],
+            SizedBox(
+              height: 36,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: filterSports.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (_, index) {
+                  final item = filterSports[index];
+                  final selected = _selectedSportId == item.$1;
+                  return Material(
+                    color: selected ? Styles.surfaceHighlight : Styles.surface,
+                    shape: StadiumBorder(
+                      side: BorderSide(
+                        color: selected ? Styles.primary : Styles.border,
+                      ),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => setState(() => _selectedSportId = item.$1),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 13),
+                        child: Row(
+                          children: [
+                            Icon(
+                              item.$3,
+                              size: 14.5,
+                              color: selected
+                                  ? Styles.primaryLight
+                                  : Styles.textSecondary,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              item.$2,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: selected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: selected
+                                    ? Styles.textPrimary
+                                    : Styles.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 16),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Discover Challenges',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: Styles.textPrimary,
                       ),
                     ),
                   ),
+                  _ViewModeToggle(
+                    isGrid: _gridMode,
+                    onChanged: (v) => setState(() => _gridMode = v),
+                  ),
                 ],
-              ],
+              ),
             ),
-          ),
-          const SizedBox(height: 22),
-        ],
-        if (spotlight != null) ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: _SpotlightChallengeCard(
-              challenge: spotlight,
-              onTap: () => ChallengeDetailPage.open(context, spotlight),
-              onToggleJoin: () => ref
-                  .read(challengesProvider.notifier)
-                  .toggleJoin(spotlight.id),
-            ),
-          ),
-          const SizedBox(height: 18),
-        ],
-        SizedBox(
-          height: 38,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: filterSports.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 8),
-            itemBuilder: (_, index) {
-              final item = filterSports[index];
-              final selected = _selectedSportId == item.$1;
-              return Material(
-                color: selected ? Styles.surfaceHighlight : Styles.surface,
-                shape: StadiumBorder(
-                  side: BorderSide(
-                    color: selected ? Styles.primary : Styles.border,
-                  ),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () => setState(() => _selectedSportId = item.$1),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    child: Row(
-                      children: [
-                        Icon(
-                          item.$3,
-                          size: 15,
-                          color: selected
-                              ? Styles.primaryLight
-                              : Styles.textSecondary,
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: filtered.isEmpty
+                  ? Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: Styles.cardDecoration(radius: Radii.card),
+                      child: const Center(
+                        child: Text(
+                          'No challenges for this sport yet.',
+                          style: TextStyle(color: Styles.textSecondary),
                         ),
-                        const SizedBox(width: 6),
-                        Text(
-                          item.$2,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: selected
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            color: selected
-                                ? Styles.textPrimary
-                                : Styles.textSecondary,
-                          ),
-                        ),
-                      ],
+                      ),
+                    )
+                  : _gridMode
+                  ? GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: filtered.length,
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: gridCols,
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 12,
+                        mainAxisExtent: challengeGridExtent,
+                      ),
+                      itemBuilder: (_, index) {
+                        final ch = filtered[index];
+                        return _ChallengeBentoCard(
+                          challenge: ch,
+                          onOpen: () => ChallengeDetailPage.open(context, ch),
+                          onToggleJoin: () => ref
+                              .read(challengesProvider.notifier)
+                              .toggleJoin(ch.id),
+                        );
+                      },
+                    )
+                  : ChallengeSwipeDeck(
+                      challenges: filtered,
+                      height: deckHeight,
+                      onOpenDetail: (ch) =>
+                          ChallengeDetailPage.open(context, ch),
+                      onToggleJoin: (ch) => ref
+                          .read(challengesProvider.notifier)
+                          .toggleJoin(ch.id),
                     ),
-                  ),
-                ),
-              );
-            },
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ViewModeToggle extends StatelessWidget {
+  final bool isGrid;
+  final ValueChanged<bool> onChanged;
+
+  const _ViewModeToggle({required this.isGrid, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: Styles.surface,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Styles.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _ToggleIcon(
+            icon: Icons.style_outlined,
+            selected: !isGrid,
+            onTap: () => onChanged(false),
+          ),
+          const SizedBox(width: 2),
+          _ToggleIcon(
+            icon: Icons.grid_view_rounded,
+            selected: isGrid,
+            onTap: () => onChanged(true),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ToggleIcon extends StatelessWidget {
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _ToggleIcon({
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? Styles.surfaceHighlight : Colors.transparent,
+      borderRadius: BorderRadius.circular(7),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(6),
+          child: Icon(
+            icon,
+            size: 16,
+            color: selected ? Styles.primaryLight : Styles.textMuted,
           ),
         ),
-        const SizedBox(height: 18),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Discover Challenges',
-                  style: TextStyle(
-                    fontSize: 20,
+      ),
+    );
+  }
+}
+
+class _ChallengeBentoCard extends StatelessWidget {
+  final Challenge challenge;
+  final VoidCallback onOpen;
+  final VoidCallback onToggleJoin;
+
+  const _ChallengeBentoCard({
+    required this.challenge,
+    required this.onOpen,
+    required this.onToggleJoin,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final primarySport = challenge.qualifyingSports.isNotEmpty
+        ? challenge.qualifyingSports.first
+        : ClubSport.allSports;
+
+    return Container(
+      decoration: Styles.cardDecoration(
+        radius: 16,
+        borderColor: challenge.isJoined
+            ? Styles.borderGlow.withValues(alpha: 0.55)
+            : Styles.border,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onOpen,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ChallengeBadgeEmblem(
+                      code: challenge.reward.badgeCode,
+                      seedId: challenge.id,
+                      sportIcon: primarySport.icon,
+                      size: 44,
+                    ),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Styles.surfaceElevated,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Styles.borderStrong),
+                      ),
+                      child: Text(
+                        formatChallengeTarget(challenge),
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
+                          color: Styles.primaryLight,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  challenge.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    height: 1.2,
                     fontWeight: FontWeight.w800,
                     color: Styles.textPrimary,
                   ),
                 ),
-              ),
-              Text(
-                'Swipe card',
-                style: TextStyle(fontSize: 12, color: Styles.textMuted),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: filtered.isEmpty
-              ? Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: Styles.cardDecoration(radius: Radii.card),
-                  child: const Center(
+                const SizedBox(height: 4),
+                Text(
+                  challenge.organizingClubName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: Styles.textSecondary,
+                  ),
+                ),
+                const Spacer(),
+                SizedBox(
+                  width: double.infinity,
+                  height: 32,
+                  child: FilledButton(
+                    onPressed: onToggleJoin,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: challenge.isJoined
+                          ? Styles.surfaceHighlight
+                          : Styles.primary,
+                      foregroundColor: Styles.textPrimary,
+                      padding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        side: challenge.isJoined
+                            ? const BorderSide(color: Styles.primary)
+                            : BorderSide.none,
+                      ),
+                    ),
                     child: Text(
-                      'No challenges for this sport yet.',
-                      style: TextStyle(color: Styles.textSecondary),
+                      challenge.isJoined ? 'Joined' : 'Join',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
-                )
-              : ChallengeSwipeDeck(
-                  challenges: filtered,
-                  onOpenDetail: (ch) => ChallengeDetailPage.open(context, ch),
-                  onToggleJoin: (ch) =>
-                      ref.read(challengesProvider.notifier).toggleJoin(ch.id),
                 ),
+              ],
+            ),
+          ),
         ),
-      ],
+      ),
     );
   }
 }
@@ -275,9 +541,9 @@ class _SpotlightChallengeCard extends StatelessWidget {
 
     return Container(
       decoration: Styles.cardDecoration(
-        radius: Radii.card,
+        radius: 16,
         highlighted: true,
-        withGlow: true,
+        withGlow: false,
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(
@@ -285,123 +551,91 @@ class _SpotlightChallengeCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            padding: const EdgeInsets.all(14),
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Styles.primary.withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: Styles.primaryLight.withValues(alpha: 0.6),
-                        ),
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
+                ChallengeBadgeEmblem(
+                  code: challenge.reward.badgeCode,
+                  seedId: challenge.id,
+                  sportIcon: primarySport.icon,
+                  size: 50,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.auto_awesome,
-                            size: 12,
+                            size: 11.5,
                             color: Styles.primaryLight,
                           ),
-                          SizedBox(width: 4),
+                          const SizedBox(width: 4),
                           Text(
-                            'FEATURED',
-                            style: TextStyle(
+                            'FEATURED \u00b7 Ends ${formatDate(challenge.endDate).split(',').first}',
+                            style: const TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w800,
-                              letterSpacing: 0.8,
+                              letterSpacing: 0.4,
                               color: Styles.primaryLight,
                             ),
                           ),
                         ],
                       ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      formatDate(challenge.endDate),
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: Styles.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    ChallengeBadgeEmblem(
-                      code: challenge.reward.badgeCode,
-                      seedId: challenge.id,
-                      sportIcon: primarySport.icon,
-                      size: 54,
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            challenge.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 16.5,
-                              fontWeight: FontWeight.w800,
-                              color: Styles.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            '${formatChallengeTarget(challenge)} \u00b7 ${challenge.organizingClubName}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              color: Styles.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    FilledButton(
-                      onPressed: onToggleJoin,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: challenge.isJoined
-                            ? Styles.surfaceHighlight
-                            : Styles.primary,
-                        foregroundColor: Styles.textPrimary,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
-                        ),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(Radii.chip),
-                          side: challenge.isJoined
-                              ? const BorderSide(color: Styles.primary)
-                              : BorderSide.none,
-                        ),
-                      ),
-                      child: Text(
-                        challenge.isJoined ? 'Joined' : 'Join',
+                      const SizedBox(height: 4),
+                      Text(
+                        challenge.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 12.5,
+                          fontSize: 15,
                           fontWeight: FontWeight.w800,
+                          color: Styles.textPrimary,
                         ),
                       ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${formatChallengeTarget(challenge)} \u00b7 ${challenge.organizingClubName}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Styles.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  onPressed: onToggleJoin,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: challenge.isJoined
+                        ? Styles.surfaceHighlight
+                        : Styles.primary,
+                    foregroundColor: Styles.textPrimary,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
                     ),
-                  ],
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(Radii.chip),
+                      side: challenge.isJoined
+                          ? const BorderSide(color: Styles.primary)
+                          : BorderSide.none,
+                    ),
+                  ),
+                  child: Text(
+                    challenge.isJoined ? 'Joined' : 'Join',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                 ),
               ],
             ),

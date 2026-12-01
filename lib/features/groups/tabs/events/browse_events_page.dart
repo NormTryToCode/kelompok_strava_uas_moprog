@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/models/club_creation_model.dart';
+import 'package:kelompok_strava_uas_moprog/features/groups/models/event_filter_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/providers/event_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/clubs/subfeatures/club_events/widgets/club_event_card.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/events/event_detail_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/events/event_filters_page.dart';
-import 'package:kelompok_strava_uas_moprog/features/groups/models/event_filter_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/events/widgets/event_sport_search_sheet.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/widgets/icon_bubble.dart';
 
@@ -94,7 +94,7 @@ class _BrowseEventsPageState extends ConsumerState<BrowseEventsPage> {
       appBar: AppBar(
         backgroundColor: Styles.canvas,
         surfaceTintColor: Colors.transparent,
-        foregroundColor: Colors.white,
+        foregroundColor: Styles.textPrimary,
         title: const Text(
           'Events',
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
@@ -114,7 +114,7 @@ class _BrowseEventsPageState extends ConsumerState<BrowseEventsPage> {
                     style: TextStyle(
                       fontSize: 17.5,
                       fontWeight: FontWeight.w800,
-                      color: Colors.white,
+                      color: Styles.textPrimary,
                     ),
                   ),
                 ),
@@ -144,14 +144,14 @@ class _BrowseEventsPageState extends ConsumerState<BrowseEventsPage> {
               controller: _searchController,
               onChanged: (value) => setState(() => _sportQuery = value),
               textInputAction: TextInputAction.search,
-              cursorColor: Styles.accent,
-              style: const TextStyle(fontSize: 14.5, color: Colors.white),
+              cursorColor: Styles.primary,
+              style: const TextStyle(fontSize: 14.5, color: Styles.textPrimary),
               decoration: InputDecoration(
                 hintText: 'Search by sport',
-                hintStyle: const TextStyle(color: Styles.surfaceHighlight),
+                hintStyle: const TextStyle(color: Styles.textSecondary),
                 prefixIcon: const Icon(
                   Icons.search,
-                  color: Styles.surfaceHighlight,
+                  color: Styles.textSecondary,
                   size: 20,
                 ),
                 suffixIcon: _sportQuery.isEmpty
@@ -163,7 +163,7 @@ class _BrowseEventsPageState extends ConsumerState<BrowseEventsPage> {
                         },
                         icon: const Icon(
                           Icons.close,
-                          color: Styles.surfaceHighlight,
+                          color: Styles.textSecondary,
                           size: 18,
                         ),
                       ),
@@ -172,12 +172,12 @@ class _BrowseEventsPageState extends ConsumerState<BrowseEventsPage> {
                 contentPadding: const EdgeInsets.symmetric(vertical: 11),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
-                  borderSide: const BorderSide(color: Styles.cardBorder),
+                  borderSide: const BorderSide(color: Styles.border),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
                   borderSide: const BorderSide(
-                    color: Styles.accent,
+                    color: Styles.primary,
                     width: 1.4,
                   ),
                 ),
@@ -187,12 +187,14 @@ class _BrowseEventsPageState extends ConsumerState<BrowseEventsPage> {
           Expanded(
             child: eventsAsync.when(
               loading: () => const Center(
-                child: CircularProgressIndicator(color: Styles.accent),
+                child: CircularProgressIndicator(color: Styles.primary),
               ),
               error: (_, _) => Center(
                 child: TextButton(
                   onPressed: () => ref.invalidate(eventsProvider),
-                  style: TextButton.styleFrom(foregroundColor: Styles.accent),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Styles.primaryLight,
+                  ),
                   child: const Text('Could not load events. Try again'),
                 ),
               ),
@@ -233,7 +235,7 @@ class _BrowseEventsPageState extends ConsumerState<BrowseEventsPage> {
                             style: TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.w800,
-                              color: Colors.white,
+                              color: Styles.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -242,7 +244,7 @@ class _BrowseEventsPageState extends ConsumerState<BrowseEventsPage> {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 14,
-                              color: Styles.surfaceHighlight,
+                              color: Styles.textSecondary,
                             ),
                           ),
                           if (hasAnyFilter) ...[
@@ -250,7 +252,7 @@ class _BrowseEventsPageState extends ConsumerState<BrowseEventsPage> {
                             TextButton(
                               onPressed: _clearAll,
                               style: TextButton.styleFrom(
-                                foregroundColor: Styles.accent,
+                                foregroundColor: Styles.primaryLight,
                               ),
                               child: const Text(
                                 'Clear filters',
@@ -275,14 +277,14 @@ class _BrowseEventsPageState extends ConsumerState<BrowseEventsPage> {
                               '${visible.length} ${visible.length == 1 ? 'event' : 'events'} found',
                               style: const TextStyle(
                                 fontSize: 13,
-                                color: Styles.surfaceHighlight,
+                                color: Styles.textSecondary,
                               ),
                             ),
                             const Spacer(),
                             TextButton(
                               onPressed: _clearAll,
                               style: TextButton.styleFrom(
-                                foregroundColor: Styles.accent,
+                                foregroundColor: Styles.primaryLight,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 8,
                                 ),
@@ -345,12 +347,12 @@ class _ToolbarPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = active ? Styles.accent : Colors.white;
+    final fg = active ? Styles.primaryLight : Styles.textPrimary;
 
     return Material(
-      color: active ? Styles.accent.withAlpha(24) : Styles.surface,
+      color: active ? Styles.surfaceHighlight : Styles.surface,
       shape: StadiumBorder(
-        side: BorderSide(color: active ? Styles.accent : Styles.cardBorder),
+        side: BorderSide(color: active ? Styles.primary : Styles.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -386,4 +388,3 @@ class _ToolbarPill extends StatelessWidget {
     );
   }
 }
-

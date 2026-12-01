@@ -112,7 +112,9 @@ class ClubPostsSection extends ConsumerWidget {
                       postId: posts[i].id,
                       focusComment: true,
                     ),
-                    onDelete: () => _confirmDelete(context, ref, posts[i].id),
+                    onDelete: club.canManage
+                        ? () => _confirmDelete(context, ref, posts[i].id)
+                        : null,
                   ),
                 ],
               ],
