@@ -7,14 +7,14 @@ class ChatRepository {
   static ChatRepository instance = ChatRepository();
   final _db = DatabaseService.instance;
 
-  // chatId DM = dua uid yang diurutkan, supaya sama dari kedua sisi
   static String dmChatId(String uidA, String uidB) {
     final ids = [uidA, uidB]..sort();
     return ids.join('_');
   }
 
   Future<void> sendDirectMessage(String peerUid, String text) async {
-    final me = FirebaseAuth.instance.currentUser!.uid;
+    final me = FirebaseAuth.instance.currentUser?.uid;
+    if (me == null) return;
     final chatId = dmChatId(me, peerUid);
     await sendMessage(chatId, text);
     await _db.save(
@@ -31,7 +31,8 @@ class ChatRepository {
   }
 
   Stream<List<Conversation>> watchConversations() {
-    final me = FirebaseAuth.instance.currentUser!.uid;
+    final me = FirebaseAuth.instance.currentUser?.uid;
+    if (me == null) return Stream.value(const <Conversation>[]);
     return _db.watchWhereArrayContains('chats', 'participants', me).map((rows) {
       final list = rows.map(Conversation.fromJson).toList();
       list.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
@@ -49,8 +50,9 @@ class ChatRepository {
     });
   }
 
-  Future<void> sendMessage(String chatId, String text) {
-    final me = FirebaseAuth.instance.currentUser!.uid;
+  Future<void> sendMessage(String chatId, String text) async {
+    final me = FirebaseAuth.instance.currentUser?.uid;
+    if (me == null) return;
     final id = DateTime.now().microsecondsSinceEpoch.toString();
     final message = ChatMessage(
       id: id,
@@ -58,12 +60,13 @@ class ChatRepository {
       text: text,
       sentAt: DateTime.now(),
     );
-    return _db.save(_path(chatId), id, message.toJson());
+    await _db.save(_path(chatId), id, message.toJson());
   }
 
-  Future<void> markRead(String peerUid) {
-    final me = FirebaseAuth.instance.currentUser!.uid;
-    return _db.save(
+  Future<void> markRead(String peerUid) async {
+    final me = FirebaseAuth.instance.currentUser?.uid;
+    if (me == null) return;
+    await _db.save(
       'chats',
       dmChatId(me, peerUid),
       {
