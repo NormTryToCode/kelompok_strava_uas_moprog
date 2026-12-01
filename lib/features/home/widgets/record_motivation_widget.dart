@@ -12,7 +12,8 @@ class RecordMotivationWidget extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Center(
       child: Container(
-        width: 350,
+        width: double.infinity,
+        constraints: const BoxConstraints(maxWidth: 380),
         decoration: Styles.cardDecoration(
           withGlow: true,
           borderColor: Styles.borderStrong,
