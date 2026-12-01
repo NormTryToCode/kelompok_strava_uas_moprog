@@ -15,7 +15,6 @@ class _StreakWidgetState extends State<StreakWidget> {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        // Weekly Streak
         Expanded(
           child: Container(
             height: 200,
@@ -54,7 +53,6 @@ class _StreakWidgetState extends State<StreakWidget> {
 
         const SizedBox(width: 12),
 
-        // Overall Streak
         Expanded(
           child: Container(
             height: 200,
