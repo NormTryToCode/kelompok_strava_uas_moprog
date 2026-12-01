@@ -17,19 +17,23 @@ class ProfileAvatarPreviewDialog extends StatelessWidget {
   });
 
   static const String _defaultAvatarUrl =
-    'https://cdn-icons-png.flaticon.com/512/4140/4140048.png';
+      'https://cdn-icons-png.flaticon.com/512/4140/4140048.png';
 
   @override
   Widget build(BuildContext context) {
     final String trimmedPath = profileData.avatarPath.trim();
     final bool isRemoteUrl = trimmedPath.toLowerCase().startsWith('http://') ||
-      trimmedPath.toLowerCase().startsWith('https://');
+        trimmedPath.toLowerCase().startsWith('https://');
     final bool hasLocalFile =
-      !isRemoteUrl && trimmedPath.isNotEmpty && File(trimmedPath).existsSync();
+        !isRemoteUrl && trimmedPath.isNotEmpty && File(trimmedPath).existsSync();
     final String displayFirstName = profileData.firstName.trim().isNotEmpty
-      ? profileData.firstName.trim()
-      : 'Athlete';
+        ? profileData.firstName.trim()
+        : 'Athlete';
     final ProfileUrlService urlService = ProfileUrlService();
+    final fallbackAvatar = CustomImageNetwork(
+      imageUrl: isRemoteUrl ? trimmedPath : _defaultAvatarUrl,
+      fit: BoxFit.cover,
+    );
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -55,15 +59,12 @@ class ProfileAvatarPreviewDialog extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   hasLocalFile
-                    ? Image.file(
-                        File(trimmedPath),
-                        fit: BoxFit.cover,
-                      )
-                    : CustomImageNetwork(
-                        imageUrl:
-                          isRemoteUrl ? trimmedPath : _defaultAvatarUrl,
-                        fit: BoxFit.cover,
-                      ),
+                      ? Image.file(
+                          File(trimmedPath),
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => fallbackAvatar,
+                        )
+                      : fallbackAvatar,
                   Positioned(
                     top: 12,
                     left: 12,

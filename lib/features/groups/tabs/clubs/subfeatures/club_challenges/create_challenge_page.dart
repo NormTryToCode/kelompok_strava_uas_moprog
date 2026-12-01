@@ -79,7 +79,7 @@ class _CreateChallengePageState extends ConsumerState<CreateChallengePage> {
       firstDate: DateTime(2026),
       lastDate: DateTime(2029),
     );
-    if (picked == null) return;
+    if (picked == null || !mounted) return;
     setState(() {
       if (isStart) {
         _startDate = picked;
