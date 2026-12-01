@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kelompok_strava_uas_moprog/core/theme/app_brand.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/relationship/pages/friend_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/settings/settings_page.dart';
@@ -27,20 +25,13 @@ import 'statistics/providers/sport_statistics_provider.dart';
 import 'statistics/screens/statistics_screen.dart';
 import 'trophies/screens/trophy_case_screen.dart';
 
-class ProfilePage extends ConsumerStatefulWidget {
+class ProfilePage extends ConsumerWidget {
   final bool isActiveTab;
 
   const ProfilePage({
     super.key,
     this.isActiveTab = true,
   });
-
-  @override
-  ConsumerState<ProfilePage> createState() => _ProfilePageState();
-}
-
-class _ProfilePageState extends ConsumerState<ProfilePage> {
-  DateTime? _lastBackPressAt;
 
   void _openAvatarPreviewDialog(
     BuildContext context,
@@ -63,7 +54,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     String fullName,
   ) async {
     final String status =
-      await ProfileShareHelper.shareAthleteProfile(fullName);
+        await ProfileShareHelper.shareAthleteProfile(fullName);
     if (!context.mounted) return;
     ProfileSnackbarHelper.showSuccess(context, status);
   }
@@ -80,35 +71,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     );
   }
 
-  void _handleHardwareBackPress(ProfileNavigationState navState) {
-    final navNotifier = ref.read(profileNavigationProvider.notifier);
-
-    if (navState.activeScreen == ProfileSubScreen.editProfile) {
-      return;
-    }
-
-    if (navState.activeScreen != ProfileSubScreen.overview) {
-      _lastBackPressAt = null;
-      navNotifier.backToOverview();
-      return;
-    }
-
-    final DateTime now = DateTime.now();
-    if (_lastBackPressAt == null ||
-      now.difference(_lastBackPressAt!) > const Duration(seconds: 2)) {
-        _lastBackPressAt = now;
-        ProfileSnackbarHelper.showInfo(
-          context,
-          'Press back again to exit ${AppBrand.name}',
-        );
-      return;
-    }
-
-    SystemNavigator.pop();
-  }
-
   Widget _buildActiveScreenContent(
     BuildContext context,
+    WidgetRef ref,
     ProfileNavigationState navState,
   ) {
     final navNotifier = ref.read(profileNavigationProvider.notifier);
@@ -205,15 +170,18 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final ProfileNavigationState navState =
-        ref.watch(profileNavigationProvider);
+      ref.watch(profileNavigationProvider);
+    final bool interceptSubScreenBack = isActiveTab &&
+      navState.activeScreen != ProfileSubScreen.overview &&
+      navState.activeScreen != ProfileSubScreen.editProfile;
 
     return PopScope(
-      canPop: !widget.isActiveTab,
+      canPop: !interceptSubScreenBack,
       onPopInvokedWithResult: (bool didPop, Object? result) {
-        if (didPop || !widget.isActiveTab) return;
-        _handleHardwareBackPress(navState);
+        if (didPop || !interceptSubScreenBack) return;
+        ref.read(profileNavigationProvider.notifier).backToOverview();
       },
       child: Theme(
         data: buildProfileDarkTheme(),
@@ -222,7 +190,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           child: Scaffold(
             backgroundColor: Styles.canvas,
             body: SafeArea(
-              child: _buildActiveScreenContent(context, navState),
+              child: _buildActiveScreenContent(context, ref, navState),
             ),
           ),
         ),
