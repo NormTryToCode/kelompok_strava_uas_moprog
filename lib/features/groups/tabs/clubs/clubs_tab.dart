@@ -83,23 +83,12 @@ class _ClubsTabState extends ConsumerState<ClubsTab> {
         final viewportH = constraints.maxHeight;
         final gridCols = constraints.maxWidth >= 600 ? 3 : 2;
 
-        final popularH = (viewportH * 0.34).clamp(216.0, 246.0);
-        final aboveYourClubsH =
-            6 +
-            72 +
-            18 +
-            24 +
-            10 +
-            popularH +
-            22 +
-            24 +
-            10 +
-            36 +
-            12;
+        final popularH = (viewportH * 0.34).clamp(224.0, 240.0);
+        final aboveYourClubsH = 6 + 72 + 18 + 24 + 10 + popularH + 22 + 24 + 10 + 36 + 12;
         final remainingH = viewportH - aboveYourClubsH - 12;
         final yourClubExtent = remainingH >= 340
-            ? ((remainingH - 12) / 2).clamp(164.0, 192.0)
-            : remainingH.clamp(168.0, 214.0);
+            ? ((remainingH - 12) / 2).clamp(164.0, 184.0)
+            : remainingH.clamp(168.0, 186.0);
 
         return ListView(
           padding: const EdgeInsets.fromLTRB(0, 6, 0, 28),

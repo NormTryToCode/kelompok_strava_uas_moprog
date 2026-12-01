@@ -15,6 +15,7 @@ import 'package:kelompok_strava_uas_moprog/features/groups/tabs/events/widgets/u
 import 'package:kelompok_strava_uas_moprog/features/groups/utils/event_date_format.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/widgets/count_pill.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/widgets/icon_bubble.dart';
+import 'package:kelompok_strava_uas_moprog/features/groups/services/location_photo_service.dart';
 
 enum _EventsSectionMode { clubEvents, races }
 
@@ -75,23 +76,16 @@ class _EventsTabState extends ConsumerState<EventsTab> {
             final gridCols = width >= 600 ? 3 : 2;
             final heroCardWidth = (width * 0.80).clamp(260.0, 340.0);
 
-            final heroBannerH = (viewportH * 0.22).clamp(124.0, 168.0);
-            final heroTotalH = heroBannerH + 114.0;
+            const double eventGridExtent = 176.0;
+            const double gridGap = 14.0;
             final hasJoined = joinedUpcoming.isNotEmpty;
-            final aboveGridH =
-                6 +
-                48 +
-                16 +
-                24 +
-                10 +
-                (hasJoined ? heroTotalH : 76.0) +
-                22 +
-                24 +
-                10;
-            final remainingH = viewportH - aboveGridH - 12;
-            final eventGridExtent = remainingH >= 320
-                ? ((remainingH - 10) / 2).clamp(150.0, 184.0)
-                : remainingH.clamp(156.0, 212.0);
+
+            final fixedChromeH = 6 + 48 + 16 + 26 + 10 + 22 + 24 + 10;
+            final heroBannerH = hasJoined
+                ? (viewportH - fixedChromeH - 114.0 - eventGridExtent - gridGap)
+                    .clamp(124.0, 210.0)
+                : 146.0;
+            final heroTotalH = heroBannerH + 114.0;
 
             return ListView(
               padding: const EdgeInsets.fromLTRB(0, 6, 0, 28),
@@ -219,7 +213,7 @@ class _EventsTabState extends ConsumerState<EventsTab> {
                         itemCount: upcoming.take(4).length,
                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: gridCols,
-                          mainAxisSpacing: 10,
+                          mainAxisSpacing: gridGap,
                           crossAxisSpacing: 10,
                           mainAxisExtent: eventGridExtent,
                         ),
@@ -473,16 +467,27 @@ class _ModePill extends StatelessWidget {
   }
 }
 
-class _CompactEventGridCard extends StatelessWidget {
+class _CompactEventGridCard extends ConsumerWidget {
   final Event event;
   final VoidCallback onTap;
 
   const _CompactEventGridCard({required this.event, required this.onTap});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final d = event.startsAt;
     final dateTag = '${d.day} ${monthShort(d.month)} \u00b7 ${formatClock24(d)}';
+    final query = event.isVirtual
+        ? null
+        : LocationPhotoQuery(
+            latitude: event.location?.latitude,
+            longitude: event.location?.longitude,
+            placeName: event.location?.name ?? event.placeLabel,
+            detail: event.location?.detail,
+          );
+    final photoUrl = query == null
+        ? null
+        : ref.watch(locationPhotoProvider(query)).valueOrNull;
 
     return Container(
       decoration: Styles.cardDecoration(
@@ -496,102 +501,148 @@ class _CompactEventGridCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                height: 68,
+                width: double.infinity,
+                child: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Container(
-                      width: 28,
-                      height: 28,
+                    DecoratedBox(
                       decoration: BoxDecoration(
-                        color: Styles.surfaceElevated,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: Styles.borderStrong),
-                      ),
-                      child: Icon(
-                        event.sport?.icon ?? event.kind.icon,
-                        size: 15,
-                        color: Styles.primaryLight,
+                        gradient: Styles.coverFor(event.clubId),
                       ),
                     ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 7,
-                        vertical: 3,
+                    if (photoUrl != null)
+                      Image.network(
+                        photoUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
                       ),
+                    DecoratedBox(
                       decoration: BoxDecoration(
-                        color: event.isAttending
-                            ? Styles.primary.withValues(alpha: 0.22)
-                            : Styles.surfaceElevated,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        event.isAttending ? 'Going' : dateTag,
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: event.isAttending
-                              ? Styles.primaryLight
-                              : Styles.textSecondary,
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Styles.canvas.withValues(alpha: 0.28),
+                            Styles.surface.withValues(alpha: 0.92),
+                          ],
                         ),
+                      ),
+                    ),
+                    Positioned(
+                      top: 8,
+                      left: 8,
+                      right: 8,
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 26,
+                            height: 26,
+                            decoration: BoxDecoration(
+                              color: Styles.canvas.withValues(alpha: 0.72),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: Styles.borderStrong),
+                            ),
+                            child: Icon(
+                              event.sport?.icon ?? event.kind.icon,
+                              size: 14,
+                              color: Styles.primaryLight,
+                            ),
+                          ),
+                          const Spacer(),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: event.isAttending
+                                  ? Styles.primary
+                                  : Styles.canvas.withValues(alpha: 0.72),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: event.isAttending
+                                    ? Styles.primaryLight
+                                    : Styles.borderStrong,
+                              ),
+                            ),
+                            child: Text(
+                              event.isAttending ? 'Going' : dateTag,
+                              style: const TextStyle(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w700,
+                                color: Styles.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
-                Text(
-                  event.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    height: 1.2,
-                    fontWeight: FontWeight.w800,
-                    color: Styles.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  event.placeLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    color: Styles.textSecondary,
-                  ),
-                ),
-                const Spacer(),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        event.clubName,
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(11, 8, 11, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        event.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          height: 1.18,
+                          fontWeight: FontWeight.w800,
+                          color: Styles.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        event.placeLabel,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: Styles.textMuted,
+                          fontSize: 11.5,
+                          color: Styles.textSecondary,
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${event.attendeeCount}',
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w800,
-                        color: Styles.primaryLight,
+                      const Spacer(),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              event.clubName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: Styles.textMuted,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${event.attendeeCount}',
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                              color: Styles.primaryLight,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
