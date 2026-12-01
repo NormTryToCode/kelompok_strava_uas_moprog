@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+import 'package:kelompok_strava_uas_moprog/features/profile/edit_profile/providers/athlete_profile_provider.dart';
 import 'package:kelompok_strava_uas_moprog/shared/widgets/app_header.dart';
 import 'package:kelompok_strava_uas_moprog/features/home/data/daily_challenge_target_data.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
-class DailyChallengePage extends StatefulWidget {
+class DailyChallengePage extends ConsumerStatefulWidget {
   final double initialDistanceKm;
   final double targetDistanceKm;
 
@@ -15,10 +19,10 @@ class DailyChallengePage extends StatefulWidget {
   }) : targetDistanceKm = targetDistanceKm ?? getTodayDistance();
 
   @override
-  State<DailyChallengePage> createState() => _DailyChallengePageState();
+  ConsumerState<DailyChallengePage> createState() => _DailyChallengePageState();
 }
 
-class _DailyChallengePageState extends State<DailyChallengePage> {
+class _DailyChallengePageState extends ConsumerState<DailyChallengePage> {
   late double _currentKm;
   
   List<double> get _milestones {
@@ -40,9 +44,19 @@ class _DailyChallengePageState extends State<DailyChallengePage> {
   bool get _isCompleted => _currentKm >= widget.targetDistanceKm;
 
   void _addProgress(double delta) {
+    final wasCompleted = _isCompleted;
     setState(() {
       _currentKm = (_currentKm + delta).clamp(0.0, widget.targetDistanceKm);
     });
+    if (!wasCompleted && _isCompleted) {
+      unawaited(_recordCompletionStreak());
+    }
+  }
+
+  Future<void> _recordCompletionStreak() async {
+    try {
+      await ref.read(athleteProfileProvider.notifier).recordDailyStreak();
+    } catch (_) {}
   }
 
   void _resetProgress() {
