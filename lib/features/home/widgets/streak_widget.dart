@@ -1,16 +1,10 @@
-
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/home/widgets/circular_progress_icon_widget.dart';
 
-class StreakWidget extends StatefulWidget {
+class StreakWidget extends StatelessWidget {
   const StreakWidget({super.key});
 
-  @override
-  State<StreakWidget> createState() => _StreakWidgetState();
-}
-
-class _StreakWidgetState extends State<StreakWidget> {
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -64,7 +58,7 @@ class _StreakWidgetState extends State<StreakWidget> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const CircularProgressIconWidget(
-                  progress: 7 / 30,
+                  progress: 1 / 30,
                   icon: Icons.local_fire_department_rounded,
                 ),
                 const SizedBox(height: 16),
