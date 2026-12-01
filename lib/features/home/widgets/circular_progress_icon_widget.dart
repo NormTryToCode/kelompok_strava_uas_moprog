@@ -39,7 +39,7 @@ class CircularProgressIconWidget extends StatelessWidget {
           ),
           Icon(
             icon,
-            size: size * 0.50,
+            size: size * 0.60,
             color: getStatusColor(progress),
           ),
         ],
@@ -48,12 +48,20 @@ class CircularProgressIconWidget extends StatelessWidget {
   }
 }
 
-Color getStatusColor(double progress){
-  if(progress < 1){
+Color getStatusColor(double progress) {
+  if (progress < 0.1) {
     return Colors.grey;
-  } else if(progress < 10){
+  } else if (progress < 0.3) {
+    return Colors.red;
+  } else if (progress < 0.5) {
+    return Colors.deepOrange;
+  } else if (progress < 0.7) {
     return Colors.orange;
+  } else if (progress < 0.9) {
+    return Colors.yellow;
+  } else if (progress < 1.0) {
+    return Colors.white;
   } else {
-    return Styles.primary;
+    return Colors.blue;
   }
 }

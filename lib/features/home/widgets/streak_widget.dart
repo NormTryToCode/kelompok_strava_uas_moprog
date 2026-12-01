@@ -64,7 +64,7 @@ class _StreakWidgetState extends State<StreakWidget> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const CircularProgressIconWidget(
-                  progress: 1 / 30,
+                  progress: 7 / 30,
                   icon: Icons.local_fire_department_rounded,
                 ),
                 const SizedBox(height: 16),
