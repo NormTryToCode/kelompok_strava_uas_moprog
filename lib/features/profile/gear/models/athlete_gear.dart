@@ -1,12 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/extensions/int_extensions.dart';
 
-enum GearCategory {
-  bike,
-  shoes,
-  wearable,
-  swim,
-}
+enum GearCategory { bike, shoes, wearable, swim }
 
 extension GearCategoryExtension on GearCategory {
   String get label {
@@ -391,7 +386,7 @@ class AthleteGear {
   String get displaySubType => translateLegacyGearTerm(subType);
 
   List<String> get displayDefaultSports =>
-    defaultSports.map(translateLegacyGearTerm).toList();
+      defaultSports.map(translateLegacyGearTerm).toList();
 
   String get brandModelSubtitle {
     final parts = [
@@ -470,10 +465,12 @@ class AthleteGear {
       model: model ?? this.model,
       defaultSports: defaultSports ?? this.defaultSports,
       weightKg: clearWeightKg ? null : (weightKg ?? this.weightKg),
-      maxDistanceKm:
-         clearMaxDistanceKm ? null : (maxDistanceKm ?? this.maxDistanceKm),
-      batteryHours:
-        clearBatteryHours ? null : (batteryHours ?? this.batteryHours),
+      maxDistanceKm: clearMaxDistanceKm
+          ? null
+          : (maxDistanceKm ?? this.maxDistanceKm),
+      batteryHours: clearBatteryHours
+          ? null
+          : (batteryHours ?? this.batteryHours),
       currentDistanceKm: currentDistanceKm ?? this.currentDistanceKm,
       notes: notes ?? this.notes,
       isRetired: isRetired ?? this.isRetired,
@@ -517,16 +514,17 @@ class AthleteGear {
       brand: json['brand'] as String? ?? '',
       model: json['model'] as String? ?? '',
       defaultSports: (json['defaultSports'] as List<dynamic>? ?? [])
-        .map((e) => e.toString())
-        .toList(),
+          .map((e) => e.toString())
+          .toList(),
       weightKg: (json['weightKg'] as num?)?.toDouble(),
       maxDistanceKm: (json['maxDistanceKm'] as num?)?.toInt(),
       batteryHours: (json['batteryHours'] as num?)?.toInt(),
       currentDistanceKm: (json['currentDistanceKm'] as num?)?.toDouble() ?? 0.0,
       notes: json['notes'] as String? ?? '',
       isRetired: json['isRetired'] as bool? ?? false,
-      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
-        DateTime.now(),
+      createdAt:
+          DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+          DateTime.now(),
     );
   }
 }

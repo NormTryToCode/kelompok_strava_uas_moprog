@@ -37,8 +37,9 @@ class AktivitasTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final List<ManualActivity> loggedActivities =
-      ref.watch(activityProvider).items;
+    final List<ManualActivity> loggedActivities = ref
+        .watch(activityProvider)
+        .items;
     final int totalKm = activityCount * 3;
     final int totalMins = activityCount * 20;
     final int estCalories = activityCount * 215;
@@ -211,10 +212,7 @@ class AktivitasTab extends ConsumerWidget {
                   Text(
                     'Tap "Log Activity" or "+ Quick" above to start building your training streak.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Styles.textSecondary,
-                    ),
+                    style: TextStyle(fontSize: 13, color: Styles.textSecondary),
                   ),
                 ],
               ),
@@ -233,7 +231,7 @@ class AktivitasTab extends ConsumerWidget {
                       Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) =>
-                            ManualActivityPage(existing: activity),
+                              ManualActivityPage(existing: activity),
                         ),
                       );
                     },
@@ -308,7 +306,10 @@ class AktivitasTab extends ConsumerWidget {
                               children: [
                                 _SessionStat(
                                   label: 'Distance',
-                                  value: formatDistanceWithUnit(activity.distanceKm, unit),
+                                  value: formatDistanceWithUnit(
+                                    activity.distanceKm,
+                                    unit,
+                                  ),
                                 ),
                                 _SessionStat(
                                   label: 'Duration',
@@ -424,10 +425,7 @@ class _SessionStat extends StatelessWidget {
   final String label;
   final String value;
 
-  const _SessionStat({
-    required this.label,
-    required this.value,
-  });
+  const _SessionStat({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
@@ -436,10 +434,7 @@ class _SessionStat extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
-              fontSize: 11.5,
-              color: Styles.textSecondary,
-            ),
+            style: const TextStyle(fontSize: 11.5, color: Styles.textSecondary),
           ),
           const SizedBox(height: 3),
           Text(

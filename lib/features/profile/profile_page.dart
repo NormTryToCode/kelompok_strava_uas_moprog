@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/relationship/pages/friend_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/settings/settings_page.dart';
+
 import 'edit_profile/models/athlete_profile_data.dart';
 import 'edit_profile/providers/athlete_profile_provider.dart';
 import 'edit_profile/screens/edit_profile_screen.dart';
@@ -28,10 +29,7 @@ import 'trophies/screens/trophy_case_screen.dart';
 class ProfilePage extends ConsumerWidget {
   final bool isActiveTab;
 
-  const ProfilePage({
-    super.key,
-    this.isActiveTab = true,
-  });
+  const ProfilePage({super.key, this.isActiveTab = true});
 
   void _openAvatarPreviewDialog(
     BuildContext context,
@@ -53,22 +51,21 @@ class ProfilePage extends ConsumerWidget {
     BuildContext context,
     String fullName,
   ) async {
-    final String status =
-        await ProfileShareHelper.shareAthleteProfile(fullName);
+    final String status = await ProfileShareHelper.shareAthleteProfile(
+      fullName,
+    );
     if (!context.mounted) return;
     ProfileSnackbarHelper.showSuccess(context, status);
   }
 
   void _openFriendsPage(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const FriendsPage()),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const FriendsPage()));
   }
 
   void _openSettingsPage(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const SettingsPage()));
   }
 
   Widget _buildActiveScreenContent(
@@ -120,13 +117,13 @@ class ProfilePage extends ConsumerWidget {
             followingCount: followingCount,
             onTapAvatar: () => _openAvatarPreviewDialog(context, profileData),
             onEditProfile: () =>
-              navNotifier.openScreen(ProfileSubScreen.editProfile),
+                navNotifier.openScreen(ProfileSubScreen.editProfile),
             onShareProfile: () =>
-              _handleShareProfile(context, profileData.fullName),
+                _handleShareProfile(context, profileData.fullName),
             onTapFollowers: () =>
-              navNotifier.openFollowersFollowing(initialTab: 1),
+                navNotifier.openFollowersFollowing(initialTab: 1),
             onTapFollowing: () =>
-              navNotifier.openFollowersFollowing(initialTab: 0),
+                navNotifier.openFollowersFollowing(initialTab: 0),
             onOpenSettings: () => _openSettingsPage(context),
           ),
           ProfileTabBar(
@@ -143,10 +140,10 @@ class ProfilePage extends ConsumerWidget {
                 onDecrement: () => statsNotifier.decrementRun(),
                 onReset: () => statsNotifier.resetRun(),
                 onIncrement: (runSessions < 10)
-                  ? () => statsNotifier.incrementRun(maxLimit: 10)
-                  : null,
+                    ? () => statsNotifier.incrementRun(maxLimit: 10)
+                    : null,
                 onOpenFeedback: () =>
-                  navNotifier.openScreen(ProfileSubScreen.feedback),
+                    navNotifier.openScreen(ProfileSubScreen.feedback),
               ),
               AktivitasTab(
                 activityCount: runSessions,
@@ -154,13 +151,13 @@ class ProfilePage extends ConsumerWidget {
               ),
               LainnyaTab(
                 onOpenTrophyCase: () =>
-                  navNotifier.openScreen(ProfileSubScreen.trophyCase),
+                    navNotifier.openScreen(ProfileSubScreen.trophyCase),
                 onOpenGearCatalog: () =>
-                  navNotifier.openScreen(ProfileSubScreen.gearManagement),
+                    navNotifier.openScreen(ProfileSubScreen.gearManagement),
                 onOpenSegments: () =>
-                  navNotifier.openScreen(ProfileSubScreen.segments),
+                    navNotifier.openScreen(ProfileSubScreen.segments),
                 onOpenStatistics: () =>
-                  navNotifier.openScreen(ProfileSubScreen.statistics),
+                    navNotifier.openScreen(ProfileSubScreen.statistics),
               ),
             ],
           ),
@@ -171,11 +168,13 @@ class ProfilePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final ProfileNavigationState navState =
-      ref.watch(profileNavigationProvider);
-    final bool interceptSubScreenBack = isActiveTab &&
-      navState.activeScreen != ProfileSubScreen.overview &&
-      navState.activeScreen != ProfileSubScreen.editProfile;
+    final ProfileNavigationState navState = ref.watch(
+      profileNavigationProvider,
+    );
+    final bool interceptSubScreenBack =
+        isActiveTab &&
+        navState.activeScreen != ProfileSubScreen.overview &&
+        navState.activeScreen != ProfileSubScreen.editProfile;
 
     return PopScope(
       canPop: !interceptSubScreenBack,

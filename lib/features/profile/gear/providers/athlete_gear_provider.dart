@@ -1,18 +1,20 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/database/storage_user_id.dart';
 import 'package:kelompok_strava_uas_moprog/features/auth/auth_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/athlete_gear.dart';
 
 typedef CustomBrandsMap = Map<String, List<String>>;
 
 final athleteGearProvider =
-  NotifierProvider<AthleteGearNotifier, List<AthleteGear>>(
-    AthleteGearNotifier.new,
-);
+    NotifierProvider<AthleteGearNotifier, List<AthleteGear>>(
+      AthleteGearNotifier.new,
+    );
 
 final activeGearCountProvider = Provider<int>((ref) {
   final gearList = ref.watch(athleteGearProvider);
@@ -20,9 +22,9 @@ final activeGearCountProvider = Provider<int>((ref) {
 });
 
 final customBrandsProvider =
-  NotifierProvider<CustomBrandsNotifier, CustomBrandsMap>(
-    CustomBrandsNotifier.new,
-);
+    NotifierProvider<CustomBrandsNotifier, CustomBrandsMap>(
+      CustomBrandsNotifier.new,
+    );
 
 class AthleteGearNotifier extends Notifier<List<AthleteGear>> {
   static const String _collection = 'athlete_gears';
@@ -53,8 +55,8 @@ class AthleteGearNotifier extends Notifier<List<AthleteGear>> {
 
     final authUser = ref.watch(authStateProvider).valueOrNull;
     final String uid = (authUser?.uid.trim().isNotEmpty ?? false)
-      ? authUser!.uid.trim()
-      : resolveStorageUserId();
+        ? authUser!.uid.trim()
+        : resolveStorageUserId();
     final int gen = ++_generation;
 
     _loadFromStorage(uid, gen);
@@ -68,10 +70,11 @@ class AthleteGearNotifier extends Notifier<List<AthleteGear>> {
       if (rawJson == null || rawJson.isEmpty) return;
 
       final List<dynamic> decoded = jsonDecode(rawJson) as List<dynamic>;
-      final List<AthleteGear> loaded = decoded
-        .map((e) => AthleteGear.fromJson(e as Map<String, dynamic>))
-        .toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      final List<AthleteGear> loaded =
+          decoded
+              .map((e) => AthleteGear.fromJson(e as Map<String, dynamic>))
+              .toList()
+            ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
       if (!_isDisposed && gen == _generation && state.isEmpty) {
         state = loaded;
@@ -83,22 +86,23 @@ class AthleteGearNotifier extends Notifier<List<AthleteGear>> {
     if (uid == defaultStorageUserId) return;
     try {
       _firestoreSub = FirebaseFirestore.instance
-        .collection(_collection)
-        .where('userId', isEqualTo: uid)
-        .snapshots()
-        .listen(
-      (snapshot) {
-        if (_isDisposed || gen != _generation) return;
-        final List<AthleteGear> remoteItems = snapshot.docs
-            .map((doc) => AthleteGear.fromJson({...doc.data(), 'id': doc.id}))
-            .toList()
-          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+          .collection(_collection)
+          .where('userId', isEqualTo: uid)
+          .snapshots()
+          .listen((snapshot) {
+            if (_isDisposed || gen != _generation) return;
+            final List<AthleteGear> remoteItems =
+                snapshot.docs
+                    .map(
+                      (doc) =>
+                          AthleteGear.fromJson({...doc.data(), 'id': doc.id}),
+                    )
+                    .toList()
+                  ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-          state = remoteItems;
-          _saveToLocalCache(uid, remoteItems);
-        },
-        onError: (_) {},
-      );
+            state = remoteItems;
+            _saveToLocalCache(uid, remoteItems);
+          }, onError: (_) {});
     } catch (_) {}
   }
 
@@ -118,10 +122,10 @@ class AthleteGearNotifier extends Notifier<List<AthleteGear>> {
 
     try {
       await FirebaseFirestore.instance
-        .collection(_collection)
-        .doc(ownedGear.id)
-        .set(ownedGear.toJson())
-        .timeout(const Duration(seconds: 10));
+          .collection(_collection)
+          .doc(ownedGear.id)
+          .set(ownedGear.toJson())
+          .timeout(const Duration(seconds: 10));
     } catch (_) {}
   }
 
@@ -137,10 +141,10 @@ class AthleteGearNotifier extends Notifier<List<AthleteGear>> {
 
     try {
       await FirebaseFirestore.instance
-        .collection(_collection)
-        .doc(ownedGear.id)
-        .set(ownedGear.toJson())
-        .timeout(const Duration(seconds: 10));
+          .collection(_collection)
+          .doc(ownedGear.id)
+          .set(ownedGear.toJson())
+          .timeout(const Duration(seconds: 10));
     } catch (_) {}
   }
 
@@ -160,10 +164,10 @@ class AthleteGearNotifier extends Notifier<List<AthleteGear>> {
     if (target != null) {
       try {
         await FirebaseFirestore.instance
-          .collection(_collection)
-          .doc(target.id)
-          .set(target.toJson())
-          .timeout(const Duration(seconds: 10));
+            .collection(_collection)
+            .doc(target.id)
+            .set(target.toJson())
+            .timeout(const Duration(seconds: 10));
       } catch (_) {}
     }
   }
@@ -176,8 +180,10 @@ class AthleteGearNotifier extends Notifier<List<AthleteGear>> {
         if (item.id == gearId)
           target = item.copyWith(
             userId: uid,
-            currentDistanceKm:
-              (item.currentDistanceKm + deltaKm).clamp(0.0, 99999.0),
+            currentDistanceKm: (item.currentDistanceKm + deltaKm).clamp(
+              0.0,
+              99999.0,
+            ),
           )
         else
           item,
@@ -188,10 +194,10 @@ class AthleteGearNotifier extends Notifier<List<AthleteGear>> {
     if (target != null) {
       try {
         await FirebaseFirestore.instance
-          .collection(_collection)
-          .doc(target.id)
-          .set(target.toJson())
-          .timeout(const Duration(seconds: 10));
+            .collection(_collection)
+            .doc(target.id)
+            .set(target.toJson())
+            .timeout(const Duration(seconds: 10));
       } catch (_) {}
     }
   }
@@ -204,9 +210,9 @@ class AthleteGearNotifier extends Notifier<List<AthleteGear>> {
 
     try {
       await FirebaseFirestore.instance
-        .collection(_collection)
-        .doc(gearId)
-        .delete();
+          .collection(_collection)
+          .doc(gearId)
+          .delete();
     } catch (_) {}
   }
 }
@@ -240,8 +246,8 @@ class CustomBrandsNotifier extends Notifier<CustomBrandsMap> {
 
     final authUser = ref.watch(authStateProvider).valueOrNull;
     final String uid = (authUser?.uid.trim().isNotEmpty ?? false)
-      ? authUser!.uid.trim()
-      : resolveStorageUserId();
+        ? authUser!.uid.trim()
+        : resolveStorageUserId();
     final int gen = ++_generation;
 
     _loadLocalBrands(uid, gen);
@@ -255,7 +261,7 @@ class CustomBrandsNotifier extends Notifier<CustomBrandsMap> {
       if (raw == null || raw.isEmpty) return;
 
       final Map<String, dynamic> decoded =
-        jsonDecode(raw) as Map<String, dynamic>;
+          jsonDecode(raw) as Map<String, dynamic>;
       final CustomBrandsMap parsed = decoded.map(
         (key, value) => MapEntry(
           key,
@@ -272,28 +278,27 @@ class CustomBrandsNotifier extends Notifier<CustomBrandsMap> {
     if (uid == defaultStorageUserId) return;
     try {
       _firestoreSub = FirebaseFirestore.instance
-        .collection(_collection)
-        .where('userId', isEqualTo: uid)
-        .snapshots()
-        .listen(
-      (snapshot) {
-        if (_isDisposed || gen != _generation) return;
-        final CustomBrandsMap remoteMap = {};
-        for (final doc in snapshot.docs) {
-          final data = doc.data();
-          final String categoryName = (data['category'] as String? ?? '').trim();
-          final List<dynamic> rawBrands =
-            data['brands'] as List<dynamic>? ?? const [];
-          if (categoryName.isNotEmpty) {
-            remoteMap[categoryName] =
-              rawBrands.map((e) => e.toString()).toList();
+          .collection(_collection)
+          .where('userId', isEqualTo: uid)
+          .snapshots()
+          .listen((snapshot) {
+            if (_isDisposed || gen != _generation) return;
+            final CustomBrandsMap remoteMap = {};
+            for (final doc in snapshot.docs) {
+              final data = doc.data();
+              final String categoryName = (data['category'] as String? ?? '')
+                  .trim();
+              final List<dynamic> rawBrands =
+                  data['brands'] as List<dynamic>? ?? const [];
+              if (categoryName.isNotEmpty) {
+                remoteMap[categoryName] = rawBrands
+                    .map((e) => e.toString())
+                    .toList();
+              }
             }
-          }
-          state = remoteMap;
-          _asyncPrefs.setString(_brandsKey(uid), jsonEncode(remoteMap));
-        },
-        onError: (_) {},
-      );
+            state = remoteMap;
+            _asyncPrefs.setString(_brandsKey(uid), jsonEncode(remoteMap));
+          }, onError: (_) {});
     } catch (_) {}
   }
 
@@ -302,24 +307,21 @@ class CustomBrandsNotifier extends Notifier<CustomBrandsMap> {
     List<String> brands,
   ) async {
     final String uid = _resolveUid();
-    final CustomBrandsMap updated = {
-      ...state,
-      category.name: brands,
-    };
+    final CustomBrandsMap updated = {...state, category.name: brands};
     state = updated;
     await _asyncPrefs.setString(_brandsKey(uid), jsonEncode(updated));
 
     try {
       await FirebaseFirestore.instance
-        .collection(_collection)
-        .doc('${uid}_${category.name}')
-        .set({
-          'userId': uid,
-          'category': category.name,
-          'brands': brands,
-          'updatedAt': FieldValue.serverTimestamp(),
-        })
-        .timeout(const Duration(seconds: 10));
+          .collection(_collection)
+          .doc('${uid}_${category.name}')
+          .set({
+            'userId': uid,
+            'category': category.name,
+            'brands': brands,
+            'updatedAt': FieldValue.serverTimestamp(),
+          })
+          .timeout(const Duration(seconds: 10));
     } catch (_) {}
   }
 
@@ -353,8 +355,8 @@ class CustomBrandsNotifier extends Notifier<CustomBrandsMap> {
 
     final bool duplicateInCustom = existing.any(
       (b) =>
-        b.toLowerCase() != oldName.toLowerCase() &&
-        b.toLowerCase() == trimmedNew.toLowerCase(),
+          b.toLowerCase() != oldName.toLowerCase() &&
+          b.toLowerCase() == trimmedNew.toLowerCase(),
     );
     final bool duplicateInPreset = category.presetBrands.any(
       (b) => b.toLowerCase() == trimmedNew.toLowerCase(),

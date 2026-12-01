@@ -35,16 +35,10 @@ class ProfileLabeledField extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: Styles.fieldFill,
-          border: Border.all(
-            color: Styles.borderStrong,
-            width: 1.2,
-          ),
+          border: Border.all(color: Styles.borderStrong, width: 1.2),
           borderRadius: BorderRadius.circular(Radii.field),
         ),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 14.0,
-          vertical: 11.0,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 11.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -98,9 +92,7 @@ class ProfileLabeledField extends StatelessWidget {
                   fontSize: 15.5,
                   color: Styles.textPrimary,
                 ),
-                decoration: const BoxDecoration(
-                  color: Colors.transparent,
-                ),
+                decoration: const BoxDecoration(color: Colors.transparent),
               ),
           ],
         ),

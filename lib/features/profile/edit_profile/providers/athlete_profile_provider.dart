@@ -1,16 +1,18 @@
 import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/database/storage_user_id.dart';
 import 'package:kelompok_strava_uas_moprog/features/auth/auth_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/athlete_profile_data.dart';
 
 final athleteProfileProvider =
     NotifierProvider<AthleteProfileNotifier, AthleteProfileData>(
-  AthleteProfileNotifier.new,
-);
+      AthleteProfileNotifier.new,
+    );
 
 class AthleteProfileNotifier extends Notifier<AthleteProfileData> {
   static const String _collection = 'athlete_profiles';
@@ -73,8 +75,8 @@ class AthleteProfileNotifier extends Notifier<AthleteProfileData> {
 
     final User? authUser = ref.watch(authStateProvider).valueOrNull;
     final String uid = (authUser?.uid.trim().isNotEmpty ?? false)
-      ? authUser!.uid.trim()
-      : resolveStorageUserId();
+        ? authUser!.uid.trim()
+        : resolveStorageUserId();
     final AthleteProfileData initial = _seedFromAuth(authUser);
     final int gen = ++_generation;
 
@@ -90,49 +92,48 @@ class AthleteProfileNotifier extends Notifier<AthleteProfileData> {
   ) async {
     try {
       final String firstName =
-        await _asyncPrefs.getString(_scopedKey(uid, 'first_name')) ??
+          await _asyncPrefs.getString(_scopedKey(uid, 'first_name')) ??
           fallback.firstName;
       final String lastName =
-        await _asyncPrefs.getString(_scopedKey(uid, 'last_name')) ??
+          await _asyncPrefs.getString(_scopedKey(uid, 'last_name')) ??
           fallback.lastName;
       final String city =
-        await _asyncPrefs.getString(_scopedKey(uid, 'city')) ?? fallback.city;
+          await _asyncPrefs.getString(_scopedKey(uid, 'city')) ?? fallback.city;
       final String country =
-        await _asyncPrefs.getString(_scopedKey(uid, 'country')) ??
+          await _asyncPrefs.getString(_scopedKey(uid, 'country')) ??
           fallback.country;
       final String sport = normalizeAthleteSport(
         await _asyncPrefs.getString(_scopedKey(uid, 'sport')) ??
-          fallback.primarySport,
+            fallback.primarySport,
       );
       final String savedBio =
-        await _asyncPrefs.getString(_scopedKey(uid, 'bio')) ?? fallback.bio;
+          await _asyncPrefs.getString(_scopedKey(uid, 'bio')) ?? fallback.bio;
       final String birthDate =
-        await _asyncPrefs.getString(_scopedKey(uid, 'birth_date')) ??
+          await _asyncPrefs.getString(_scopedKey(uid, 'birth_date')) ??
           fallback.birthDate;
       final String gender = normalizeAthleteGender(
         await _asyncPrefs.getString(_scopedKey(uid, 'gender')) ??
-          fallback.gender,
+            fallback.gender,
       );
       final String weight =
-        await _asyncPrefs.getString(_scopedKey(uid, 'weight_kg')) ??
+          await _asyncPrefs.getString(_scopedKey(uid, 'weight_kg')) ??
           fallback.weightKg;
       final String avatarPath =
-        await _asyncPrefs.getString(_scopedKey(uid, 'avatar_path')) ??
+          await _asyncPrefs.getString(_scopedKey(uid, 'avatar_path')) ??
           fallback.avatarPath;
       final bool donator =
-        await _asyncPrefs.getBool(_scopedKey(uid, 'donator')) ??
+          await _asyncPrefs.getBool(_scopedKey(uid, 'donator')) ??
           fallback.donator;
       final int streak =
-        await _asyncPrefs.getInt(_scopedKey(uid, 'streak')) ??
+          await _asyncPrefs.getInt(_scopedKey(uid, 'streak')) ??
           fallback.streak;
       final int weeklyStreak =
-        await _asyncPrefs.getInt(_scopedKey(uid, 'weekly_streak')) ??
+          await _asyncPrefs.getInt(_scopedKey(uid, 'weekly_streak')) ??
           fallback.weeklyStreak;
       final String? rawLastStreakDate =
-        await _asyncPrefs.getString(_scopedKey(uid, 'last_streak_date')) ??
+          await _asyncPrefs.getString(_scopedKey(uid, 'last_streak_date')) ??
           fallback.lastStreakDate;
-      final String? lastStreakDate =
-        (rawLastStreakDate?.trim().isEmpty ?? true)
+      final String? lastStreakDate = (rawLastStreakDate?.trim().isEmpty ?? true)
           ? null
           : rawLastStreakDate!.trim();
 
@@ -160,54 +161,57 @@ class AthleteProfileNotifier extends Notifier<AthleteProfileData> {
     if (uid == defaultStorageUserId) return;
     try {
       _firestoreSub = FirebaseFirestore.instance
-        .collection(_collection)
-        .doc(uid)
-        .snapshots()
-        .listen(
-      (snapshot) {
-        if (_isDisposed || gen != _generation) return;
-        final Map<String, dynamic>? remote = snapshot.data();
-        if (remote == null) return;
+          .collection(_collection)
+          .doc(uid)
+          .snapshots()
+          .listen((snapshot) {
+            if (_isDisposed || gen != _generation) return;
+            final Map<String, dynamic>? remote = snapshot.data();
+            if (remote == null) return;
 
-        if (snapshot.exists && !_didBackfillDefaults) {
-          final missingDefaults = <String, dynamic>{
-            if (!remote.containsKey('donator')) 'donator': false,
-            if (!remote.containsKey('streak')) 'streak': 0,
-            if (!remote.containsKey('weeklyStreak')) 'weeklyStreak': 0,
-          };
-          _didBackfillDefaults = true;
-          if (missingDefaults.isNotEmpty) {
-            unawaited(
-              FirebaseFirestore.instance
-                  .collection(_collection)
-                  .doc(uid)
-                  .set(missingDefaults, SetOptions(merge: true))
-                  .catchError((_) {}),
+            if (snapshot.exists && !_didBackfillDefaults) {
+              final missingDefaults = <String, dynamic>{
+                if (!remote.containsKey('donator')) 'donator': false,
+                if (!remote.containsKey('streak')) 'streak': 0,
+                if (!remote.containsKey('weeklyStreak')) 'weeklyStreak': 0,
+              };
+              _didBackfillDefaults = true;
+              if (missingDefaults.isNotEmpty) {
+                unawaited(
+                  FirebaseFirestore.instance
+                      .collection(_collection)
+                      .doc(uid)
+                      .set(missingDefaults, SetOptions(merge: true))
+                      .catchError((_) {}),
+                );
+              }
+            }
+
+            final AthleteProfileData merged = AthleteProfileData.fromMap(
+              remote,
+              fallback: state,
             );
-          }
-        }
-
-        final AthleteProfileData merged = AthleteProfileData.fromMap(
-          remote,
-          fallback: state,
-        );
-        state = merged;
-        _writeLocalCache(uid, merged);
-        },
-        onError: (_) {},
-      );
+            state = merged;
+            _writeLocalCache(uid, merged);
+          }, onError: (_) {});
     } catch (_) {}
   }
 
   Future<void> _writeLocalCache(String uid, AthleteProfileData data) async {
     try {
-      await _asyncPrefs.setString(_scopedKey(uid, 'first_name'), data.firstName);
+      await _asyncPrefs.setString(
+        _scopedKey(uid, 'first_name'),
+        data.firstName,
+      );
       await _asyncPrefs.setString(_scopedKey(uid, 'last_name'), data.lastName);
       await _asyncPrefs.setString(_scopedKey(uid, 'city'), data.city);
       await _asyncPrefs.setString(_scopedKey(uid, 'country'), data.country);
       await _asyncPrefs.setString(_scopedKey(uid, 'sport'), data.primarySport);
       await _asyncPrefs.setString(_scopedKey(uid, 'bio'), data.bio);
-      await _asyncPrefs.setString(_scopedKey(uid, 'birth_date'), data.birthDate);
+      await _asyncPrefs.setString(
+        _scopedKey(uid, 'birth_date'),
+        data.birthDate,
+      );
       await _asyncPrefs.setString(_scopedKey(uid, 'gender'), data.gender);
       await _asyncPrefs.setString(_scopedKey(uid, 'weight_kg'), data.weightKg);
       await _asyncPrefs.setString(
@@ -249,13 +253,13 @@ class AthleteProfileNotifier extends Notifier<AthleteProfileData> {
 
     try {
       await FirebaseFirestore.instance
-        .collection(_collection)
-        .doc(uid)
-        .set(
-          normalized.toFirestoreMergeMap(email: currentUser?.email),
-          SetOptions(merge: true),
-        )
-        .timeout(const Duration(seconds: 10));
+          .collection(_collection)
+          .doc(uid)
+          .set(
+            normalized.toFirestoreMergeMap(email: currentUser?.email),
+            SetOptions(merge: true),
+          )
+          .timeout(const Duration(seconds: 10));
 
       if (currentUser != null && normalized.fullName.isNotEmpty) {
         try {
@@ -268,7 +272,6 @@ class AthleteProfileNotifier extends Notifier<AthleteProfileData> {
     }
   }
 
-  /// Sets `donator` locally and in `athlete_profiles/{uid}`.
   Future<bool> setDonator([bool isDonator = true]) async {
     final String uid = _resolveUid();
     final updated = state.copyWith(donator: isDonator);
@@ -281,13 +284,10 @@ class AthleteProfileNotifier extends Notifier<AthleteProfileData> {
       await FirebaseFirestore.instance
           .collection(_collection)
           .doc(uid)
-          .set(
-            {
-              'donator': isDonator,
-              'updatedAt': FieldValue.serverTimestamp(),
-            },
-            SetOptions(merge: true),
-          )
+          .set({
+            'donator': isDonator,
+            'updatedAt': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true))
           .timeout(const Duration(seconds: 10));
       return true;
     } catch (_) {
@@ -295,7 +295,6 @@ class AthleteProfileNotifier extends Notifier<AthleteProfileData> {
     }
   }
 
-  /// Increments daily and weekly streak at most once per calendar day.
   Future<bool> recordDailyStreak({DateTime? date}) async {
     final String uid = _resolveUid();
     final DateTime targetDate = date ?? DateTime.now();
@@ -315,15 +314,12 @@ class AthleteProfileNotifier extends Notifier<AthleteProfileData> {
       await FirebaseFirestore.instance
           .collection(_collection)
           .doc(uid)
-          .set(
-            {
-              'streak': next.streak,
-              'weeklyStreak': next.weeklyStreak,
-              'lastStreakDate': next.lastStreakDate,
-              'updatedAt': FieldValue.serverTimestamp(),
-            },
-            SetOptions(merge: true),
-          )
+          .set({
+            'streak': next.streak,
+            'weeklyStreak': next.weeklyStreak,
+            'lastStreakDate': next.lastStreakDate,
+            'updatedAt': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true))
           .timeout(const Duration(seconds: 10));
       return true;
     } catch (_) {

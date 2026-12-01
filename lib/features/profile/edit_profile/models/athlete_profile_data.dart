@@ -128,7 +128,6 @@ class AthleteProfileData {
     return DateTime(parsed.year, parsed.month, parsed.day);
   }
 
-  /// Weekly streak clamped to 0..7; resets if `lastStreakDate` is from a previous week.
   int effectiveWeeklyStreak([DateTime? now]) {
     final lastDay = _tryParseIsoDay(lastStreakDate);
     if (lastDay != null) {
@@ -138,7 +137,6 @@ class AthleteProfileData {
     return weeklyStreak.clamp(0, 7);
   }
 
-  /// Overall streak; resets if `lastStreakDate` is older than yesterday.
   int effectiveStreak([DateTime? now]) {
     final lastDay = _tryParseIsoDay(lastStreakDate);
     if (lastDay != null) {
@@ -149,21 +147,27 @@ class AthleteProfileData {
     return streak < 0 ? 0 : streak;
   }
 
-  /// Returns updated streak state for [activityDate], guarded to at most 1x/day.
   AthleteProfileData withRecordedStreakDay(DateTime activityDate) {
-    final targetDay =
-        DateTime(activityDate.year, activityDate.month, activityDate.day);
+    final targetDay = DateTime(
+      activityDate.year,
+      activityDate.month,
+      activityDate.day,
+    );
     final targetIso = formatIsoDate(targetDay);
     if (lastStreakDate == targetIso) return this;
 
     final prevDay = _tryParseIsoDay(lastStreakDate);
     if (prevDay != null && targetDay.isBefore(prevDay)) return this;
 
-    final yesterday =
-        DateTime(targetDay.year, targetDay.month, targetDay.day - 1);
+    final yesterday = DateTime(
+      targetDay.year,
+      targetDay.month,
+      targetDay.day - 1,
+    );
     final int nextStreak;
     if (prevDay != null) {
-      final isConsecutive = prevDay.year == yesterday.year &&
+      final isConsecutive =
+          prevDay.year == yesterday.year &&
           prevDay.month == yesterday.month &&
           prevDay.day == yesterday.day;
       nextStreak = isConsecutive ? (streak < 0 ? 0 : streak) + 1 : 1;
@@ -174,8 +178,9 @@ class AthleteProfileData {
     final monday = mondayOfWeek(targetDay);
     final int nextWeeklyStreak;
     if (prevDay != null) {
-      nextWeeklyStreak =
-          !prevDay.isBefore(monday) ? (weeklyStreak + 1).clamp(1, 7) : 1;
+      nextWeeklyStreak = !prevDay.isBefore(monday)
+          ? (weeklyStreak + 1).clamp(1, 7)
+          : 1;
     } else {
       nextWeeklyStreak = (weeklyStreak + 1).clamp(1, 7);
     }
@@ -218,14 +223,16 @@ class AthleteProfileData {
       donator: donator ?? this.donator,
       streak: streak ?? this.streak,
       weeklyStreak: weeklyStreak ?? this.weeklyStreak,
-      lastStreakDate:
-          clearLastStreakDate ? null : (lastStreakDate ?? this.lastStreakDate),
+      lastStreakDate: clearLastStreakDate
+          ? null
+          : (lastStreakDate ?? this.lastStreakDate),
     );
   }
 
   Map<String, dynamic> toFirestoreMergeMap({String? email}) {
     final String trimmedAvatar = avatarPath.trim();
-    final bool isRemoteUrl = trimmedAvatar.toLowerCase().startsWith('http://') ||
+    final bool isRemoteUrl =
+        trimmedAvatar.toLowerCase().startsWith('http://') ||
         trimmedAvatar.toLowerCase().startsWith('https://');
 
     return {
@@ -270,8 +277,8 @@ class AthleteProfileData {
     final String remoteAvatarPath = (map['avatarPath'] as String? ?? '').trim();
     final String remotePhotoUrl = (map['photoUrl'] as String? ?? '').trim();
     final String resolvedAvatar = remoteAvatarPath.isNotEmpty
-      ? remoteAvatarPath
-      : (remotePhotoUrl.isNotEmpty ? remotePhotoUrl : fallback.avatarPath);
+        ? remoteAvatarPath
+        : (remotePhotoUrl.isNotEmpty ? remotePhotoUrl : fallback.avatarPath);
 
     final String rawFirst = (map['firstName'] as String? ?? '').trim();
     final String rawLast = (map['lastName'] as String? ?? '').trim();
@@ -279,8 +286,9 @@ class AthleteProfileData {
     final String rawCountry = (map['country'] as String? ?? '').trim();
     final String rawBio = (map['bio'] as String? ?? '').trim();
 
-    final bool parsedDonator =
-        map['donator'] is bool ? map['donator'] as bool : fallback.donator;
+    final bool parsedDonator = map['donator'] is bool
+        ? map['donator'] as bool
+        : fallback.donator;
     final int parsedStreak =
         (map['streak'] as num?)?.toInt() ?? fallback.streak;
     final int parsedWeeklyStreak =

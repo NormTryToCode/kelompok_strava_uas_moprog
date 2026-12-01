@@ -72,9 +72,9 @@ class _MainShellState extends ConsumerState<MainShell> {
       profileNavigationProvider.select((s) => s.activeScreen),
     );
     final isInProfileSubScreen =
-      currentIndex == 4 && profileScreen != ProfileSubScreen.overview;
+        currentIndex == 4 && profileScreen != ProfileSubScreen.overview;
     final canPopApp =
-      currentIndex == 0 && !tabNotifier.hasHistory && !isInProfileSubScreen;
+        currentIndex == 0 && !tabNotifier.hasHistory && !isInProfileSubScreen;
 
     return PopScope(
       canPop: canPopApp,
