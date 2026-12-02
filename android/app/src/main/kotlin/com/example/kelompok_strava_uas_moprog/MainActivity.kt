@@ -50,6 +50,12 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, activityShareChannel)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "getImageShareTargets" -> {
+                        val imageTargets = getInstalledShareTargets()
+                            .filterIsInstance<Map<*, *>>()
+                            .filter { it["supportsImage"] == true }
+                        result.success(imageTargets)
+                    }
                     "copyImageToClipboard" -> {
                         val imagePath = call.argument<String>("imagePath") ?: ""
                         result.success(copyImageToClipboard(imagePath))
@@ -63,10 +69,11 @@ class MainActivity : FlutterActivity() {
                         val imagePath = call.argument<String>("imagePath")
                         val text = call.argument<String>("text") ?: ""
                         val packageName = call.argument<String>("packageName")
+                        val activityName = call.argument<String>("activityName")
                         val ok = if (packageName.isNullOrEmpty() || imagePath.isNullOrEmpty()) {
                             false
                         } else {
-                            launchDirectShare(text, imagePath, packageName, null)
+                            launchDirectShare(text, imagePath, packageName, activityName)
                         }
                         result.success(ok)
                     }
