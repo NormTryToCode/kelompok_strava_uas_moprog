@@ -128,7 +128,7 @@ class WelcomeBannerWidget extends ConsumerWidget {
                   : Styles.surfaceHighlight,
               foregroundColor: isDonator ? Styles.warning : Styles.primaryLight,
               elevation: 0,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
