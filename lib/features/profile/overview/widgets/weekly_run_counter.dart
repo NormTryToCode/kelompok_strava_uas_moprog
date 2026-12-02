@@ -342,14 +342,6 @@ class WeeklyRunCounter extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'SEP',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: Styles.textSecondary,
-                      ),
-                    ),
-                    Text(
                       'OCT',
                       style: TextStyle(
                         fontSize: 12,
@@ -359,6 +351,14 @@ class WeeklyRunCounter extends StatelessWidget {
                     ),
                     Text(
                       'NOV',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Styles.textSecondary,
+                      ),
+                    ),
+                    Text(
+                      'DEC',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
