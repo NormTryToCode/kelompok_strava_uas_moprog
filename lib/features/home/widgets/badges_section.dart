@@ -1,54 +1,39 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+import 'package:kelompok_strava_uas_moprog/features/badges/models/badge_definition.dart';
+import 'package:kelompok_strava_uas_moprog/features/badges/models/badge_progress.dart';
+import 'package:kelompok_strava_uas_moprog/features/badges/providers/badge_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/home/widgets/home_section_header.dart';
 import 'package:kelompok_strava_uas_moprog/shared/widgets/horizontal_carousel.dart';
 
-class BadgesSection extends StatelessWidget {
+class BadgesSection extends ConsumerWidget {
   const BadgesSection({super.key});
 
-  static const _badges = [
-    {
-      'title': 'Basic Runner',
-      'image': 'asset/images/basic_runner.png',
-      'description': 'Complete your very first tracked run on Stride.',
-      'progressText': '1 / 1 run',
-      'progress': '1.0',
-    },
-    {
-      'title': 'Rookie Runner',
-      'image': 'asset/images/rookie_runner.png',
-      'description':
-          'Reach a total distance of 25 km across all recorded runs.',
-      'progressText': '18.5 / 25 km',
-      'progress': '0.74',
-    },
-    {
-      'title': 'Master Runner',
-      'image': 'asset/images/master_runner.png',
-      'description':
-          'Reach a total distance of 100 km and maintain a 7-day streak.',
-      'progressText': '42.0 / 100 km',
-      'progress': '0.42',
-    },
-    {
-      'title': 'Grand Master Runner',
-      'image': 'asset/images/grand_master_runner.png',
-      'description': 'Log 250 km total running distance with an average pace under 5\'30" /km.',
-      'progressText': '42.0 / 250 km',
-      'progress': '0.17',
-    },
-    {
-      'title': 'Elite Global Runner',
-      'image': 'asset/images/elite_global_runner.png',
-      'description':
-          'Complete 500 km total distance to join the top global runners.',
-      'progressText': '42.0 / 500 km',
-      'progress': '0.08',
-    },
-  ];
+  String _formatProgressText(BadgeProgress entry) {
+    final badge = entry.badge;
+    switch (badge.metricType) {
+      case BadgeMetricType.activities:
+        final current = entry.currentValue.round();
+        final target = badge.targetValue.round();
+        final unit = target == 1 ? 'run' : 'runs';
+        return '$current / $target $unit';
+      case BadgeMetricType.distanceKm:
+        final current = entry.currentValue.toStringAsFixed(1);
+        final target = badge.targetValue.toStringAsFixed(0);
+        return '$current / $target km';
+      case BadgeMetricType.streakDays:
+        final current = entry.currentValue.round();
+        final target = badge.targetValue.round();
+        return '$current / $target days';
+    }
+  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final badges = ref.watch(homeBadgesProvider);
+    ref.watch(athleteBadgesProvider);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 12,
@@ -58,31 +43,28 @@ class BadgesSection extends StatelessWidget {
           subtitle: 'Milestones & achievements',
         ),
         HorizontalCarousel.cards(
-          items: _badges,
+          items: badges,
           height: 220,
           viewportFraction: 0.62,
           bordered: true,
-          cardBuilder: (context, badge) => _BadgeCard(
-            title: badge['title']!,
-            image: badge['image']!,
-            progress: (double.tryParse(badge['progress'] ?? '0') ?? 0.0).clamp(
-              0.0,
-              1.0,
-            ),
-            onTap: () => _showBadgeDetailModal(context, badge),
+          cardBuilder: (context, entry) => _BadgeCard(
+            title: entry.badge.title,
+            image: entry.badge.imageAsset,
+            progress: entry.progress.clamp(0.0, 1.0),
+            isUnlocked: entry.isUnlocked,
+            onTap: () => _showBadgeDetailModal(context, entry),
           ),
         ),
       ],
     );
   }
 
-  void _showBadgeDetailModal(BuildContext context, Map<String, String> badge) {
-    final progress = (double.tryParse(badge['progress'] ?? '0') ?? 0.0).clamp(
-      0.0,
-      1.0,
-    );
-    final isUnlocked = progress >= 1.0;
+  void _showBadgeDetailModal(BuildContext context, BadgeProgress entry) {
+    final badge = entry.badge;
+    final progress = entry.progress.clamp(0.0, 1.0);
+    final isUnlocked = entry.isUnlocked;
     final percent = (progress * 100).round();
+    final progressText = _formatProgressText(entry);
 
     showModalBottomSheet(
       context: context,
@@ -105,14 +87,19 @@ class BadgesSection extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             Image.asset(
-              badge['image']!,
+              badge.imageAsset,
               height: 115,
               width: 115,
               fit: BoxFit.contain,
+              errorBuilder: (_, _, _) => const Icon(
+                Icons.emoji_events_rounded,
+                size: 80,
+                color: Styles.primaryLight,
+              ),
             ),
             const SizedBox(height: 14),
             Text(
-              badge['title']!,
+              badge.title,
               style: const TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w800,
@@ -162,7 +149,7 @@ class BadgesSection extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    badge['description']!,
+                    badge.description,
                     style: const TextStyle(
                       fontSize: 14,
                       height: 1.4,
@@ -182,7 +169,7 @@ class BadgesSection extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        badge['progressText']!,
+                        progressText,
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -219,18 +206,19 @@ class _BadgeCard extends StatelessWidget {
   final String title;
   final String image;
   final double progress;
+  final bool isUnlocked;
   final VoidCallback onTap;
 
   const _BadgeCard({
     required this.title,
     required this.image,
     required this.progress,
+    required this.isUnlocked,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isUnlocked = progress >= 1.0;
     final statusColor = isUnlocked ? Styles.success : Styles.primaryLight;
     final statusText = isUnlocked ? 'Unlocked' : '${(progress * 100).round()}%';
 
