@@ -25,6 +25,33 @@ class _InMemoryRecordedStore implements RecordedActivityStore {
   Future<List<RecordedActivityModel>> readAll() async => List.of(items);
 
   @override
+  Future<RecordedActivityModel?> readById(String id) async {
+    for (final item in items) {
+      if (item.id == id) return item;
+    }
+    return null;
+  }
+
+  @override
+  Future<List<RecordedActivityModel>> readByUser(
+    String userId, {
+    bool publicOnly = false,
+    bool isFollowing = false,
+  }) async {
+    return items
+        .where(
+          (item) =>
+              item.userId == userId &&
+              (!publicOnly ||
+                  item.isVisibleTo(
+                    viewerUid: 'viewer',
+                    isFollowingOwner: isFollowing,
+                  )),
+        )
+        .toList(growable: false);
+  }
+
+  @override
   Future<void> save(RecordedActivityModel activity) async {
     items.removeWhere((e) => e.id == activity.id);
     items.insert(0, activity);
