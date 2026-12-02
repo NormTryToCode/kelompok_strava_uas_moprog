@@ -1,5 +1,9 @@
 import 'dart:math' as math;
 
+import 'package:kelompok_strava_uas_moprog/features/record/models/heart_rate_telemetry.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/models/muscle_group_model.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/models/record_sport_catalog.dart';
+
 /// Supported gear types in the Add Gear flow.
 enum GearType {
   shoes('Shoes'),
@@ -333,6 +337,11 @@ class RecordedActivityModel {
   final int achievementsCount;
   final int streakWeeks;
   final List<ActivityComment> comments;
+  final List<HeartRateSample> heartRateSamples;
+  final int avgHeartRateBpm;
+  final int maxHeartRateBpm;
+  final List<String> trainedMuscles;
+  final List<StrengthSetLog> strengthSets;
 
   const RecordedActivityModel({
     required this.id,
@@ -367,7 +376,14 @@ class RecordedActivityModel {
     this.achievementsCount = 0,
     this.streakWeeks = 0,
     this.comments = const [],
+    this.heartRateSamples = const [],
+    this.avgHeartRateBpm = 0,
+    this.maxHeartRateBpm = 0,
+    this.trainedMuscles = const [],
+    this.strengthSets = const [],
   });
+
+  bool get isStrengthActivity => RecordSportCatalog.isStrengthSportName(sportName);
 
   static String defaultTitleFor(String sportName, DateTime time) {
     final h = time.hour;
@@ -548,6 +564,11 @@ class RecordedActivityModel {
     int? achievementsCount,
     int? streakWeeks,
     List<ActivityComment>? comments,
+    List<HeartRateSample>? heartRateSamples,
+    int? avgHeartRateBpm,
+    int? maxHeartRateBpm,
+    List<String>? trainedMuscles,
+    List<StrengthSetLog>? strengthSets,
   }) {
     return RecordedActivityModel(
       id: id ?? this.id,
@@ -584,6 +605,11 @@ class RecordedActivityModel {
       achievementsCount: achievementsCount ?? this.achievementsCount,
       streakWeeks: streakWeeks ?? this.streakWeeks,
       comments: comments ?? this.comments,
+      heartRateSamples: heartRateSamples ?? this.heartRateSamples,
+      avgHeartRateBpm: avgHeartRateBpm ?? this.avgHeartRateBpm,
+      maxHeartRateBpm: maxHeartRateBpm ?? this.maxHeartRateBpm,
+      trainedMuscles: trainedMuscles ?? this.trainedMuscles,
+      strengthSets: strengthSets ?? this.strengthSets,
     );
   }
 
@@ -620,6 +646,11 @@ class RecordedActivityModel {
     'achievementsCount': achievementsCount,
     'streakWeeks': streakWeeks,
     'comments': comments.map((c) => c.toJson()).toList(),
+    'heartRateSamples': heartRateSamples.map((s) => s.toJson()).toList(),
+    'avgHeartRateBpm': avgHeartRateBpm,
+    'maxHeartRateBpm': maxHeartRateBpm,
+    'trainedMuscles': trainedMuscles,
+    'strengthSets': strengthSets.map((s) => s.toJson()).toList(),
   };
 
   factory RecordedActivityModel.fromJson(Map<String, dynamic> json) {
@@ -692,6 +723,19 @@ class RecordedActivityModel {
           .whereType<Map<String, dynamic>>()
           .map(ActivityComment.fromJson)
           .toList(),
+      heartRateSamples: ((json['heartRateSamples'] as List?) ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(HeartRateSample.fromJson)
+          .toList(),
+      avgHeartRateBpm: (json['avgHeartRateBpm'] as num?)?.toInt() ?? 0,
+      maxHeartRateBpm: (json['maxHeartRateBpm'] as num?)?.toInt() ?? 0,
+      trainedMuscles: ((json['trainedMuscles'] as List?) ?? const [])
+          .map((e) => e.toString())
+          .toList(),
+      strengthSets: ((json['strengthSets'] as List?) ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(StrengthSetLog.fromJson)
+          .toList(),
     );
   }
 }
@@ -725,7 +769,66 @@ class ActivityTelemetryBuilder {
     double? anchorLat,
     double? anchorLng,
     int streakWeeks = 0,
+    List<HeartRateSample> heartRateSamples = const [],
+    int avgHeartRateBpm = 0,
+    int maxHeartRateBpm = 0,
+    List<String> trainedMuscles = const [],
+    List<StrengthSetLog> strengthSets = const [],
+    double athleteWeightKg = 70.0,
   }) {
+    final isStrength = RecordSportCatalog.isStrengthSportName(sportName);
+    if (isStrength) {
+      final resolvedAvgHr = avgHeartRateBpm > 0
+          ? avgHeartRateBpm
+          : HeartRateEngine.averageBpm(heartRateSamples);
+      final resolvedMaxHr = maxHeartRateBpm > 0
+          ? maxHeartRateBpm
+          : HeartRateEngine.maxBpm(heartRateSamples);
+      final effectiveElapsed =
+          elapsedTime >= movingTime ? elapsedTime : movingTime;
+      final calories = HeartRateEngine.estimateStrengthCalories(
+        avgBpm: resolvedAvgHr > 0 ? resolvedAvgHr : 118,
+        duration: movingTime,
+        weightKg: athleteWeightKg,
+      );
+      return RecordedActivityModel(
+        id: id,
+        sportName: sportName,
+        title: title,
+        description: description,
+        privateNote: privateNote,
+        startedAt: startedAt,
+        endedAt: endedAt,
+        movingTime: movingTime,
+        elapsedTime: effectiveElapsed,
+        distanceKm: 0,
+        elevationGainM: 0,
+        maxElevationM: 0,
+        avgSpeedKmh: 0,
+        calories: calories,
+        mediaPaths: mediaPaths,
+        activityTags: activityTags,
+        perceivedExertion: perceivedExertion,
+        gear: gear,
+        visibility: visibility,
+        hideStartTime: hideStartTime,
+        hidePace: hidePace,
+        hideCalories: hideCalories,
+        muteFromFeeds: muteFromFeeds,
+        routePoints: const [],
+        laps: const [],
+        segments: const [],
+        bestEfforts: const [],
+        achievementsCount: 0,
+        streakWeeks: streakWeeks,
+        heartRateSamples: heartRateSamples,
+        avgHeartRateBpm: resolvedAvgHr,
+        maxHeartRateBpm: resolvedMaxHr,
+        trainedMuscles: trainedMuscles,
+        strengthSets: strengthSets,
+      );
+    }
+
     final hasGpsFix = rawRoutePoints.isNotEmpty || rawDistanceKm > 0;
 
     final isWalk = sportName.toLowerCase().contains('walk');
