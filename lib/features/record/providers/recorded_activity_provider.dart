@@ -1,8 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kelompok_strava_uas_moprog/core/database/storage_user_id.dart';
 import 'package:kelompok_strava_uas_moprog/features/activity/activity_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/activity/models/manual_activity.dart';
 import 'package:kelompok_strava_uas_moprog/features/home/providers/weekly_activity_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/posts/feed_posts_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/posts/models/feed_post.dart';
 import 'package:kelompok_strava_uas_moprog/features/profile/edit_profile/providers/athlete_profile_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/models/activity_share_template.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/activity_streak_calculator.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/recorded_activity_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/repositories/record_repository.dart';
@@ -85,6 +89,9 @@ class RecordedActivitiesNotifier extends Notifier<List<RecordedActivityModel>> {
     await _store.save(persisted);
 
     try {
+      if (!ref.read(activityProvider).isLoaded) {
+        await ref.read(activityProvider.notifier).load();
+      }
       final type = ActivityType.values.firstWhere(
         (t) => t.label.toLowerCase() == persisted.sportName.toLowerCase(),
         orElse: () => ActivityType.workout,
@@ -111,6 +118,40 @@ class RecordedActivitiesNotifier extends Notifier<List<RecordedActivityModel>> {
           );
     } catch (_) {}
 
+    if (!persisted.muteFromFeeds &&
+        persisted.visibility != ActivityVisibility.onlyYou) {
+      try {
+        var authorName = '';
+        try {
+          authorName = ref.read(athleteProfileProvider).fullName.trim();
+        } catch (_) {}
+        final lowerSport = persisted.sportName.toLowerCase();
+        final tag = persisted.isStrengthActivity
+            ? 'Workout'
+            : (lowerSport.contains('ride') || lowerSport.contains('cycl'))
+            ? 'Cycling'
+            : (lowerSport.contains('trail')
+                  ? 'Trail'
+                  : (lowerSport.contains('run') || lowerSport.contains('walk'))
+                  ? 'Running'
+                  : 'Workout');
+        await ref.read(feedPostsProvider.notifier).create(
+              FeedPost(
+                id: 'rec_${persisted.id}',
+                authorId: resolveStorageUserId(),
+                authorName: authorName.isEmpty ? 'Stride Athlete' : authorName,
+                title: persisted.effectiveTitle,
+                caption: ActivityShareFormatter.buildCaption(persisted),
+                tag: tag,
+                imagePath: persisted.mediaPaths.isNotEmpty
+                    ? persisted.mediaPaths.first
+                    : null,
+                createdAt: persisted.startedAt,
+              ),
+            );
+      } catch (_) {}
+    }
+
     return persisted;
   }
 
@@ -131,6 +172,9 @@ class RecordedActivitiesNotifier extends Notifier<List<RecordedActivityModel>> {
     await _store.delete(id);
     try {
       await ref.read(activityProvider.notifier).remove(id);
+    } catch (_) {}
+    try {
+      await ref.read(feedPostsProvider.notifier).remove('rec_$id');
     } catch (_) {}
   }
 
