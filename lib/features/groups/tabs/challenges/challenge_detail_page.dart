@@ -83,7 +83,10 @@ class ChallengeDetailPage extends ConsumerWidget {
                       onTap: () {
                         Navigator.of(sheetCtx).pop();
                         SharePlus.instance.share(
-                          ShareParams(text: shareText, subject: challenge.title),
+                          ShareParams(
+                            text: shareText,
+                            subject: challenge.title,
+                          ),
                         );
                       },
                     ),
@@ -99,7 +102,8 @@ class ChallengeDetailPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final all = ref.watch(challengesProvider).valueOrNull ?? const <Challenge>[];
+    final all =
+        ref.watch(challengesProvider).valueOrNull ?? const <Challenge>[];
     final challenge = all.firstWhere(
       (c) => c.id == initialChallenge.id,
       orElse: () => initialChallenge,

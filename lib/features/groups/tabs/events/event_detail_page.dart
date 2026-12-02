@@ -83,10 +83,7 @@ class EventDetailPage extends ConsumerWidget {
       'location': event.placeLabel,
     });
 
-    final launched = await launchUrl(
-      uri,
-      mode: LaunchMode.externalApplication,
-    );
+    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!launched && context.mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()

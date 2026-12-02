@@ -33,8 +33,9 @@ ProviderContainer _container() {
 }
 
 void main() {
-  testWidgets('mengetuk Follow menambah notifikasi saat preferensi aktif',
-      (tester) async {
+  testWidgets('mengetuk Follow menambah notifikasi saat preferensi aktif', (
+    tester,
+  ) async {
     final container = _container();
     final unreadBefore = container.read(unreadCountProvider);
 
@@ -57,26 +58,28 @@ void main() {
     );
   });
 
-  testWidgets('mengetuk Follow tidak menambah notifikasi saat preferensi mati',
-      (tester) async {
-    final container = _container();
-    await container
-        .read(settingsProvider.notifier)
-        .setNotification(NotificationPref.followers, false);
-    final unreadBefore = container.read(unreadCountProvider);
+  testWidgets(
+    'mengetuk Follow tidak menambah notifikasi saat preferensi mati',
+    (tester) async {
+      final container = _container();
+      await container
+          .read(settingsProvider.notifier)
+          .setNotification(NotificationPref.followers, false);
+      final unreadBefore = container.read(unreadCountProvider);
 
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const MaterialApp(
-          home: Scaffold(body: SuggestedTab(people: _fixturePeople)),
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(
+            home: Scaffold(body: SuggestedTab(people: _fixturePeople)),
+          ),
         ),
-      ),
-    );
+      );
 
-    await tester.tap(find.text('Follow').first);
-    await tester.pump();
+      await tester.tap(find.text('Follow').first);
+      await tester.pump();
 
-    expect(container.read(unreadCountProvider), unreadBefore);
-  });
+      expect(container.read(unreadCountProvider), unreadBefore);
+    },
+  );
 }

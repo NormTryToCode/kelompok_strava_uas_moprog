@@ -25,8 +25,7 @@ class ClubSport {
       id: 'cycling',
       name: 'Cycling',
       icon: Icons.directions_bike,
-      subsports:
-          'Handcycle, E-Bike Ride, Gravel Ride, Virtual Ride, Velomobile, Mountain Bike Ride, E-Mountain Bike Ride, Ride',
+      subsports: 'Handcycle, E-Bike Ride, Gravel Ride, Virtual Ride, Velomobile, Mountain Bike Ride, E-Mountain Bike Ride, Ride',
     ),
     ClubSport(
       id: 'running',
@@ -53,7 +52,11 @@ class ClubSport {
     ClubSport(id: 'canoeing', name: 'Canoeing', icon: Icons.kayaking),
     ClubSport(id: 'crossfit', name: 'Crossfit', icon: Icons.fitness_center),
     ClubSport(id: 'e-biking', name: 'E-Biking', icon: Icons.electric_bike),
-    ClubSport(id: 'elliptical', name: 'Elliptical', icon: Icons.directions_walk),
+    ClubSport(
+      id: 'elliptical',
+      name: 'Elliptical',
+      icon: Icons.directions_walk,
+    ),
     ClubSport(
       id: 'football',
       name: 'Football (Soccer)',
@@ -150,8 +153,7 @@ class ClubSport {
       id: 'winter-sports',
       name: 'Winter Sports',
       icon: Icons.ac_unit,
-      subsports:
-          'Snowshoe, Alpine Ski, Ice Skate, Nordic Ski, Backcountry Ski, Snowboard',
+      subsports: 'Snowshoe, Alpine Ski, Ice Skate, Nordic Ski, Backcountry Ski, Snowboard',
     ),
     ClubSport(id: 'workout', name: 'Workout', icon: Icons.fitness_center),
     ClubSport(id: 'yoga', name: 'Yoga', icon: Icons.self_improvement),
@@ -170,15 +172,43 @@ class ClubType {
   const ClubType({required this.id, required this.name, required this.icon});
 
   static const option = <ClubType>[
-    ClubType(id: 'casual', name: 'Casual & social', icon: Icons.emoji_emotions_outlined),
-    ClubType(id: 'brand', name: 'Brand or company', icon: Icons.storefront_outlined),
+    ClubType(
+      id: 'casual',
+      name: 'Casual & social',
+      icon: Icons.emoji_emotions_outlined,
+    ),
+    ClubType(
+      id: 'brand',
+      name: 'Brand or company',
+      icon: Icons.storefront_outlined,
+    ),
     ClubType(id: 'team', name: 'Team', icon: Icons.groups_outlined),
-    ClubType(id: 'workplace', name: 'Workplace group', icon: Icons.business_center_outlined),
+    ClubType(
+      id: 'workplace',
+      name: 'Workplace group',
+      icon: Icons.business_center_outlined,
+    ),
     ClubType(id: 'coached', name: 'Coached', icon: Icons.sports_outlined),
-    ClubType(id: 'training', name: 'Training group', icon: Icons.fitness_center),
-    ClubType(id: 'school', name: 'School or university', icon: Icons.school_outlined),
-    ClubType(id: 'charity', name: 'Charity & causes', icon: Icons.volunteer_activism_outlined),
-    ClubType(id: 'community', name: 'Local community', icon: Icons.diversity_3_outlined),
+    ClubType(
+      id: 'training',
+      name: 'Training group',
+      icon: Icons.fitness_center,
+    ),
+    ClubType(
+      id: 'school',
+      name: 'School or university',
+      icon: Icons.school_outlined,
+    ),
+    ClubType(
+      id: 'charity',
+      name: 'Charity & causes',
+      icon: Icons.volunteer_activism_outlined,
+    ),
+    ClubType(
+      id: 'community',
+      name: 'Local community',
+      icon: Icons.diversity_3_outlined,
+    ),
   ];
 }
 

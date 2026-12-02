@@ -6,7 +6,6 @@ String resolveStorageUserId() {
   try {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid != null && uid.isNotEmpty) return uid;
-  } catch (_) {
-  }
+  } catch (_) {}
   return defaultStorageUserId;
 }

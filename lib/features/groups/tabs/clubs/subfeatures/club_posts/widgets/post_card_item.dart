@@ -171,10 +171,7 @@ class PostCardItem extends StatelessWidget {
               if (!post.allowComments)
                 const Text(
                   'Comments off',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: Styles.textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 12.5, color: Styles.textSecondary),
                 )
               else if (post.commentLabel.isNotEmpty)
                 Text(
@@ -336,4 +333,3 @@ class _ActionPillButton extends StatelessWidget {
     );
   }
 }
-

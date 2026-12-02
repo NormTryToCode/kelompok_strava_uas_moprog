@@ -230,8 +230,7 @@ class ClubMembersPage extends ConsumerWidget {
                               roleLabel: isMemberOwner
                                   ? 'OWNER'
                                   : (isMemberAdmin ? 'ADMIN' : null),
-                              canToggleAdmin:
-                                  current.isOwner && !isMemberOwner,
+                              canToggleAdmin: current.isOwner && !isMemberOwner,
                               isAdmin: isMemberAdmin,
                               onToggleAdmin: () => _onToggleAdmin(
                                 context,
@@ -288,8 +287,7 @@ class ClubMembersPage extends ConsumerWidget {
                               name: admin.name,
                               subtitle: admin.location,
                               roleLabel: isMemberOwner ? 'OWNER' : 'ADMIN',
-                              canToggleAdmin:
-                                  current.isOwner && !isMemberOwner,
+                              canToggleAdmin: current.isOwner && !isMemberOwner,
                               isAdmin: true,
                               onToggleAdmin: () => _onToggleAdmin(
                                 context,

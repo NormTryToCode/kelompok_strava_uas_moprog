@@ -71,10 +71,7 @@ class _FriendsPageState extends ConsumerState<FriendsPage> {
         backgroundColor: Styles.canvas,
         foregroundColor: Colors.white,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.person_add),
-            onPressed: _addFriend,
-          ),
+          IconButton(icon: const Icon(Icons.person_add), onPressed: _addFriend),
           IconButton(
             icon: const Icon(Icons.chat_bubble_outline),
             onPressed: () => Navigator.push(
@@ -87,30 +84,29 @@ class _FriendsPageState extends ConsumerState<FriendsPage> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : friends.isEmpty
-              ? const Center(
-                  child: Text(
-                    'Belum mengikuti siapa pun',
-                    style: TextStyle(color: Colors.white70),
-                  ),
-                )
-              : ListView.builder(
-                  itemCount: friends.length,
-                  itemBuilder: (context, i) => FriendCard(
-                    friend: friends[i],
-                    onRemove: () => ref
-                        .read(followProvider.notifier)
-                        .toggle(friends[i].id),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => ConversationPage(
-                          peerUid: friends[i].id,
-                          peerName: friends[i].name,
-                        ),
-                      ),
+          ? const Center(
+              child: Text(
+                'Belum mengikuti siapa pun',
+                style: TextStyle(color: Colors.white70),
+              ),
+            )
+          : ListView.builder(
+              itemCount: friends.length,
+              itemBuilder: (context, i) => FriendCard(
+                friend: friends[i],
+                onRemove: () =>
+                    ref.read(followProvider.notifier).toggle(friends[i].id),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ConversationPage(
+                      peerUid: friends[i].id,
+                      peerName: friends[i].name,
                     ),
                   ),
                 ),
+              ),
+            ),
     );
   }
 }

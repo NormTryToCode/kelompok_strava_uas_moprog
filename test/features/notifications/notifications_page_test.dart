@@ -9,19 +9,19 @@ import 'package:kelompok_strava_uas_moprog/features/notifications/notifications_
 class _SeededNotifier extends NotificationsNotifier {
   @override
   List<NotificationItem> build() => [
-        NotificationItem(
-          id: 'a',
-          title: 'A',
-          body: 'a',
-          createdAt: DateTime(2026, 11, 1),
-        ),
-        NotificationItem(
-          id: 'b',
-          title: 'B',
-          body: 'b',
-          createdAt: DateTime(2026, 11, 2),
-        ),
-      ];
+    NotificationItem(
+      id: 'a',
+      title: 'A',
+      body: 'a',
+      createdAt: DateTime(2026, 11, 1),
+    ),
+    NotificationItem(
+      id: 'b',
+      title: 'B',
+      body: 'b',
+      createdAt: DateTime(2026, 11, 2),
+    ),
+  ];
 }
 
 Widget _app({List<Override> overrides = const []}) {
@@ -41,8 +41,9 @@ ProviderContainer _container(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('menampilkan tampilan kosong saat belum ada notifikasi',
-      (tester) async {
+  testWidgets('menampilkan tampilan kosong saat belum ada notifikasi', (
+    tester,
+  ) async {
     await tester.pumpWidget(_app());
 
     expect(find.text('Notifications'), findsOneWidget);
@@ -66,8 +67,9 @@ void main() {
     expect(find.text('Mark all read'), findsOneWidget);
   });
 
-  testWidgets('Mark all read menandai semuanya dan tombol hilang',
-      (tester) async {
+  testWidgets('Mark all read menandai semuanya dan tombol hilang', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _app(
         overrides: [notificationsProvider.overrideWith(_SeededNotifier.new)],

@@ -44,8 +44,9 @@ Widget _wrap() {
 }
 
 void main() {
-  testWidgets('menampilkan jumlah klub dan tanpa tombol Clear filters',
-      (tester) async {
+  testWidgets('menampilkan jumlah klub dan tanpa tombol Clear filters', (
+    tester,
+  ) async {
     await tester.pumpWidget(_wrap());
 
     expect(find.text('4 clubs'), findsOneWidget);
@@ -62,8 +63,9 @@ void main() {
     expect(find.text('Clear filters'), findsOneWidget);
   });
 
-  testWidgets('Clear filters mengosongkan kolom cari dan memulihkan daftar',
-      (tester) async {
+  testWidgets('Clear filters mengosongkan kolom cari dan memulihkan daftar', (
+    tester,
+  ) async {
     await tester.pumpWidget(_wrap());
 
     await tester.enterText(find.byType(TextField), 'swim');

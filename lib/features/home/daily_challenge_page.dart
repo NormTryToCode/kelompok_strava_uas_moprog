@@ -15,7 +15,7 @@ class DailyChallengePage extends ConsumerStatefulWidget {
   DailyChallengePage({
     super.key,
     this.initialDistanceKm = 0.0,
-    double? targetDistanceKm, 
+    double? targetDistanceKm,
   }) : targetDistanceKm = targetDistanceKm ?? getTodayDistance();
 
   @override
@@ -24,13 +24,11 @@ class DailyChallengePage extends ConsumerStatefulWidget {
 
 class _DailyChallengePageState extends ConsumerState<DailyChallengePage> {
   late double _currentKm;
-  
+
   List<double> get _milestones {
     final stepSize = widget.targetDistanceKm / 5;
-    return [
-      for (int i = 1; i <= 5; i++) stepSize * i,
-    ];
-  }  
+    return [for (int i = 1; i <= 5; i++) stepSize * i];
+  }
 
   @override
   void initState() {
@@ -68,8 +66,10 @@ class _DailyChallengePageState extends ConsumerState<DailyChallengePage> {
   @override
   Widget build(BuildContext context) {
     final percent = (_progress * 100).round();
-    final remainingKm =
-        (widget.targetDistanceKm - _currentKm).clamp(0.0, widget.targetDistanceKm);
+    final remainingKm = (widget.targetDistanceKm - _currentKm).clamp(
+      0.0,
+      widget.targetDistanceKm,
+    );
     final accentColor = _isCompleted ? Styles.success : Styles.primary;
 
     return Scaffold(
@@ -208,7 +208,7 @@ class _DailyChallengePageState extends ConsumerState<DailyChallengePage> {
                           Text(
                             _isCompleted
                                 ? 'Daily challenge completed! Streak secured.'
-                                : '${remainingKm.toStringAsFixed(1)} km left to keep your streak alive',         
+                                : '${remainingKm.toStringAsFixed(1)} km left to keep your streak alive',
                             style: const TextStyle(
                               fontSize: 14,
                               color: Styles.textSecondary,
@@ -336,8 +336,7 @@ class _DailyChallengePageState extends ConsumerState<DailyChallengePage> {
                       'Reach ${milestone.toStringAsFixed(1)} km',
                       style: TextStyle(
                         fontSize: 14,
-                        fontWeight:
-                            reached ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight: reached ? FontWeight.w700 : FontWeight.w500,
                         color: reached
                             ? Styles.textPrimary
                             : Styles.textSecondary,
@@ -417,9 +416,7 @@ class _DailyChallengePageState extends ConsumerState<DailyChallengePage> {
           const SizedBox(height: 10),
           TextButton.icon(
             onPressed: _resetProgress,
-            style: TextButton.styleFrom(
-              foregroundColor: Styles.textSecondary,
-            ),
+            style: TextButton.styleFrom(foregroundColor: Styles.textSecondary),
             icon: const Icon(Icons.refresh_rounded, size: 16),
             label: const Text('Reset Progress'),
           ),
@@ -467,10 +464,7 @@ class _MetricTile extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 11.5,
-              color: Styles.textSecondary,
-            ),
+            style: const TextStyle(fontSize: 11.5, color: Styles.textSecondary),
           ),
         ],
       ),

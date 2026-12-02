@@ -27,9 +27,8 @@ class _ClubsTabState extends ConsumerState<ClubsTab> {
     final created = await ClubCreationPage.open(context);
     if (created == null || !mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${created.name} created')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('${created.name} created')));
   }
 
   Future<void> _onTapPopularJoin(Club club) async {
@@ -39,8 +38,9 @@ class _ClubsTabState extends ConsumerState<ClubsTab> {
     }
 
     final wasPending = club.hasPendingRequest;
-    final joinedDirectly =
-        await ref.read(clubsProvider.notifier).joinClub(club.id);
+    final joinedDirectly = await ref
+        .read(clubsProvider.notifier)
+        .joinClub(club.id);
     if (!mounted) return;
 
     final message = joinedDirectly
@@ -49,7 +49,8 @@ class _ClubsTabState extends ConsumerState<ClubsTab> {
         ? 'Join request cancelled'
         : 'Join request sent to ${club.name}';
 
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   bool _matchesFilter(Club club) {
@@ -74,8 +75,9 @@ class _ClubsTabState extends ConsumerState<ClubsTab> {
     final allClubs = clubsAsync.valueOrNull ?? const <Club>[];
 
     final popularClubs = allClubs.where((c) => !c.isOwner).toList();
-    final yourClubs =
-        allClubs.where((c) => c.isJoined && _matchesFilter(c)).toList();
+    final yourClubs = allClubs
+        .where((c) => c.isJoined && _matchesFilter(c))
+        .toList();
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -84,17 +86,7 @@ class _ClubsTabState extends ConsumerState<ClubsTab> {
 
         final popularH = (viewportH * 0.34).clamp(224.0, 240.0);
         final aboveYourClubsH =
-            6 +
-            72 +
-            18 +
-            24 +
-            10 +
-            popularH +
-            22 +
-            24 +
-            10 +
-            36 +
-            12;
+            6 + 72 + 18 + 24 + 10 + popularH + 22 + 24 + 10 + 36 + 12;
         final remainingH = viewportH - aboveYourClubsH - 12;
         final yourClubExtent = remainingH >= 340
             ? ((remainingH - 12) / 2).clamp(164.0, 184.0)
@@ -534,10 +526,7 @@ class _EmptyYourClubs extends StatelessWidget {
                 ? 'Try switching back to All to see your clubs.'
                 : 'Create your own club above or join a popular one.',
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 12.5,
-              color: Styles.textSecondary,
-            ),
+            style: const TextStyle(fontSize: 12.5, color: Styles.textSecondary),
           ),
           if (isFiltered) ...[
             const SizedBox(height: 8),

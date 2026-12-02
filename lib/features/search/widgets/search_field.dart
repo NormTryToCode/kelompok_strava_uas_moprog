@@ -45,4 +45,3 @@ class SearchField extends StatelessWidget {
     );
   }
 }
-

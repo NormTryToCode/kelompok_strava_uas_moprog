@@ -11,8 +11,10 @@ class QrPlaceholderPainter extends CustomPainter {
     final cell = size.width / modules;
     final dark = Paint()..color = Colors.black;
     final light = Paint()..color = Colors.white;
-    var state =
-        seed.codeUnits.fold<int>(7, (h, c) => (h * 31 + c) & 0x7fffffff);
+    var state = seed.codeUnits.fold<int>(
+      7,
+      (h, c) => (h * 31 + c) & 0x7fffffff,
+    );
 
     for (var row = 0; row < modules; row++) {
       for (var col = 0; col < modules; col++) {

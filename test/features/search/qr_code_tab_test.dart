@@ -21,7 +21,13 @@ void main() {
   test('shouldRepaint hanya true saat seed berubah', () {
     const painter = QrPlaceholderPainter(seed: 'a');
 
-    expect(painter.shouldRepaint(const QrPlaceholderPainter(seed: 'a')), isFalse);
-    expect(painter.shouldRepaint(const QrPlaceholderPainter(seed: 'b')), isTrue);
+    expect(
+      painter.shouldRepaint(const QrPlaceholderPainter(seed: 'a')),
+      isFalse,
+    );
+    expect(
+      painter.shouldRepaint(const QrPlaceholderPainter(seed: 'b')),
+      isTrue,
+    );
   });
 }

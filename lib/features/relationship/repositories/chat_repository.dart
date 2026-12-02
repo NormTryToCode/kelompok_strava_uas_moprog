@@ -39,25 +39,16 @@ class ChatRepository {
         .collection('messages')
         .doc(messageId);
 
-    final conversationRef = firestore
-        .collection('chats')
-        .doc(chatId);
+    final conversationRef = firestore.collection('chats').doc(chatId);
 
-    batch.set(
-      messageRef,
-      message.toJson(),
-    );
+    batch.set(messageRef, message.toJson());
 
-    batch.set(
-      conversationRef,
-      {
-        'participants': [me, peerUid],
-        'lastMessage': normalizedText,
-        'lastSenderUid': me,
-        'updatedAt': now.toIso8601String(),
-      },
-      SetOptions(merge: true),
-    );
+    batch.set(conversationRef, {
+      'participants': [me, peerUid],
+      'lastMessage': normalizedText,
+      'lastSenderUid': me,
+      'updatedAt': now.toIso8601String(),
+    }, SetOptions(merge: true));
 
     await batch.commit();
   }
@@ -73,44 +64,40 @@ class ChatRepository {
   }
 
   String _path(String chatId) => 'chats/$chatId/messages';
-  
+
   Stream<List<ChatMessage>> watchMessages(String chatId) {
     return FirebaseFirestore.instance
         .collection(_path(chatId))
         .snapshots(includeMetadataChanges: true)
         .map((snap) {
-      final messages = snap.docs.map((d) {
-        final m = ChatMessage.fromJson({...d.data(), 'id': d.id});
-        return ChatMessage(
-          id: m.id,
-          senderUid: m.senderUid,
-          text: m.text,
-          sentAt: m.sentAt,
-          pending: d.metadata.hasPendingWrites,
-        );
-      }).toList();
-      messages.sort((a, b) => a.sentAt.compareTo(b.sentAt));
-      return messages;
-    });
+          final messages = snap.docs.map((d) {
+            final m = ChatMessage.fromJson({...d.data(), 'id': d.id});
+            return ChatMessage(
+              id: m.id,
+              senderUid: m.senderUid,
+              text: m.text,
+              sentAt: m.sentAt,
+              pending: d.metadata.hasPendingWrites,
+            );
+          }).toList();
+          messages.sort((a, b) => a.sentAt.compareTo(b.sentAt));
+          return messages;
+        });
   }
 
   Future<void> markRead(String peerUid) async {
     final me = FirebaseAuth.instance.currentUser?.uid;
     if (me == null) return;
-    await _db.save(
-      'chats',
-      dmChatId(me, peerUid),
-      {
-        'readAt': {me: DateTime.now().toIso8601String()},
-      },
-      merge: true,
-    );
+    await _db.save('chats', dmChatId(me, peerUid), {
+      'readAt': {me: DateTime.now().toIso8601String()},
+    }, merge: true);
   }
 
   Stream<int> watchUnreadCount() {
     final me = FirebaseAuth.instance.currentUser?.uid;
     if (me == null) return Stream.value(0);
-    return watchConversations()
-        .map((list) => list.where((c) => c.isUnread(me)).length);
+    return watchConversations().map(
+      (list) => list.where((c) => c.isUnread(me)).length,
+    );
   }
 }

@@ -78,10 +78,7 @@ void main() {
     final container = _container();
     final notifier = container.read(searchHistoryProvider.notifier);
     var calls = 0;
-    container.listen<List<String>>(
-      searchHistoryProvider,
-      (_, _) => calls++,
-    );
+    container.listen<List<String>>(searchHistoryProvider, (_, _) => calls++);
 
     notifier.add('   ');
     notifier.remove('x');

@@ -23,7 +23,7 @@ class SpotFilterBar extends StatelessWidget {
         backgroundColor: Styles.surface,
         labelStyle: const TextStyle(color: Colors.white),
         showCheckmark: false,
-      )
+      ),
     );
   }
 

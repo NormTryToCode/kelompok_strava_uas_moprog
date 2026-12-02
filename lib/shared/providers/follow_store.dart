@@ -23,7 +23,7 @@ class PrefsFollowStore implements FollowStore {
   SharedPreferencesAsync? _cache;
 
   PrefsFollowStore({String Function()? userId})
-      : _userId = userId ?? resolveStorageUserId;
+    : _userId = userId ?? resolveStorageUserId;
 
   SharedPreferencesAsync get _prefs => _cache ??= SharedPreferencesAsync();
 
@@ -54,10 +54,10 @@ class FirestoreFollowStore implements FollowStore {
     FollowReadAll? readAll,
     FollowSaveDoc? saveDoc,
     String Function()? userId,
-  })  : _userId = userId ?? resolveStorageUserId,
-        _fallback = fallback ?? PrefsFollowStore(userId: userId),
-        _readAll = readAll,
-        _saveDoc = saveDoc;
+  }) : _userId = userId ?? resolveStorageUserId,
+       _fallback = fallback ?? PrefsFollowStore(userId: userId),
+       _readAll = readAll,
+       _saveDoc = saveDoc;
 
   @override
   Future<Set<String>> read() async {

@@ -70,8 +70,7 @@ void main() {
     expect(find.text('Invite Friends'), findsNothing);
   });
 
-  testWidgets('kueri yang cocok klub menampilkan bagian CLUBS',
-      (tester) async {
+  testWidgets('kueri yang cocok klub menampilkan bagian CLUBS', (tester) async {
     await tester.pumpWidget(_wrap());
 
     await tester.enterText(find.byType(TextField), 'swim');
@@ -81,8 +80,7 @@ void main() {
     expect(find.text('Bali Open Water Swimmers'), findsOneWidget);
   });
 
-  testWidgets('kueri tanpa kecocokan menampilkan pesan kosong',
-      (tester) async {
+  testWidgets('kueri tanpa kecocokan menampilkan pesan kosong', (tester) async {
     await tester.pumpWidget(_wrap());
 
     await tester.enterText(find.byType(TextField), 'zzz');
@@ -103,8 +101,9 @@ void main() {
     expect(container.read(searchHistoryProvider), ['dewi']);
   });
 
-  testWidgets('kolom fokus dan kosong menampilkan riwayat pencarian',
-      (tester) async {
+  testWidgets('kolom fokus dan kosong menampilkan riwayat pencarian', (
+    tester,
+  ) async {
     final container = _container(initial: ['dewi']);
 
     await tester.pumpWidget(_wrap(container: container));
@@ -119,8 +118,9 @@ void main() {
     expect(find.text('Invite Friends'), findsNothing);
   });
 
-  testWidgets('mengetuk item riwayat mengisi kolom dan menampilkan hasil',
-      (tester) async {
+  testWidgets('mengetuk item riwayat mengisi kolom dan menampilkan hasil', (
+    tester,
+  ) async {
     final container = _container(initial: ['dewi']);
 
     await tester.pumpWidget(_wrap(container: container));

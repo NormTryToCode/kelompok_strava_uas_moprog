@@ -57,10 +57,7 @@ class Step3ClubDetails extends StatelessWidget {
           ),
           const SizedBox(height: 28),
           Center(
-            child: ClubPhotoPicker(
-              imagePath: avatarPath,
-              onTap: onPickPhoto,
-            ),
+            child: ClubPhotoPicker(imagePath: avatarPath, onTap: onPickPhoto),
           ),
           const SizedBox(height: 28),
           TextFormField(

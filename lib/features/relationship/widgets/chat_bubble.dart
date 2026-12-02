@@ -35,18 +35,25 @@ class ChatBubble extends StatelessWidget {
             children: [
               Text(text, style: const TextStyle(color: Colors.white)),
               const SizedBox(height: 4),
-                            Align(
+              Align(
                 alignment: Alignment.centerRight,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       time,
-                      style: const TextStyle(color: Colors.white70, fontSize: 11),
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 11,
+                      ),
                     ),
                     if (pending) ...[
                       const SizedBox(width: 4),
-                      const Icon(Icons.schedule, size: 12, color: Colors.white70),
+                      const Icon(
+                        Icons.schedule,
+                        size: 12,
+                        color: Colors.white70,
+                      ),
                     ],
                   ],
                 ),

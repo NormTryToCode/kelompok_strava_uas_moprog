@@ -1,9 +1,9 @@
 class StatItem {
   final double todayKm;
   final double totalCalories;
-  final int heartRate;        
-  final double averagePace;   
-  final int activeMinutes;    
+  final int heartRate;
+  final double averagePace;
+  final int activeMinutes;
 
   const StatItem({
     required this.todayKm,
@@ -13,4 +13,3 @@ class StatItem {
     this.activeMinutes = 0,
   });
 }
-

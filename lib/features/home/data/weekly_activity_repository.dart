@@ -47,9 +47,9 @@ class FirestoreWeeklyActivityRepository implements WeeklyActivityStore {
     WeeklyReadByUser? readByUser,
     WeeklySaveDoc? saveDoc,
     SharedPreferencesAsync? prefs,
-  })  : _readByUser = readByUser ?? DatabaseService.instance.getWhere,
-        _saveDoc = saveDoc ?? DatabaseService.instance.save,
-        _prefsCache = prefs;
+  }) : _readByUser = readByUser ?? DatabaseService.instance.getWhere,
+       _saveDoc = saveDoc ?? DatabaseService.instance.save,
+       _prefsCache = prefs;
 
   SharedPreferencesAsync get _prefs => _prefsCache ??= SharedPreferencesAsync();
 
@@ -86,12 +86,7 @@ class FirestoreWeeklyActivityRepository implements WeeklyActivityStore {
   Future<void> saveWeek(WeeklyActivityData data) async {
     await _writeLocalCache(data);
     try {
-      await _saveDoc(
-        collectionName,
-        data.id,
-        data.toJson(),
-        merge: true,
-      );
+      await _saveDoc(collectionName, data.id, data.toJson(), merge: true);
     } catch (e) {
       debugPrint('WeeklyActivityRepository: Firestore save failed: $e');
     }
@@ -105,7 +100,8 @@ class FirestoreWeeklyActivityRepository implements WeeklyActivityStore {
     int calories = 0,
     int steps = 0,
   }) async {
-    final current = await fetchWeek(userId: userId, referenceDate: date) ??
+    final current =
+        await fetchWeek(userId: userId, referenceDate: date) ??
         WeeklyActivityData.empty(userId: userId, referenceDate: date);
     final updated = current.withAddedMetrics(
       date: date,
@@ -174,7 +170,8 @@ class MemoryWeeklyActivityRepository implements WeeklyActivityStore {
     int calories = 0,
     int steps = 0,
   }) async {
-    final current = await fetchWeek(userId: userId, referenceDate: date) ??
+    final current =
+        await fetchWeek(userId: userId, referenceDate: date) ??
         WeeklyActivityData.empty(userId: userId, referenceDate: date);
     final updated = current.withAddedMetrics(
       date: date,

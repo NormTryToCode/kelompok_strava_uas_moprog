@@ -14,24 +14,23 @@ class PlaceSpot {
     required this.type,
     required this.position,
   });
-  
-  Map<String, dynamic> toJson() => {
-      'id': id,
-      'name': name,
-      'type': type.name,
-      'lat': position.latitude,
-      'lng': position.longitude,
-    };
 
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'type': type.name,
+    'lat': position.latitude,
+    'lng': position.longitude,
+  };
 
   factory PlaceSpot.fromJson(Map<String, dynamic> json) => PlaceSpot(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        type: SpotType.values.byName(json['type'] as String),
-        position: LatLng(
-          (json['lat'] as num).toDouble(),
-          (json['lng'] as num).toDouble(),
-        ),
+    id: json['id'] as String,
+    name: json['name'] as String,
+    type: SpotType.values.byName(json['type'] as String),
+    position: LatLng(
+      (json['lat'] as num).toDouble(),
+      (json['lng'] as num).toDouble(),
+    ),
   );
   static PlaceSpot? fromOverpass(Map<String, dynamic> e) {
     final tags = (e['tags'] as Map<String, dynamic>?) ?? {};
@@ -48,11 +47,10 @@ class PlaceSpot {
       tags['cycleway:right'],
       tags['cycleway:left'],
       tags['cycleway:both'],
-    ].any(
-      (value) => supportedCyclewayValues.contains(value),
-    );
+    ].any((value) => supportedCyclewayValues.contains(value));
 
-    final isBike = tags['highway'] == 'cycleway' ||
+    final isBike =
+        tags['highway'] == 'cycleway' ||
         tags['route'] == 'bicycle' ||
         hasCycleway;
     final leisure = tags['leisure'];

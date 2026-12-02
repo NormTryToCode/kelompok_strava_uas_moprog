@@ -47,10 +47,14 @@ class OverpassSpotService {
     }
   }
 
-  Future<List<PlaceSpot>> fetchNearby(LatLng center, {int radius = 8000}) async {
+  Future<List<PlaceSpot>> fetchNearby(
+    LatLng center, {
+    int radius = 8000,
+  }) async {
     final lat = center.latitude;
     final lng = center.longitude;
-    final query = '''
+    final query =
+        '''
 [out:json][timeout:25];
 (
   nwr(around:$radius,$lat,$lng)["leisure"~"^(park|track)\$"]["name"];

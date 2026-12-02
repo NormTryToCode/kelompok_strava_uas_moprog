@@ -73,7 +73,9 @@ class WeeklyActivitySeeder {
     if (existing != null) return existing;
 
     final seeded = buildDummyWeek(userId: userId, referenceDate: refDate);
-    debugPrint('[WeeklyActivitySeeder] Seeding weekly_activities/${seeded.id}...');
+    debugPrint(
+      '[WeeklyActivitySeeder] Seeding weekly_activities/${seeded.id}...',
+    );
     await repository.saveWeek(seeded);
     return seeded;
   }

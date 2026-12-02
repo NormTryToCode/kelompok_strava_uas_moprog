@@ -17,8 +17,9 @@ class AdvancedOptionsSection extends StatelessWidget {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
-        final distanceError =
-            controller.showErrors ? controller.distanceError : null;
+        final distanceError = controller.showErrors
+            ? controller.distanceError
+            : null;
         final surface = controller.surface;
 
         return EventFormSection(
@@ -38,8 +39,9 @@ class AdvancedOptionsSection extends StatelessWidget {
                     flex: 3,
                     child: TextFormField(
                       initialValue: controller.distance,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       inputFormatters: [
                         decimalFormatter(integerDigits: 5, fractionDigits: 2),
                       ],
@@ -67,8 +69,9 @@ class AdvancedOptionsSection extends StatelessWidget {
                           labelOf: (u) => u.label,
                         );
                         if (picked != null) {
-                          controller
-                              .update(() => controller.distanceUnit = picked);
+                          controller.update(
+                            () => controller.distanceUnit = picked,
+                          );
                         }
                       },
                     ),

@@ -126,4 +126,3 @@ class ClubEventsSection extends ConsumerWidget {
     );
   }
 }
-

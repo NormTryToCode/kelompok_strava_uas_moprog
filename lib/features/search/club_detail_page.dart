@@ -36,8 +36,7 @@ class SearchClubDetailPage extends ConsumerWidget {
     if (path == null || path.isEmpty) {
       return _buildInitialsAvatar();
     }
-    final isNetwork =
-        path.startsWith('http://') || path.startsWith('https://');
+    final isNetwork = path.startsWith('http://') || path.startsWith('https://');
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: isNetwork
@@ -156,8 +155,9 @@ class SearchClubDetailPage extends ConsumerWidget {
               child: FilledButton(
                 onPressed: () => _toggleJoin(ref),
                 style: FilledButton.styleFrom(
-                  backgroundColor:
-                      isJoined ? Styles.surfaceElevated : Styles.primary,
+                  backgroundColor: isJoined
+                      ? Styles.surfaceElevated
+                      : Styles.primary,
                   foregroundColor: Styles.textPrimary,
                   shape: const StadiumBorder(),
                 ),

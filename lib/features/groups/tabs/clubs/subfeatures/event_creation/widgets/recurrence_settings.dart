@@ -56,8 +56,8 @@ class RecurrenceSettings extends StatelessWidget {
 
     final repeatsOn = controller.monthly
         ? (controller.monthlyByWeekday
-            ? '${ordinal(nth)} ${weekdayName(date.weekday)}'
-            : 'Day ${date.day}')
+              ? '${ordinal(nth)} ${weekdayName(date.weekday)}'
+              : 'Day ${date.day}')
         : weekdayName(date.weekday);
 
     return Column(

@@ -47,8 +47,9 @@ void main() {
     expect(find.byType(SettingsPage), findsOneWidget);
   });
 
-  testWidgets('tombol Log Manual Activity membuka ManualActivityPage',
-      (tester) async {
+  testWidgets('tombol Log Manual Activity membuka ManualActivityPage', (
+    tester,
+  ) async {
     await tester.pumpWidget(_wrap());
 
     await tester.tap(find.text('Log Manual Activity'));

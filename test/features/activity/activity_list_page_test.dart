@@ -34,8 +34,9 @@ Widget _wrap(ProviderContainer container) {
 }
 
 void main() {
-  testWidgets('menampilkan keadaan kosong saat belum ada aktivitas',
-      (tester) async {
+  testWidgets('menampilkan keadaan kosong saat belum ada aktivitas', (
+    tester,
+  ) async {
     final container = _container();
 
     await tester.pumpWidget(_wrap(container));
@@ -45,10 +46,13 @@ void main() {
     expect(find.text('Log Activity'), findsOneWidget);
   });
 
-  testWidgets('menampilkan daftar aktivitas dan ringkasan jarak dalam km',
-      (tester) async {
+  testWidgets('menampilkan daftar aktivitas dan ringkasan jarak dalam km', (
+    tester,
+  ) async {
     final container = _container();
-    await container.read(activityProvider.notifier).add(
+    await container
+        .read(activityProvider.notifier)
+        .add(
           ManualActivity(
             id: 'a1',
             title: 'Morning Run',
@@ -68,13 +72,16 @@ void main() {
     expect(find.text('5 km'), findsNWidgets(2));
   });
 
-  testWidgets('menyesuaikan satuan jarak ke miles dari settingsProvider',
-      (tester) async {
+  testWidgets('menyesuaikan satuan jarak ke miles dari settingsProvider', (
+    tester,
+  ) async {
     final settingsStore = MemorySettingsStore();
     await settingsStore.writeString(SettingsNotifier.unitKey, 'miles');
     final container = _container(settingsStore: settingsStore);
 
-    await container.read(activityProvider.notifier).add(
+    await container
+        .read(activityProvider.notifier)
+        .add(
           ManualActivity(
             id: 'a1',
             title: 'Evening Ride',
@@ -91,10 +98,13 @@ void main() {
     expect(find.text('6.21 mi'), findsNWidgets(2));
   });
 
-  testWidgets('mengetuk ikon hapus menghapus aktivitas dari daftar',
-      (tester) async {
+  testWidgets('mengetuk ikon hapus menghapus aktivitas dari daftar', (
+    tester,
+  ) async {
     final container = _container();
-    await container.read(activityProvider.notifier).add(
+    await container
+        .read(activityProvider.notifier)
+        .add(
           ManualActivity(
             id: 'a1',
             title: 'Tempo Run',
@@ -114,8 +124,9 @@ void main() {
     expect(container.read(activityProvider).count, 0);
     expect(find.text('No activities yet'), findsOneWidget);
   });
-  testWidgets('filter jenis olahraga menyaring daftar dan total jarak',
-      (tester) async {
+  testWidgets('filter jenis olahraga menyaring daftar dan total jarak', (
+    tester,
+  ) async {
     final container = _container();
     final notifier = container.read(activityProvider.notifier);
     await notifier.add(
@@ -150,10 +161,13 @@ void main() {
     expect(find.text('20 km'), findsNWidgets(2));
   });
 
-  testWidgets('Undo pada snackbar mengembalikan aktivitas yang dihapus',
-      (tester) async {
+  testWidgets('Undo pada snackbar mengembalikan aktivitas yang dihapus', (
+    tester,
+  ) async {
     final container = _container();
-    await container.read(activityProvider.notifier).add(
+    await container
+        .read(activityProvider.notifier)
+        .add(
           ManualActivity(
             id: 'a1',
             title: 'Tempo Run',
@@ -177,31 +191,38 @@ void main() {
     expect(find.text('Tempo Run'), findsOneWidget);
   });
 
-  testWidgets('mengetuk kartu aktivitas membuka mode edit dan memperbarui data',
-      (tester) async {
-    final container = _container();
-    await container.read(activityProvider.notifier).add(
-          ManualActivity(
-            id: 'a1',
-            title: 'Old Title',
-            type: ActivityType.run,
-            date: DateTime(2026, 11, 20),
-            duration: const Duration(minutes: 30),
-            distanceKm: 5,
-          ),
-        );
+  testWidgets(
+    'mengetuk kartu aktivitas membuka mode edit dan memperbarui data',
+    (tester) async {
+      final container = _container();
+      await container
+          .read(activityProvider.notifier)
+          .add(
+            ManualActivity(
+              id: 'a1',
+              title: 'Old Title',
+              type: ActivityType.run,
+              date: DateTime(2026, 11, 20),
+              duration: const Duration(minutes: 30),
+              distanceKm: 5,
+            ),
+          );
 
-    await tester.pumpWidget(_wrap(container));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(_wrap(container));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Old Title'));
-    await tester.pumpAndSettle();
-    expect(find.text('Edit Activity'), findsOneWidget);
+      await tester.tap(find.text('Old Title'));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit Activity'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextFormField).at(0), 'Updated Run');
-    await tester.tap(find.text('Update'));
-    await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).at(0), 'Updated Run');
+      await tester.tap(find.text('Update'));
+      await tester.pumpAndSettle();
 
-    expect(container.read(activityProvider).items.single.title, 'Updated Run');
-  });
+      expect(
+        container.read(activityProvider).items.single.title,
+        'Updated Run',
+      );
+    },
+  );
 }

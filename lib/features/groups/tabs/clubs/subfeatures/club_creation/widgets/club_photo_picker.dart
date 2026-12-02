@@ -6,11 +6,7 @@ class ClubPhotoPicker extends StatelessWidget {
   final String? imagePath;
   final VoidCallback onTap;
 
-  const ClubPhotoPicker({
-    super.key,
-    required this.onTap,
-    this.imagePath,
-  });
+  const ClubPhotoPicker({super.key, required this.onTap, this.imagePath});
 
   @override
   Widget build(BuildContext context) {
@@ -80,11 +76,7 @@ class _Placeholder extends StatelessWidget {
     return const Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
-          Icons.add_a_photo_outlined,
-          size: 30,
-          color: Styles.teal,
-        ),
+        Icon(Icons.add_a_photo_outlined, size: 30, color: Styles.teal),
         SizedBox(height: 6),
         Text(
           'Add photo',

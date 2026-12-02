@@ -21,12 +21,11 @@ class _ContactsTabState extends ConsumerState<ContactsTab> {
   @override
   Widget build(BuildContext context) {
     if (!_allowed) {
-      return _PermissionPrompt(
-        onAllow: () => setState(() => _allowed = true),
-      );
+      return _PermissionPrompt(onAllow: () => setState(() => _allowed = true));
     }
 
-    final list = widget.contacts ??
+    final list =
+        widget.contacts ??
         ref
             .watch(searchPeopleProvider)
             .map(
@@ -72,8 +71,9 @@ class _ContactsTabState extends ConsumerState<ContactsTab> {
             style: const TextStyle(color: Styles.textSecondary),
           ),
           trailing: OutlinedButton(
-            onPressed:
-                invited ? null : () => setState(() => _invited.add(contact.id)),
+            onPressed: invited
+                ? null
+                : () => setState(() => _invited.add(contact.id)),
             style: OutlinedButton.styleFrom(
               foregroundColor: Styles.primaryLight,
               disabledForegroundColor: Colors.white38,

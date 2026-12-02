@@ -29,8 +29,9 @@ class RacesNotifier extends AsyncNotifier<List<Race>> {
 
   Future<void> addRace(Race race) async {
     final uid = _currentUid;
-    final defaultTierId =
-        race.distanceTiers.isNotEmpty ? race.distanceTiers.first.id : 'open';
+    final defaultTierId = race.distanceTiers.isNotEmpty
+        ? race.distanceTiers.first.id
+        : 'open';
     final nextRegs = Map<String, String>.of(race.registrations);
     if (uid != null && uid.isNotEmpty) {
       nextRegs[uid] = defaultTierId;
@@ -67,11 +68,13 @@ class RacesNotifier extends AsyncNotifier<List<Race>> {
             isRegistered: false,
             clearSelectedTier: true,
             registrations: nextRegs,
-            registeredCount:
-                race.registeredCount > 0 ? race.registeredCount - 1 : 0,
+            registeredCount: race.registeredCount > 0
+                ? race.registeredCount - 1
+                : 0,
           );
         } else {
-          final chosen = tierId ??
+          final chosen =
+              tierId ??
               (race.distanceTiers.isNotEmpty
                   ? race.distanceTiers.first.id
                   : 'open');

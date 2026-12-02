@@ -4,17 +4,17 @@ class UserModel {
   final String uid;
   final String email;
   final String firstName;
-  final String? lastName; 
+  final String? lastName;
   final String? photoUrl;
-  final String? city; 
-  final String? country; 
-  final String? primarySport; 
-  final String? bio; 
-  final Timestamp? birthDate; 
-  final String? gender; 
-  final double? weightKg; 
-  final String authProvider; 
-  final String role; 
+  final String? city;
+  final String? country;
+  final String? primarySport;
+  final String? bio;
+  final Timestamp? birthDate;
+  final String? gender;
+  final double? weightKg;
+  final String authProvider;
+  final String role;
   final double totalDistanceMeters;
   final int totalActivitiesCount;
   final int followersCount;
@@ -79,7 +79,8 @@ class UserModel {
       weightKg: (map['weightKg'] as num?)?.toDouble(),
       authProvider: map['authProvider'] as String? ?? 'email',
       role: map['role'] as String? ?? 'user',
-      totalDistanceMeters: (map['totalDistanceMeters'] as num?)?.toDouble() ?? 0.0,
+      totalDistanceMeters:
+          (map['totalDistanceMeters'] as num?)?.toDouble() ?? 0.0,
       totalActivitiesCount: (map['totalActivitiesCount'] as num?)?.toInt() ?? 0,
       followersCount: (map['followersCount'] as num?)?.toInt() ?? 0,
       followingCount: (map['followingCount'] as num?)?.toInt() ?? 0,
@@ -171,8 +172,9 @@ class UserModel {
       donator: donator ?? this.donator,
       streak: streak ?? this.streak,
       weeklyStreak: weeklyStreak ?? this.weeklyStreak,
-      lastStreakDate:
-          clearLastStreakDate ? null : (lastStreakDate ?? this.lastStreakDate),
+      lastStreakDate: clearLastStreakDate
+          ? null
+          : (lastStreakDate ?? this.lastStreakDate),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -180,8 +182,11 @@ class UserModel {
   }
 
   static CollectionReference<UserModel> collection(FirebaseFirestore db) {
-    return db.collection('athlete_profiles').withConverter<UserModel>(
-          fromFirestore: (snap, _) => UserModel.fromMap(snap.data() ?? {}, snap.id),
+    return db
+        .collection('athlete_profiles')
+        .withConverter<UserModel>(
+          fromFirestore: (snap, _) =>
+              UserModel.fromMap(snap.data() ?? {}, snap.id),
           toFirestore: (model, _) => model.toMap(),
         );
   }

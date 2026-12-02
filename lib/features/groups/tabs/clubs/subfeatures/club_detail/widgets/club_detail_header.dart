@@ -25,10 +25,7 @@ class ClubDetailHeader extends StatelessWidget {
 
     return Stack(
       children: [
-        if (hasCover)
-          Positioned.fill(
-            child: ClubImage(path: coverPath),
-          ),
+        if (hasCover) Positioned.fill(child: ClubImage(path: coverPath)),
         Container(
           width: double.infinity,
           padding: EdgeInsets.fromLTRB(20, top + 8, 20, 24),
@@ -42,12 +39,14 @@ class ClubDetailHeader extends StatelessWidget {
                       Styles.canvas.withValues(alpha: 0.84),
                       Styles.canvas,
                     ]
-                  : const [Styles.surfaceElevated, Styles.surface, Styles.canvas],
+                  : const [
+                      Styles.surfaceElevated,
+                      Styles.surface,
+                      Styles.canvas,
+                    ],
               stops: const [0.0, 0.58, 1.0],
             ),
-            border: const Border(
-              bottom: BorderSide(color: Styles.divider),
-            ),
+            border: const Border(bottom: BorderSide(color: Styles.divider)),
           ),
           child: Column(
             children: [
@@ -63,11 +62,7 @@ class ClubDetailHeader extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 10),
-              ClubAvatar(
-                club: club,
-                size: 92,
-                ringColor: Styles.borderStrong,
-              ),
+              ClubAvatar(club: club, size: 92, ringColor: Styles.borderStrong),
               const SizedBox(height: 14),
               Text(
                 club.name,
@@ -125,9 +120,7 @@ class _RoundButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Styles.surface.withValues(alpha: 0.78),
-      shape: const CircleBorder(
-        side: BorderSide(color: Styles.borderStrong),
-      ),
+      shape: const CircleBorder(side: BorderSide(color: Styles.borderStrong)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         customBorder: const CircleBorder(),

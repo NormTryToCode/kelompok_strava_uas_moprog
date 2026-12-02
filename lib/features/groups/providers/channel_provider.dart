@@ -6,7 +6,8 @@ final channelRepositoryProvider = Provider<ChannelRepository>((ref) {
   return ChannelRepository();
 });
 
-class ClubChannelsNotifier extends FamilyAsyncNotifier<List<ClubChannel>, String> {
+class ClubChannelsNotifier
+    extends FamilyAsyncNotifier<List<ClubChannel>, String> {
   ChannelRepository get _repository => ref.read(channelRepositoryProvider);
 
   @override
@@ -91,6 +92,8 @@ class ClubChannelsNotifier extends FamilyAsyncNotifier<List<ClubChannel>, String
 }
 
 final clubChannelsProvider =
-    AsyncNotifierProvider.family<ClubChannelsNotifier, List<ClubChannel>, String>(
-  ClubChannelsNotifier.new,
-);
+    AsyncNotifierProvider.family<
+      ClubChannelsNotifier,
+      List<ClubChannel>,
+      String
+    >(ClubChannelsNotifier.new);

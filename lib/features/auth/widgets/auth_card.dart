@@ -4,10 +4,7 @@ import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 class AuthCard extends StatelessWidget {
   final Widget child;
 
-  const AuthCard({
-    super.key,
-    required this.child,
-  });
+  const AuthCard({super.key, required this.child});
 
   @override
   Widget build(BuildContext context) {

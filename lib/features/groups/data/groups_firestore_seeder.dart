@@ -60,10 +60,7 @@ class GroupsFirestoreSeeder {
 
     if (needsClubs) {
       for (final club in buildDummyGroupClubs()) {
-        batch.set(
-          _firestore.collection(_clubsCol).doc(club.id),
-          club.toJson(),
-        );
+        batch.set(_firestore.collection(_clubsCol).doc(club.id), club.toJson());
       }
     }
 
@@ -78,10 +75,7 @@ class GroupsFirestoreSeeder {
 
     if (needsRaces) {
       for (final race in buildDummyRaces()) {
-        batch.set(
-          _firestore.collection(_racesCol).doc(race.id),
-          race.toJson(),
-        );
+        batch.set(_firestore.collection(_racesCol).doc(race.id), race.toJson());
       }
     }
 

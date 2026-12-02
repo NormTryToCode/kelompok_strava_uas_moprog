@@ -37,4 +37,3 @@ class UpgradePill extends StatelessWidget {
     );
   }
 }
-

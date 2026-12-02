@@ -4,7 +4,9 @@ import 'package:kelompok_strava_uas_moprog/features/groups/models/challenge_mode
 
 String formatChallengeTarget(Challenge challenge) {
   final v = challenge.targetValue;
-  final numText = v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+  final numText = v == v.roundToDouble()
+      ? v.toStringAsFixed(0)
+      : v.toStringAsFixed(1);
   switch (challenge.metric) {
     case ChallengeMetric.distanceKm:
       return '$numText km';
@@ -57,10 +59,7 @@ class ChallengeBadgeEmblem extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            accent.withValues(alpha: 0.92),
-            Styles.surfaceHighlight,
-          ],
+          colors: [accent.withValues(alpha: 0.92), Styles.surfaceHighlight],
         ),
         borderRadius: BorderRadius.circular(size * 0.28),
         border: Border.all(

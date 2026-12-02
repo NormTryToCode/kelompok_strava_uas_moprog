@@ -47,8 +47,7 @@ class ClubTile extends StatelessWidget {
   Widget _buildAvatar() {
     final path = club.avatarPath?.trim();
     if (path == null || path.isEmpty) return _initialsBox();
-    final isNetwork =
-        path.startsWith('http://') || path.startsWith('https://');
+    final isNetwork = path.startsWith('http://') || path.startsWith('https://');
     return ClipRRect(
       borderRadius: BorderRadius.circular(10),
       child: isNetwork

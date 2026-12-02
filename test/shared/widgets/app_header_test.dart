@@ -74,9 +74,7 @@ void main() {
 
     await tester.pumpWidget(
       _wrap(
-        AppHeader(
-          actions: [AddMenuButton(onSelected: (a) => selected = a)],
-        ),
+        AppHeader(actions: [AddMenuButton(onSelected: (a) => selected = a)]),
       ),
     );
 

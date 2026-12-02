@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+
 import 'dart:async';
 
 class MessageInput extends StatefulWidget {
   final Future<void> Function(String) onSend;
   const MessageInput({super.key, required this.onSend});
-  
+
   @override
   State<MessageInput> createState() => _MessageInputState();
 }
@@ -43,6 +44,7 @@ class _MessageInputState extends State<MessageInput> {
       if (mounted) setState(() => _sending = false);
     }
   }
+
   @override
   void dispose() {
     _controller.dispose();
@@ -77,7 +79,6 @@ class _MessageInputState extends State<MessageInput> {
                     borderSide: BorderSide.none,
                   ),
                 ),
-                
               ),
             ),
             IconButton(
@@ -85,14 +86,9 @@ class _MessageInputState extends State<MessageInput> {
                   ? const SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                      ),
+                      child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Icon(
-                      Icons.send,
-                      color: Styles.accent,
-                    ),
+                  : const Icon(Icons.send, color: Styles.accent),
               onPressed: _sending ? null : _submit,
             ),
           ],

@@ -10,4 +10,3 @@ class RegisterPage extends StatelessWidget {
     return const AuthScaffold(child: RegisterForm());
   }
 }
-

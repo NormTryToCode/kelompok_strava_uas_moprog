@@ -100,7 +100,8 @@ class ClubsNotifier extends AsyncNotifier<List<Club>> {
     final uid = _currentUid;
     if (uid == null) return;
 
-    final current = state.valueOrNull ?? await _repository.getClubs(currentUid: uid);
+    final current =
+        state.valueOrNull ?? await _repository.getClubs(currentUid: uid);
     final match = current.where((c) => c.id == clubId);
     if (match.isEmpty) return;
 
@@ -108,7 +109,9 @@ class ClubsNotifier extends AsyncNotifier<List<Club>> {
     final nextMembers = club.memberIds.contains(uid)
         ? club.memberIds
         : [...club.memberIds, uid];
-    final nextPending = club.pendingRequestIds.where((id) => id != uid).toList();
+    final nextPending = club.pendingRequestIds
+        .where((id) => id != uid)
+        .toList();
 
     await updateClub(
       club.copyWith(

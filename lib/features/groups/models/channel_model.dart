@@ -1,30 +1,15 @@
 import 'package:flutter/material.dart';
 
 enum ChannelCategory {
-  discussion(
-    label: 'Discussion',
-    icon: Icons.forum_outlined,
-  ),
-  announcement(
-    label: 'Announcement',
-    icon: Icons.campaign_outlined,
-  ),
-  routes(
-    label: 'Routes & Pace',
-    icon: Icons.alt_route,
-  ),
-  events(
-    label: 'Events',
-    icon: Icons.event_outlined,
-  );
+  discussion(label: 'Discussion', icon: Icons.forum_outlined),
+  announcement(label: 'Announcement', icon: Icons.campaign_outlined),
+  routes(label: 'Routes & Pace', icon: Icons.alt_route),
+  events(label: 'Events', icon: Icons.event_outlined);
 
   final String label;
   final IconData icon;
 
-  const ChannelCategory({
-    required this.label,
-    required this.icon,
-  });
+  const ChannelCategory({required this.label, required this.icon});
 }
 
 enum ChannelMembership {
@@ -89,20 +74,20 @@ class ChannelMessage {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'senderName': senderName,
-        'content': content,
-        'sentAt': sentAt.toIso8601String(),
-        'isCurrentUser': isCurrentUser,
-      };
+    'id': id,
+    'senderName': senderName,
+    'content': content,
+    'sentAt': sentAt.toIso8601String(),
+    'isCurrentUser': isCurrentUser,
+  };
 
   factory ChannelMessage.fromJson(Map<String, dynamic> json) {
     return ChannelMessage(
       id: json['id'] as String? ?? '',
       senderName: json['senderName'] as String? ?? 'Member',
       content: json['content'] as String? ?? '',
-      sentAt: DateTime.tryParse(json['sentAt'] as String? ?? '') ??
-          DateTime.now(),
+      sentAt:
+          DateTime.tryParse(json['sentAt'] as String? ?? '') ?? DateTime.now(),
       isCurrentUser: json['isCurrentUser'] as bool? ?? false,
     );
   }
@@ -180,18 +165,18 @@ class ClubChannel {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'clubId': clubId,
-        'name': name,
-        'description': description,
-        'category': category.name,
-        'membership': membership.name,
-        'postPermission': postPermission.name,
-        'isDefault': isDefault,
-        'unreadCount': unreadCount,
-        'createdAt': createdAt.toIso8601String(),
-        'messages': messages.map((m) => m.toJson()).toList(),
-      };
+    'id': id,
+    'clubId': clubId,
+    'name': name,
+    'description': description,
+    'category': category.name,
+    'membership': membership.name,
+    'postPermission': postPermission.name,
+    'isDefault': isDefault,
+    'unreadCount': unreadCount,
+    'createdAt': createdAt.toIso8601String(),
+    'messages': messages.map((m) => m.toJson()).toList(),
+  };
 
   factory ClubChannel.fromJson(Map<String, dynamic> json) {
     final rawMessages = json['messages'];
@@ -215,12 +200,13 @@ class ClubChannel {
       ),
       isDefault: json['isDefault'] as bool? ?? false,
       unreadCount: (json['unreadCount'] as num?)?.toInt() ?? 0,
-      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+      createdAt:
+          DateTime.tryParse(json['createdAt'] as String? ?? '') ??
           DateTime.now(),
-          messages: [
-            if (rawMessages is List)
-              for (final item in rawMessages)
-                if (item is Map<String, dynamic>) ChannelMessage.fromJson(item),
+      messages: [
+        if (rawMessages is List)
+          for (final item in rawMessages)
+            if (item is Map<String, dynamic>) ChannelMessage.fromJson(item),
       ],
     );
   }

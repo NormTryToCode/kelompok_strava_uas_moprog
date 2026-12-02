@@ -98,11 +98,7 @@ class WeeklyActivityNotifier extends Notifier<WeeklyActivityState> {
         referenceDate: referenceDate,
       );
       if (_isDisposed || generation != _generation) return;
-      state = WeeklyActivityState(
-        week: week,
-        isLoading: false,
-        isLoaded: true,
-      );
+      state = WeeklyActivityState(week: week, isLoading: false, isLoaded: true);
     } catch (e) {
       if (_isDisposed || generation != _generation) return;
       state = WeeklyActivityState(
@@ -161,15 +157,11 @@ class WeeklyActivityNotifier extends Notifier<WeeklyActivityState> {
       referenceDate: ref.read(weeklyActivityReferenceDateProvider),
     );
     if (_isDisposed) return;
-    state = WeeklyActivityState(
-      week: seeded,
-      isLoading: false,
-      isLoaded: true,
-    );
+    state = WeeklyActivityState(week: seeded, isLoading: false, isLoaded: true);
   }
 }
 
 final weeklyActivityProvider =
     NotifierProvider<WeeklyActivityNotifier, WeeklyActivityState>(
-  WeeklyActivityNotifier.new,
-);
+      WeeklyActivityNotifier.new,
+    );

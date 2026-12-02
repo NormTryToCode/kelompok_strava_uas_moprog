@@ -43,7 +43,9 @@ class _InboxPageState extends State<InboxPage> {
     String two(int n) => n.toString().padLeft(2, '0');
     final sameDay =
         t.year == now.year && t.month == now.month && t.day == now.day;
-    return sameDay ? '${two(t.hour)}:${two(t.minute)}' : '${two(t.day)}/${two(t.month)}';
+    return sameDay
+        ? '${two(t.hour)}:${two(t.minute)}'
+        : '${two(t.day)}/${two(t.month)}';
   }
 
   @override
@@ -118,8 +120,10 @@ class _InboxPageState extends State<InboxPage> {
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) =>
-                              ConversationPage(peerUid: peerUid, peerName: name),
+                          builder: (_) => ConversationPage(
+                            peerUid: peerUid,
+                            peerName: name,
+                          ),
                         ),
                       ),
                     );

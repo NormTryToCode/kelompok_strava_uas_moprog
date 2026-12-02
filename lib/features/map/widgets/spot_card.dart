@@ -34,7 +34,11 @@ class SpotCard extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              SizedBox(width: 36, height: 36, child: SpotMarker(type: spot.type)),
+              SizedBox(
+                width: 36,
+                height: 36,
+                child: SpotMarker(type: spot.type),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

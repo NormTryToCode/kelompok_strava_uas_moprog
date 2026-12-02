@@ -51,4 +51,3 @@ class NotificationPreferencesPage extends ConsumerWidget {
     );
   }
 }
-

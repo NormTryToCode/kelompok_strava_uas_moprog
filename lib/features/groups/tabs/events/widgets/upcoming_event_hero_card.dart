@@ -58,8 +58,9 @@ class UpcomingEventHeroCard extends ConsumerWidget {
             detail: event.location?.detail,
           );
 
-    final photoAsync =
-        query == null ? null : ref.watch(locationPhotoProvider(query));
+    final photoAsync = query == null
+        ? null
+        : ref.watch(locationPhotoProvider(query));
     final photoUrl = photoAsync?.valueOrNull;
     final distanceText = _formatDistance();
 
@@ -131,10 +132,7 @@ class UpcomingEventHeroCard extends ConsumerWidget {
                                 end: Alignment.centerRight,
                               ),
                               borderRadius: BorderRadius.circular(20),
-                              boxShadow: Styles.glow(
-                                intensity: 0.35,
-                                blur: 12,
-                              ),
+                              boxShadow: Styles.glow(intensity: 0.35, blur: 12),
                             ),
                             child: const Row(
                               mainAxisSize: MainAxisSize.min,
@@ -190,8 +188,9 @@ class UpcomingEventHeroCard extends ConsumerWidget {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: Styles.surfaceHighlight
-                                  .withValues(alpha: 0.9),
+                              color: Styles.surfaceHighlight.withValues(
+                                alpha: 0.9,
+                              ),
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(color: Styles.borderStrong),
                             ),

@@ -356,4 +356,3 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
     );
   }
 }
-

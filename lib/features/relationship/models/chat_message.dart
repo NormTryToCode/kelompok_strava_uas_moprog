@@ -16,15 +16,15 @@ class ChatMessage {
   bool isMine(String myUid) => senderUid == myUid;
 
   factory ChatMessage.fromJson(Map<String, dynamic> json) => ChatMessage(
-        id: json['id'] as String,
-        senderUid: json['senderUid'] as String,
-        text: json['text'] as String,
-        sentAt: DateTime.parse(json['sentAt'] as String),
-      );
+    id: json['id'] as String,
+    senderUid: json['senderUid'] as String,
+    text: json['text'] as String,
+    sentAt: DateTime.parse(json['sentAt'] as String),
+  );
 
   Map<String, dynamic> toJson() => {
-        'senderUid': senderUid,
-        'text': text,
-        'sentAt': sentAt.toIso8601String(),
-      };
+    'senderUid': senderUid,
+    'text': text,
+    'sentAt': sentAt.toIso8601String(),
+  };
 }

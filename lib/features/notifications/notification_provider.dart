@@ -33,7 +33,8 @@ class NotificationsNotifier extends Notifier<List<NotificationItem>> {
     required String body,
     NotificationPref? preference,
   }) {
-    if (preference != null && !ref.read(settingsProvider).isEnabled(preference)) {
+    if (preference != null &&
+        !ref.read(settingsProvider).isEnabled(preference)) {
       return;
     }
     final item = NotificationItem(
@@ -98,8 +99,9 @@ class NotificationsNotifier extends Notifier<List<NotificationItem>> {
 
   void restore(NotificationItem item, int index) {
     if (state.any((e) => e.id == item.id)) return;
-    final position =
-        index < 0 ? 0 : (index > state.length ? state.length : index);
+    final position = index < 0
+        ? 0
+        : (index > state.length ? state.length : index);
     state = [...state.sublist(0, position), item, ...state.sublist(position)];
     unawaited(_persist(state));
   }
@@ -115,8 +117,8 @@ class NotificationsNotifier extends Notifier<List<NotificationItem>> {
 
 final notificationsProvider =
     NotifierProvider<NotificationsNotifier, List<NotificationItem>>(
-  NotificationsNotifier.new,
-);
+      NotificationsNotifier.new,
+    );
 
 final pendingClubInvitesProvider = Provider<List<ClubInvite>>((ref) {
   try {
@@ -128,8 +130,10 @@ final pendingClubInvitesProvider = Provider<List<ClubInvite>>((ref) {
 });
 
 final unreadCountProvider = Provider<int>((ref) {
-  final unreadItems =
-      ref.watch(notificationsProvider).where((item) => !item.isRead).length;
+  final unreadItems = ref
+      .watch(notificationsProvider)
+      .where((item) => !item.isRead)
+      .length;
   final pendingInvites = ref.watch(pendingClubInvitesProvider).length;
   return unreadItems + pendingInvites;
 });

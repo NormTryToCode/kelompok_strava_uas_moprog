@@ -52,9 +52,7 @@ void main() {
   });
 
   testWidgets('menampilkan keadaan kosong bila tidak ada klub', (tester) async {
-    await tester.pumpWidget(
-      _wrap(const SearchClubsTab(clubs: <SearchClub>[])),
-    );
+    await tester.pumpWidget(_wrap(const SearchClubsTab(clubs: <SearchClub>[])));
 
     expect(find.text('No clubs found'), findsOneWidget);
   });
@@ -79,8 +77,9 @@ void main() {
     expect(find.text('Jakarta Sunrise Runners'), findsNothing);
   });
 
-  testWidgets('kata kunci tanpa hasil menampilkan keadaan kosong',
-      (tester) async {
+  testWidgets('kata kunci tanpa hasil menampilkan keadaan kosong', (
+    tester,
+  ) async {
     await tester.pumpWidget(_wrap(const SearchClubsTab(clubs: _fixtureClubs)));
 
     await tester.enterText(find.byType(TextField), 'zzz');
@@ -89,8 +88,9 @@ void main() {
     expect(find.text('No clubs found'), findsOneWidget);
   });
 
-  testWidgets('filter jenis olahraga menyaring daftar dan mengubah label',
-      (tester) async {
+  testWidgets('filter jenis olahraga menyaring daftar dan mengubah label', (
+    tester,
+  ) async {
     await tester.pumpWidget(_wrap(const SearchClubsTab(clubs: _fixtureClubs)));
 
     await tester.tap(find.text('Sport type'));
@@ -104,8 +104,9 @@ void main() {
     expect(find.text('Sport type'), findsNothing);
   });
 
-  testWidgets('filter lokasi menyaring daftar berdasarkan kota',
-      (tester) async {
+  testWidgets('filter lokasi menyaring daftar berdasarkan kota', (
+    tester,
+  ) async {
     await tester.pumpWidget(_wrap(const SearchClubsTab(clubs: _fixtureClubs)));
 
     await tester.tap(find.text('Location'));

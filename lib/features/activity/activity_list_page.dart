@@ -60,9 +60,9 @@ class _ActivityListPageState extends ConsumerState<ActivityListPage> {
   }
 
   void _openAddActivity() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const ManualActivityPage()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const ManualActivityPage()));
   }
 
   void _openEditActivity(ManualActivity activity) {
@@ -97,8 +97,8 @@ class _ActivityListPageState extends ConsumerState<ActivityListPage> {
     final filtered = _selectedType == null
         ? activityState.items
         : activityState.items
-            .where((item) => item.type == _selectedType)
-            .toList(growable: false);
+              .where((item) => item.type == _selectedType)
+              .toList(growable: false);
     final totalKm = filtered.fold<double>(
       0,
       (sum, item) => sum + item.distanceKm,
@@ -114,10 +114,7 @@ class _ActivityListPageState extends ConsumerState<ActivityListPage> {
         title: 'My Activities',
         showBackButton: true,
         actions: [
-          HeaderIconButton(
-            icon: Icons.add,
-            onPressed: _openAddActivity,
-          ),
+          HeaderIconButton(icon: Icons.add, onPressed: _openAddActivity),
         ],
       ),
       body: RefreshIndicator(
@@ -461,11 +458,7 @@ class _EmptyActivitiesView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.directions_run,
-              size: 56,
-              color: Styles.textMuted,
-            ),
+            const Icon(Icons.directions_run, size: 56, color: Styles.textMuted),
             const SizedBox(height: 12),
             const Text(
               'No activities yet',

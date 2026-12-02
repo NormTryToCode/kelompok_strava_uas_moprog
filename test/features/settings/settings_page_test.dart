@@ -25,10 +25,7 @@ void _tallScreen(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
-ProviderContainer _container({
-  SettingsStore? store,
-  AuthService? authService,
-}) {
+ProviderContainer _container({SettingsStore? store, AuthService? authService}) {
   final container = ProviderContainer(
     overrides: [
       settingsStoreProvider.overrideWithValue(store ?? MemorySettingsStore()),
@@ -99,8 +96,9 @@ void main() {
     expect(find.text('Miles'), findsOneWidget);
   });
 
-  testWidgets('menu Notification preferences membuka halaman preferensi',
-      (tester) async {
+  testWidgets('menu Notification preferences membuka halaman preferensi', (
+    tester,
+  ) async {
     _tallScreen(tester);
     await tester.pumpWidget(_page());
     await tester.pumpAndSettle();
@@ -111,8 +109,7 @@ void main() {
     expect(find.text('PUSH NOTIFICATIONS'), findsOneWidget);
   });
 
-  testWidgets('Cancel menutup dialog tanpa memanggil onLogout',
-      (tester) async {
+  testWidgets('Cancel menutup dialog tanpa memanggil onLogout', (tester) async {
     _tallScreen(tester);
     var calls = 0;
 
@@ -128,8 +125,9 @@ void main() {
     expect(calls, 0);
   });
 
-  testWidgets('konfirmasi memanggil signOut dan onLogout satu kali',
-      (tester) async {
+  testWidgets('konfirmasi memanggil signOut dan onLogout satu kali', (
+    tester,
+  ) async {
     _tallScreen(tester);
     final fakeAuth = _FakeAuthService();
     var calls = 0;
@@ -148,48 +146,51 @@ void main() {
     expect(calls, 1);
   });
 
-  testWidgets('tanpa onLogout, konfirmasi memanggil signOut dan kembali ke root',
-      (tester) async {
-    _tallScreen(tester);
-    final fakeAuth = _FakeAuthService();
+  testWidgets(
+    'tanpa onLogout, konfirmasi memanggil signOut dan kembali ke root',
+    (tester) async {
+      _tallScreen(tester);
+      final fakeAuth = _FakeAuthService();
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          settingsStoreProvider.overrideWithValue(MemorySettingsStore()),
-          authServiceProvider.overrideWithValue(fakeAuth),
-        ],
-        child: MaterialApp(
-          home: Scaffold(
-            body: Builder(
-              builder: (context) => TextButton(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const SettingsPage(),
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            settingsStoreProvider.overrideWithValue(MemorySettingsStore()),
+            authServiceProvider.overrideWithValue(fakeAuth),
+          ],
+          child: MaterialApp(
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const SettingsPage(),
+                    ),
                   ),
+                  child: const Text('Open Settings'),
                 ),
-                child: const Text('Open Settings'),
               ),
             ),
           ),
         ),
-      ),
-    );
+      );
 
-    await tester.tap(find.text('Open Settings'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Log out'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, 'Log out'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Open Settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Log out'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, 'Log out'));
+      await tester.pumpAndSettle();
 
-    expect(fakeAuth.signOutCalls, 1);
-    expect(find.text('Open Settings'), findsOneWidget);
-    expect(find.text('Settings'), findsNothing);
-  });
+      expect(fakeAuth.signOutCalls, 1);
+      expect(find.text('Open Settings'), findsOneWidget);
+      expect(find.text('Settings'), findsNothing);
+    },
+  );
 
-  testWidgets('Privacy controls mengubah subtitle sesuai pilihan',
-      (tester) async {
+  testWidgets('Privacy controls mengubah subtitle sesuai pilihan', (
+    tester,
+  ) async {
     _tallScreen(tester);
     await tester.pumpWidget(_page());
     await tester.pumpAndSettle();

@@ -37,10 +37,7 @@ class GoogleAuthButton extends StatelessWidget {
             ),
       label: Text(
         label,
-        style: const TextStyle(
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
-        ),
+        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
       ),
       style: ElevatedButton.styleFrom(
         backgroundColor: Colors.white,
@@ -49,9 +46,7 @@ class GoogleAuthButton extends StatelessWidget {
         disabledForegroundColor: Colors.black54,
         elevation: 0,
         minimumSize: const Size(double.infinity, 50),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }

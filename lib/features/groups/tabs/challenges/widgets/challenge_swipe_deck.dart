@@ -53,10 +53,12 @@ class _ChallengeSwipeDeckState extends State<ChallengeSwipeDeck> {
     if (items.isEmpty) return const SizedBox.shrink();
 
     final current = items[_activeIndex];
-    final nextIndex =
-        items.length > 1 ? (_activeIndex + 1) % items.length : null;
-    final backIndex =
-        items.length > 2 ? (_activeIndex + 2) % items.length : null;
+    final nextIndex = items.length > 1
+        ? (_activeIndex + 1) % items.length
+        : null;
+    final backIndex = items.length > 2
+        ? (_activeIndex + 2) % items.length
+        : null;
 
     return Column(
       children: [

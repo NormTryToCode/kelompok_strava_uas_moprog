@@ -343,4 +343,3 @@ Future<String?> showReportClubSheet(BuildContext context, Club club) {
     },
   );
 }
-

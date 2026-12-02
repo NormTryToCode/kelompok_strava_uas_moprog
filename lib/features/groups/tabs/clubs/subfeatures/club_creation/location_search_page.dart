@@ -231,10 +231,7 @@ class _Message extends StatelessWidget {
             Text(
               text,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 15,
-                color: Styles.textSecondary,
-              ),
+              style: const TextStyle(fontSize: 15, color: Styles.textSecondary),
             ),
             if (actionLabel != null)
               TextButton(

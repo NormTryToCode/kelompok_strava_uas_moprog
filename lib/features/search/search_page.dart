@@ -30,12 +30,7 @@ class SearchPage extends StatelessWidget {
               ],
             ),
             Expanded(
-              child: TabBarView(
-                children: [
-                  FriendsTab(),
-                  SearchClubsTab(),
-                ],
-              ),
+              child: TabBarView(children: [FriendsTab(), SearchClubsTab()]),
             ),
           ],
         ),
@@ -43,4 +38,3 @@ class SearchPage extends StatelessWidget {
     );
   }
 }
-
