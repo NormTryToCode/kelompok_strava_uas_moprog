@@ -26,6 +26,8 @@ String formatDurationClock(Duration d) {
 
 /// Renders Workout Analysis (laps) and interactive Pace, Power, Cadence & Elevation charts.
 class ActivityAnalysisChartsSection extends StatelessWidget {
+  static const double minDetailedChartDistanceKm = 0.05;
+
   final RecordedActivityModel activity;
 
   const ActivityAnalysisChartsSection({
@@ -38,6 +40,8 @@ class ActivityAnalysisChartsSection extends StatelessWidget {
     final points = activity.routePoints;
     final hasLaps = activity.laps.isNotEmpty;
     final hasPoints = points.length >= 2;
+    final hasEnoughDistanceForCharts =
+        activity.distanceKm >= minDetailedChartDistanceKm;
 
     if (!hasLaps && !hasPoints) {
       return const SizedBox.shrink();
@@ -50,7 +54,47 @@ class ActivityAnalysisChartsSection extends StatelessWidget {
           _WorkoutAnalysisCard(activity: activity),
           const SizedBox(height: 16),
         ],
-        if (hasPoints && !activity.hidePace) ...[
+        if (hasPoints && !hasEnoughDistanceForCharts) ...[
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: Styles.cardDecoration(radius: Radii.card),
+            child: const Row(
+              children: [
+                Icon(
+                  Icons.info_outline_rounded,
+                  color: Styles.primaryLight,
+                  size: 20,
+                ),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'More distance needed for detailed charts',
+                        style: TextStyle(
+                          color: Styles.textPrimary,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'Walk or run at least 50 m to unlock detailed Pace, Power, and Cadence charts.',
+                        style: TextStyle(
+                          color: Styles.textSecondary,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
+        if (hasPoints && hasEnoughDistanceForCharts && !activity.hidePace) ...[
           _InteractiveTelemetryChartCard(
             title: 'Pace',
             unitLabel: 'min/km',
@@ -84,7 +128,7 @@ class ActivityAnalysisChartsSection extends StatelessWidget {
           ),
           const SizedBox(height: 16),
         ],
-        if (hasPoints) ...[
+        if (hasPoints && hasEnoughDistanceForCharts) ...[
           _InteractiveTelemetryChartCard(
             title: 'Power',
             unitLabel: 'W',
@@ -141,6 +185,8 @@ class ActivityAnalysisChartsSection extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
+        ],
+        if (hasPoints) ...[
           _InteractiveTelemetryChartCard(
             title: 'Elevation',
             unitLabel: 'm',

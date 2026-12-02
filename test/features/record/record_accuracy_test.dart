@@ -1,8 +1,10 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/gps_tracking_filter.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/recorded_activity_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/route_camera_helper.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/widgets/activity_analysis_charts.dart';
 import 'package:latlong2/latlong.dart';
 
 void main() {
@@ -175,13 +177,174 @@ void main() {
     expect(fallbackSpeed, closeTo(5.4, 0.01));
 
     expect(
+      GpsTrackingFilter.estimateCadenceSpm(speedKmh: 0.6, sportName: 'Walk'),
+      inInclusiveRange(15, 25),
+    );
+    expect(
+      GpsTrackingFilter.estimatePowerWatts(speedKmh: 0.6, sportName: 'Walk'),
+      inInclusiveRange(5.0, 18.0),
+    );
+    expect(
       GpsTrackingFilter.estimateCadenceSpm(speedKmh: 5.0, sportName: 'Walk'),
-      inInclusiveRange(100, 130),
+      inInclusiveRange(105, 125),
+    );
+    expect(
+      GpsTrackingFilter.estimatePowerWatts(speedKmh: 5.0, sportName: 'Walk'),
+      inInclusiveRange(65.0, 100.0),
     );
     expect(
       GpsTrackingFilter.estimateCadenceSpm(speedKmh: 10.0, sportName: 'Run'),
-      inInclusiveRange(155, 185),
+      inInclusiveRange(162, 182),
     );
+    expect(
+      GpsTrackingFilter.estimatePowerWatts(speedKmh: 10.0, sportName: 'Run'),
+      inInclusiveRange(175.0, 220.0),
+    );
+  });
+
+  test('GpsTrackingFilter rejects noisy altitude spikes on flat 20m walk and tracks real climbs', () {
+    // Noisy spike with poor altitudeAccuracy (> 15 m) is ignored
+    final noisy = GpsTrackingFilter.processAltitudeSample(
+      rawAltitudeM: 51.0,
+      altitudeAccuracyMeters: 28.0,
+      deltaMeters: 5.0,
+      previousSmoothedM: 20.0,
+      previousAnchorM: 20.0,
+    );
+    expect(noisy.smoothedAltitudeM, 20.0);
+    expect(noisy.addedGainM, 0.0);
+
+    // Small flat-walk drift with good accuracy stays under 5 m deadband -> 0 m gain
+    var smoothed = 20.0;
+    var anchor = 20.0;
+    var totalGain = 0.0;
+    for (final rawAlt in [21.2, 22.0, 20.8, 21.5]) {
+      final res = GpsTrackingFilter.processAltitudeSample(
+        rawAltitudeM: rawAlt,
+        altitudeAccuracyMeters: 6.0,
+        deltaMeters: 5.0,
+        previousSmoothedM: smoothed,
+        previousAnchorM: anchor,
+      );
+      smoothed = res.smoothedAltitudeM;
+      anchor = res.anchorAltitudeM;
+      totalGain += res.addedGainM;
+    }
+    expect(totalGain, 0.0);
+
+    // Real 30 m uphill climb over 300 m accumulates realistic gain (> 15 m)
+    smoothed = 20.0;
+    anchor = 20.0;
+    totalGain = 0.0;
+    for (var i = 1; i <= 15; i++) {
+      final res = GpsTrackingFilter.processAltitudeSample(
+        rawAltitudeM: 20.0 + i * 2.0,
+        altitudeAccuracyMeters: 6.0,
+        deltaMeters: 20.0,
+        previousSmoothedM: smoothed,
+        previousAnchorM: anchor,
+      );
+      smoothed = res.smoothedAltitudeM;
+      anchor = res.anchorAltitudeM;
+      totalGain += res.addedGainM;
+    }
+    expect(totalGain, greaterThan(15.0));
+  });
+
+  test('time-weighted RecordedActivityModel averages stay consistent on 2-min 20m walk', () {
+    final start = DateTime(2026, 11, 28, 12, 0);
+    final activity = RecordedActivityModel(
+      id: 'walk-2min',
+      sportName: 'Walk',
+      startedAt: start,
+      endedAt: start.add(const Duration(minutes: 2)),
+      movingTime: const Duration(minutes: 2),
+      elapsedTime: const Duration(minutes: 2),
+      distanceKm: 0.02,
+      routePoints: [
+        TrackPoint(
+          lat: -6.2088,
+          lng: 106.8456,
+          elevationM: 20,
+          timestamp: start,
+          distanceKm: 0,
+          speedKmh: 0.6,
+          paceMinPerKm: 100,
+          powerWatts: 9,
+          cadenceSpm: 19,
+        ),
+        TrackPoint(
+          lat: -6.2086,
+          lng: 106.8456,
+          elevationM: 20,
+          timestamp: start.add(const Duration(seconds: 25)),
+          distanceKm: 0.02,
+          speedKmh: 0.6,
+          paceMinPerKm: 100,
+          powerWatts: 9,
+          cadenceSpm: 19,
+        ),
+      ],
+    );
+
+    expect(activity.avgCadenceSpm, lessThan(20));
+    expect(activity.avgPowerWatts, lessThan(10));
+  });
+
+  testWidgets('ActivityAnalysisChartsSection gates Pace/Power/Cadence under 50m', (tester) async {
+    final start = DateTime(2026, 11, 28, 12, 0);
+    final shortWalk = RecordedActivityModel(
+      id: 'short-20m',
+      sportName: 'Walk',
+      startedAt: start,
+      endedAt: start.add(const Duration(minutes: 2)),
+      movingTime: const Duration(minutes: 2),
+      elapsedTime: const Duration(minutes: 2),
+      distanceKm: 0.02,
+      routePoints: [
+        TrackPoint(
+          lat: -6.2088,
+          lng: 106.8456,
+          elevationM: 20,
+          timestamp: start,
+          distanceKm: 0,
+          speedKmh: 0.6,
+          paceMinPerKm: 100,
+          powerWatts: 9,
+          cadenceSpm: 19,
+        ),
+        TrackPoint(
+          lat: -6.2086,
+          lng: 106.8456,
+          elevationM: 20,
+          timestamp: start.add(const Duration(minutes: 2)),
+          distanceKm: 0.02,
+          speedKmh: 0.6,
+          paceMinPerKm: 100,
+          powerWatts: 9,
+          cadenceSpm: 19,
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ActivityAnalysisChartsSection(activity: shortWalk),
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      find.text('More distance needed for detailed charts'),
+      findsOneWidget,
+    );
+    expect(find.text('Pace'), findsNothing);
+    expect(find.text('Power'), findsNothing);
+    expect(find.text('Cadence'), findsNothing);
+    expect(find.text('Elevation'), findsOneWidget);
   });
 
   test('RouteCameraHelper expands single-point and tiny walk bounds cleanly', () {
