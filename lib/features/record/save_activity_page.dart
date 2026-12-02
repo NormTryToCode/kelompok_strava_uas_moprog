@@ -527,7 +527,8 @@ class _SaveActivityPageState extends ConsumerState<SaveActivityPage> {
     await _showCelebrationDialog(saved);
     if (!mounted) return;
 
-    Navigator.of(context).pushReplacement(
+    final currentRoute = ModalRoute.of(context);
+    Navigator.of(context).pushAndRemoveUntil<void>(
       MaterialPageRoute<void>(
         builder: (_) => ActivityReviewPage(
           activityId: saved.id,
@@ -535,6 +536,7 @@ class _SaveActivityPageState extends ConsumerState<SaveActivityPage> {
           mapOverride: widget.mapOverride,
         ),
       ),
+      (route) => route.isFirst && route != currentRoute,
     );
   }
 
