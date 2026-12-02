@@ -16,6 +16,7 @@ import 'package:kelompok_strava_uas_moprog/features/record/models/route_camera_h
 import 'package:kelompok_strava_uas_moprog/features/record/providers/record_sport_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/save_activity_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/activity_analysis_charts.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/widgets/heart_rate_measure_sheet.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/map_overlay_sheets.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/muscle_selector_sheet.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/sport_filter_sheet.dart';
@@ -74,8 +75,8 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
   DateTime? _lastRecordedAt;
   final List<TrackPoint> _routePoints = [];
 
-  int _currentHeartRateBpm = HeartRateEngine.defaultRestingBpm;
-  StrengthEffortLevel _strengthEffort = StrengthEffortLevel.activeSet;
+  int _currentHeartRateBpm = 0;
+  HeartRateSource _heartRateSource = HeartRateSource.unmeasured;
   final List<HeartRateSample> _heartRateSamples = [];
   final Set<MuscleGroup> _selectedMuscles = {};
   final List<StrengthSetLog> _strengthSets = [];
@@ -124,30 +125,10 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
-      final sport = _activeSport;
       setState(() {
         _elapsedSeconds++;
         if (_phase == _TrackingPhase.recording) {
           _movingSeconds++;
-        }
-        if (sport.isStrengthMode) {
-          _currentHeartRateBpm = HeartRateEngine.nextSimulatedBpm(
-            currentBpm: _currentHeartRateBpm,
-            effort: _phase == _TrackingPhase.recording
-                ? _strengthEffort
-                : StrengthEffortLevel.resting,
-            elapsedSeconds: _elapsedSeconds,
-            activeMuscleCount: _selectedMuscles.length,
-          );
-          if (_phase == _TrackingPhase.recording) {
-            _heartRateSamples.add(
-              HeartRateSample(
-                timestamp: DateTime.now(),
-                bpm: _currentHeartRateBpm,
-                elapsedSeconds: _movingSeconds,
-              ),
-            );
-          }
         }
       });
     });
@@ -156,17 +137,7 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
   void _startRecording() {
     _startedAt ??= DateTime.now();
     _phase = _TrackingPhase.recording;
-    if (_activeSport.isStrengthMode) {
-      if (_heartRateSamples.isEmpty) {
-        _heartRateSamples.add(
-          HeartRateSample(
-            timestamp: DateTime.now(),
-            bpm: _currentHeartRateBpm,
-            elapsedSeconds: 0,
-          ),
-        );
-      }
-    } else {
+    if (!_activeSport.isStrengthMode) {
       _seedInitialAnchorPoint();
     }
     _startTimer();
@@ -280,10 +251,30 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
     _lastRecordedPoint = null;
     _lastRecordedAt = null;
     _routePoints.clear();
-    _currentHeartRateBpm = HeartRateEngine.defaultRestingBpm;
-    _strengthEffort = StrengthEffortLevel.activeSet;
+    _currentHeartRateBpm = 0;
+    _heartRateSource = HeartRateSource.unmeasured;
     _heartRateSamples.clear();
     _strengthSets.clear();
+  }
+
+  Future<void> _openHeartRateMeasureSheet() async {
+    final result = await showHeartRateMeasureSheet(
+      context,
+      enableCamera: widget.enableLiveLocation,
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      _currentHeartRateBpm = result.bpm;
+      _heartRateSource = result.source;
+      _heartRateSamples.add(
+        HeartRateSample(
+          timestamp: DateTime.now(),
+          bpm: result.bpm,
+          elapsedSeconds: _movingSeconds,
+          source: result.source.name,
+        ),
+      );
+    });
   }
 
   Future<void> _openMuscleSelector() async {
@@ -315,19 +306,20 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
 
   void _adjustManualBpm(int delta) {
     setState(() {
-      _currentHeartRateBpm = (_currentHeartRateBpm + delta).clamp(
-        50,
-        HeartRateEngine.defaultMaxBpm,
+      final base = _currentHeartRateBpm > 0 ? _currentHeartRateBpm : 70;
+      _currentHeartRateBpm = (base + delta).clamp(
+        40,
+        HeartRateEngine.defaultMaxBpm + 20,
       );
-      if (_phase == _TrackingPhase.recording) {
-        _heartRateSamples.add(
-          HeartRateSample(
-            timestamp: DateTime.now(),
-            bpm: _currentHeartRateBpm,
-            elapsedSeconds: _movingSeconds,
-          ),
-        );
-      }
+      _heartRateSource = HeartRateSource.manual;
+      _heartRateSamples.add(
+        HeartRateSample(
+          timestamp: DateTime.now(),
+          bpm: _currentHeartRateBpm,
+          elapsedSeconds: _movingSeconds,
+          source: HeartRateSource.manual.name,
+        ),
+      );
     });
   }
 
@@ -636,13 +628,12 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                             ? HeartRateEngine.maxBpm(_heartRateSamples)
                             : _currentHeartRateBpm,
                         samples: _heartRateSamples,
-                        effortLevel: _strengthEffort,
+                        heartRateSource: _heartRateSource,
                         isRecording: _phase == _TrackingPhase.recording,
                         selectedMuscles: _selectedMuscles,
                         loggedSets: _strengthSets,
                         bottomReservedHeight: totalBottomHeight,
-                        onEffortChanged: (level) =>
-                            setState(() => _strengthEffort = level),
+                        onMeasurePulse: _openHeartRateMeasureSheet,
                         onManualBpmAdjusted: _adjustManualBpm,
                         onToggleMuscle: _toggleMuscle,
                         onOpenMuscleSelector: _openMuscleSelector,
@@ -801,15 +792,9 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
   Widget _buildCompactTelemetryBar(RecordSportItem selectedSport) {
     final isStrength = selectedSport.isStrengthMode;
     final statusColor = isStrength
-        ? (_phase == _TrackingPhase.recording
-              ? Styles.success
-              : Styles.primaryLight)
+        ? (_currentHeartRateBpm > 0 ? Styles.success : Styles.textMuted)
         : (_userPosition == null ? Styles.warning : Styles.success);
-    final statusLabel = isStrength
-        ? (_phase == _TrackingPhase.recording
-              ? 'HR Sensor Active'
-              : 'HR Ready')
-        : _gpsStatusLabel;
+    final statusLabel = isStrength ? _heartRateSource.label : _gpsStatusLabel;
 
     return Container(
       height: _telemetryBarHeight,
@@ -873,7 +858,9 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                       child: _TelemetryMetricCell(
                         label: isStrength ? 'Heart Rate' : 'Distance',
                         value: isStrength
-                            ? '$_currentHeartRateBpm bpm'
+                            ? (_currentHeartRateBpm > 0
+                                  ? '$_currentHeartRateBpm bpm'
+                                  : '-- bpm')
                             : _formattedDistance,
                       ),
                     ),
@@ -1231,9 +1218,13 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
     RecordSportItem selectedSport,
   ) {
     final isStrength = selectedSport.isStrengthMode;
-    final zone = HeartRateEngine.zoneForBpm(_currentHeartRateBpm);
+    final zone = _currentHeartRateBpm > 0
+        ? HeartRateEngine.zoneForBpm(_currentHeartRateBpm)
+        : null;
     final statusBadge = isStrength
-        ? '${_phase == _TrackingPhase.recording ? 'HR Sensor Active' : 'HR Ready'} · ${zone.shortLabel}'
+        ? (_currentHeartRateBpm > 0 && zone != null
+              ? '${_heartRateSource.label} · ${zone.shortLabel}'
+              : _heartRateSource.label)
         : _gpsStatusLabel;
 
     return Scaffold(
@@ -1327,7 +1318,9 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                           const SizedBox(height: 8),
                           Text(
                             isStrength
-                                ? '$_currentHeartRateBpm'
+                                ? (_currentHeartRateBpm > 0
+                                      ? '$_currentHeartRateBpm'
+                                      : '--')
                                 : _distanceKm.toStringAsFixed(2),
                             style: const TextStyle(
                               color: Styles.textPrimary,
