@@ -1,30 +1,43 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/map/widgets/user_location_marker.dart';
 import 'package:kelompok_strava_uas_moprog/features/profile/edit_profile/providers/athlete_profile_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/models/ble_cadence_parser.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/ble_heart_rate_parser.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/gps_tracking_filter.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/heart_rate_telemetry.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/models/map_layer_config.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/muscle_group_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/record_sport_catalog.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/recorded_activity_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/route_camera_helper.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/models/tracker_settings.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/providers/record_sport_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/providers/recorded_activity_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/save_activity_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/services/ble_heart_rate_service.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/services/live_location_beacon_service.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/services/route_navigation_service.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/activity_analysis_charts.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/ble_hr_sensor_sheet.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/heart_rate_measure_sheet.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/widgets/live_location_sheet.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/map_overlay_sheets.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/muscle_selector_sheet.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/widgets/navigation_route_sheet.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/sport_filter_sheet.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/strength_tracking_canvas.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/widgets/tracker_settings_sheet.dart';
+import 'package:kelompok_strava_uas_moprog/features/settings/settings_provider.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:share_plus/share_plus.dart';
 
 enum _TrackingPhase { idle, recording, paused }
 
@@ -91,6 +104,26 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
   String? _connectedBleDeviceId;
   String? _connectedBleDeviceName;
   StreamSubscription<BleHeartRatePacket>? _bleHrSub;
+  String? _connectedCadenceDeviceId;
+  String? _connectedCadenceDeviceName;
+  int _sensorCadenceSpm = 0;
+  StreamSubscription<BleCadenceSample>? _bleCadenceSub;
+
+  MapLayerConfig _mapLayerConfig = const MapLayerConfig();
+  List<({String name, LatLng point})> _poiSpots = const [];
+  TrackerSettings _trackerSettings = const TrackerSettings();
+  bool _isAutoPaused = false;
+  int _lowSpeedStreakSeconds = 0;
+  int _lastAnnouncedSplitIndex = 0;
+
+  final LiveLocationBeaconService _beaconService =
+      const LiveLocationBeaconService();
+  LiveBeaconSession? _activeBeacon;
+  DateTime? _lastBeaconSyncAt;
+
+  NavigationTarget? _navigationTarget;
+  NavigationProgress? _navigationProgress;
+  bool _isPickingDestination = false;
 
   bool _isTelemetryFullScreen = false;
   double _sheetFraction = _collapsedFraction;
@@ -98,6 +131,14 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
   @override
   void initState() {
     super.initState();
+    unawaited(_loadTrackerPreferences());
+    unawaited(_loadPoiSpots());
+    Future.microtask(() {
+      if (!mounted) return;
+      if (ref.read(recordedActivitiesProvider).isEmpty) {
+        ref.read(recordedActivitiesProvider.notifier).load();
+      }
+    });
     if (widget.initialSportName != null) {
       final initial = RecordSportCatalog.byName(widget.initialSportName!);
       if (ref.read(selectedRecordSportProvider).id != initial.id) {
@@ -122,14 +163,58 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
     }
   }
 
+  Future<void> _loadTrackerPreferences() async {
+    final layerConfig = await MapLayerPrefs.load();
+    final settings = await TrackerSettingsStore.load();
+    if (!mounted) return;
+    setState(() {
+      _mapLayerConfig = layerConfig;
+      _trackerSettings = settings;
+    });
+    if (_phase == _TrackingPhase.recording) {
+      unawaited(TrackerNativeBridge.setKeepScreenOn(settings.keepScreenOn));
+    }
+  }
+
+  Future<void> _loadPoiSpots() async {
+    try {
+      final raw = await rootBundle.loadString('asset/spots.json');
+      final decoded = jsonDecode(raw);
+      if (decoded is! List || !mounted) return;
+      final loaded = <({String name, LatLng point})>[];
+      for (final entry in decoded) {
+        if (entry is Map<String, dynamic>) {
+          final name = entry['name'] as String?;
+          final lat = (entry['lat'] as num?)?.toDouble();
+          final lng = (entry['lng'] as num?)?.toDouble();
+          if (name != null && lat != null && lng != null) {
+            loaded.add((name: name, point: LatLng(lat, lng)));
+          }
+        }
+      }
+      if (mounted) {
+        setState(() => _poiSpots = loaded);
+      }
+    } catch (_) {}
+  }
+
   @override
   void dispose() {
     _timer?.cancel();
     _positionSub?.cancel();
     _bleHrSub?.cancel();
+    _bleCadenceSub?.cancel();
     if (_connectedBleDeviceId != null) {
       unawaited(_bleService.disconnect(_connectedBleDeviceId!));
     }
+    if (_connectedCadenceDeviceId != null) {
+      unawaited(_bleService.disconnect(_connectedCadenceDeviceId!));
+    }
+    if (_activeBeacon?.isActive == true) {
+      unawaited(_beaconService.stopBeacon(_activeBeacon!));
+    }
+    unawaited(TrackerNativeBridge.setKeepScreenOn(false));
+    unawaited(TrackerNativeBridge.stopSpeaking());
     super.dispose();
   }
 
@@ -143,7 +228,24 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
       setState(() {
         _elapsedSeconds++;
         if (_phase == _TrackingPhase.recording) {
-          _movingSeconds++;
+          if (_trackerSettings.autoPauseEnabled &&
+              !_activeSport.isStrengthMode &&
+              _routePoints.length >= 2) {
+            if (_currentSpeedKmh < _trackerSettings.autoPauseSpeedKmh) {
+              _lowSpeedStreakSeconds++;
+              if (_lowSpeedStreakSeconds >= 5) {
+                _isAutoPaused = true;
+              }
+            } else {
+              _lowSpeedStreakSeconds = 0;
+              _isAutoPaused = false;
+            }
+          } else {
+            _isAutoPaused = false;
+          }
+          if (!_isAutoPaused) {
+            _movingSeconds++;
+          }
         }
       });
     });
@@ -152,15 +254,22 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
   void _startRecording() {
     _startedAt ??= DateTime.now();
     _phase = _TrackingPhase.recording;
+    _isAutoPaused = false;
+    _lowSpeedStreakSeconds = 0;
     if (!_activeSport.isStrengthMode) {
       _seedInitialAnchorPoint();
     }
+    unawaited(
+      TrackerNativeBridge.setKeepScreenOn(_trackerSettings.keepScreenOn),
+    );
     _startTimer();
   }
 
   void _pauseRecording() {
     setState(() {
       _phase = _TrackingPhase.paused;
+      _isAutoPaused = false;
+      _lowSpeedStreakSeconds = 0;
       _lastRecordedPoint = null;
       _lastRecordedAt = null;
       _currentSpeedKmh = 0;
@@ -170,8 +279,13 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
   void _resumeRecording() {
     setState(() {
       _phase = _TrackingPhase.recording;
+      _isAutoPaused = false;
+      _lowSpeedStreakSeconds = 0;
       _seedInitialAnchorPoint();
     });
+    unawaited(
+      TrackerNativeBridge.setKeepScreenOn(_trackerSettings.keepScreenOn),
+    );
     _startTimer();
   }
 
@@ -201,6 +315,19 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
   Future<void> _finishAndOpenSave(RecordSportItem selectedSport) async {
     _timer?.cancel();
     final isStrength = selectedSport.isStrengthMode;
+    final hasHeartRate =
+        isStrength || _heartRateSamples.isNotEmpty || _currentHeartRateBpm > 0;
+    final avgHr = hasHeartRate
+        ? (_heartRateSamples.isNotEmpty
+              ? HeartRateEngine.averageBpm(_heartRateSamples)
+              : _currentHeartRateBpm)
+        : 0;
+    final maxHr = hasHeartRate
+        ? (_heartRateSamples.isNotEmpty
+              ? HeartRateEngine.maxBpm(_heartRateSamples)
+              : _currentHeartRateBpm)
+        : 0;
+
     final draft = RecordedActivityDraft(
       sportName: selectedSport.name,
       startedAt: _startedAt ?? DateTime.now(),
@@ -211,19 +338,11 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
       routePoints: isStrength ? const [] : List<TrackPoint>.from(_routePoints),
       anchorLat: isStrength ? null : _userPosition?.latitude,
       anchorLng: isStrength ? null : _userPosition?.longitude,
-      heartRateSamples: isStrength
+      heartRateSamples: hasHeartRate
           ? List<HeartRateSample>.from(_heartRateSamples)
           : const [],
-      avgHeartRateBpm: isStrength
-          ? (_heartRateSamples.isNotEmpty
-                ? HeartRateEngine.averageBpm(_heartRateSamples)
-                : _currentHeartRateBpm)
-          : 0,
-      maxHeartRateBpm: isStrength
-          ? (_heartRateSamples.isNotEmpty
-                ? HeartRateEngine.maxBpm(_heartRateSamples)
-                : _currentHeartRateBpm)
-          : 0,
+      avgHeartRateBpm: avgHr,
+      maxHeartRateBpm: maxHr,
       trainedMuscles: isStrength
           ? _selectedMuscles.map((m) => m.label).toList()
           : const [],
@@ -245,8 +364,14 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
     if (result == SaveActivityBackResult.resume) {
       _resumeRecording();
     } else if (result == SaveActivityBackResult.discarded) {
+      if (_activeBeacon?.isActive == true) {
+        unawaited(_beaconService.stopBeacon(_activeBeacon!));
+      }
       Navigator.of(context).pop();
     } else {
+      if (_activeBeacon?.isActive == true) {
+        unawaited(_beaconService.stopBeacon(_activeBeacon!));
+      }
       setState(_resetTrackingState);
     }
   }
@@ -255,6 +380,9 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
     _timer?.cancel();
     _timer = null;
     _phase = _TrackingPhase.idle;
+    _isAutoPaused = false;
+    _lowSpeedStreakSeconds = 0;
+    _lastAnnouncedSplitIndex = 0;
     _startedAt = null;
     _movingSeconds = 0;
     _elapsedSeconds = 0;
@@ -270,54 +398,235 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
     _heartRateSource = HeartRateSource.unmeasured;
     _heartRateSamples.clear();
     _strengthSets.clear();
+    _activeBeacon = null;
+    _lastBeaconSyncAt = null;
+    unawaited(TrackerNativeBridge.setKeepScreenOn(false));
   }
 
   Future<void> _handleBleSensorAction() async {
-    if (_connectedBleDeviceId != null) {
-      final id = _connectedBleDeviceId!;
+    final result = await showBleSensorHubSheet(
+      context,
+      service: _bleService,
+      connectedHrName: _connectedBleDeviceName,
+      connectedCadenceName: _connectedCadenceDeviceName,
+    );
+    if (result == null || !mounted) return;
+
+    if (result.sensorType == BleSensorType.heartRate &&
+        result.hrStream != null) {
       await _bleHrSub?.cancel();
-      _bleHrSub = null;
-      await _bleService.disconnect(id);
-      if (!mounted) return;
+      if (_connectedBleDeviceId != null &&
+          _connectedBleDeviceId != result.deviceId) {
+        unawaited(_bleService.disconnect(_connectedBleDeviceId!));
+      }
       setState(() {
-        _connectedBleDeviceId = null;
-        _connectedBleDeviceName = null;
-        if (_heartRateSource == HeartRateSource.bleSensor) {
-          _heartRateSource = _heartRateSamples.isEmpty
-              ? HeartRateSource.unmeasured
-              : HeartRateSource.manual;
-        }
+        _connectedBleDeviceId = result.deviceId;
+        _connectedBleDeviceName = result.deviceName;
+        _heartRateSource = HeartRateSource.bleSensor;
       });
+
+      _bleHrSub = result.hrStream!.listen((packet) {
+        if (!mounted) return;
+        setState(() {
+          _currentHeartRateBpm = packet.bpm;
+          _heartRateSource = HeartRateSource.bleSensor;
+          if (_phase == _TrackingPhase.recording || _heartRateSamples.isEmpty) {
+            _heartRateSamples.add(
+              HeartRateSample(
+                timestamp: DateTime.now(),
+                bpm: packet.bpm,
+                elapsedSeconds: _movingSeconds,
+                source: HeartRateSource.bleSensor.name,
+              ),
+            );
+          }
+        });
+      });
+    } else if (result.cadenceStream != null) {
+      await _bleCadenceSub?.cancel();
+      if (_connectedCadenceDeviceId != null &&
+          _connectedCadenceDeviceId != result.deviceId) {
+        unawaited(_bleService.disconnect(_connectedCadenceDeviceId!));
+      }
+      setState(() {
+        _connectedCadenceDeviceId = result.deviceId;
+        _connectedCadenceDeviceName = result.deviceName;
+      });
+      _bleCadenceSub = result.cadenceStream!.listen((sample) {
+        if (!mounted) return;
+        setState(() {
+          _sensorCadenceSpm = sample.cadenceSpm;
+          if (sample.speedKmh != null && _phase == _TrackingPhase.recording) {
+            _currentSpeedKmh = sample.speedKmh!;
+          }
+        });
+      });
+    }
+  }
+
+  String get _sensorSubtitle {
+    final parts = <String>[
+      if (_connectedBleDeviceName != null) 'HR: $_connectedBleDeviceName',
+      if (_connectedCadenceDeviceName != null)
+        'Cadence: $_connectedCadenceDeviceName',
+    ];
+    return parts.isEmpty ? 'Connect HR or cadence strap' : parts.join(' • ');
+  }
+
+  Future<void> _handleShareLiveLocation() async {
+    final action = await showLiveLocationSheet(
+      context,
+      activeSession: _activeBeacon,
+      sportName: _activeSport.name,
+      onShareLink: (url) async {
+        try {
+          await SharePlus.instance.share(
+            ShareParams(
+              text: 'Track my live ${_activeSport.name} on STRIDE: $url',
+            ),
+          );
+        } catch (_) {}
+      },
+    );
+    if (!mounted || action == null || action == LiveLocationSheetAction.none) {
       return;
     }
 
-    final result = await showBleHrSensorSheet(context, service: _bleService);
-    if (result == null || !mounted) return;
-
-    await _bleHrSub?.cancel();
-    setState(() {
-      _connectedBleDeviceId = result.deviceId;
-      _connectedBleDeviceName = result.deviceName;
-      _heartRateSource = HeartRateSource.bleSensor;
-    });
-
-    _bleHrSub = result.stream.listen((packet) {
+    if (action == LiveLocationSheetAction.start) {
+      final session = await _beaconService.startBeacon(
+        sportName: _activeSport.name,
+        lat: _userPosition?.latitude,
+        lng: _userPosition?.longitude,
+        distanceKm: _distanceKm,
+        elapsedSeconds: _elapsedSeconds,
+        speedKmh: _currentSpeedKmh,
+      );
       if (!mounted) return;
       setState(() {
-        _currentHeartRateBpm = packet.bpm;
-        _heartRateSource = HeartRateSource.bleSensor;
-        if (_phase == _TrackingPhase.recording || _heartRateSamples.isEmpty) {
-          _heartRateSamples.add(
-            HeartRateSample(
-              timestamp: DateTime.now(),
-              bpm: packet.bpm,
-              elapsedSeconds: _movingSeconds,
-              source: HeartRateSource.bleSensor.name,
-            ),
-          );
-        }
+        _activeBeacon = session;
+        _lastBeaconSyncAt = DateTime.now();
       });
+      _showMessage(
+        session.syncedToCloud
+            ? 'Live beacon started & syncing.'
+            : 'Live beacon link ready.',
+      );
+      await _handleShareLiveLocation();
+    } else if (action == LiveLocationSheetAction.stop &&
+        _activeBeacon != null) {
+      final stopped = await _beaconService.stopBeacon(_activeBeacon!);
+      if (!mounted) return;
+      setState(() => _activeBeacon = stopped);
+      _showMessage('Live beacon stopped.');
+    }
+  }
+
+  Future<void> _handleNavigationAction() async {
+    final recorded = ref.read(recordedActivitiesProvider);
+    final result = await showNavigationRouteSheet(
+      context,
+      recordedActivities: recorded,
+      activeTarget: _navigationTarget,
+    );
+    if (!mounted || result == null) return;
+
+    switch (result) {
+      case SelectSavedRouteResult(:final target):
+        setState(() {
+          _navigationTarget = target;
+          _isPickingDestination = false;
+          _navigationProgress = _userPosition != null
+              ? RouteNavigationService.computeProgress(
+                  current: _userPosition!,
+                  target: target,
+                )
+              : null;
+        });
+        _showMessage('Following "${target.name}".');
+      case PickDestinationOnMapResult():
+        setState(() => _isPickingDestination = true);
+        _showMessage('Tap anywhere on the map to set your destination.');
+      case ClearNavigationResult():
+        setState(() {
+          _navigationTarget = null;
+          _navigationProgress = null;
+          _isPickingDestination = false;
+        });
+        _showMessage('Route navigation cleared.');
+    }
+  }
+
+  Future<void> _handleMapTapForDestination(LatLng destination) async {
+    if (!_isPickingDestination) return;
+    setState(() => _isPickingDestination = false);
+    final origin = _userPosition ?? const LatLng(-6.2088, 106.8456);
+    final target = await RouteNavigationService.fetchRouteToDestination(
+      origin: origin,
+      destination: destination,
+      sportName: _activeSport.name,
+    );
+    if (!mounted) return;
+    setState(() {
+      _navigationTarget = target;
+      _navigationProgress = RouteNavigationService.computeProgress(
+        current: origin,
+        target: target,
+      );
     });
+    _showMessage(
+      'Route ready (${target.totalDistanceKm.toStringAsFixed(2)} km • ${target.sourceLabel}).',
+    );
+  }
+
+  Future<void> _handleTrackerSettingsAction() async {
+    final currentUnit = ref.read(settingsProvider).unit;
+    final updated = await showTrackerSettingsSheet(
+      context,
+      initialSettings: _trackerSettings,
+      currentUnit: currentUnit,
+      onUnitChanged: (unit) {
+        ref.read(settingsProvider.notifier).setUnit(unit);
+      },
+    );
+    if (!mounted || updated == null) return;
+    final accuracyChanged =
+        updated.gpsAccuracyMode != _trackerSettings.gpsAccuracyMode;
+    setState(() => _trackerSettings = updated);
+    await TrackerSettingsStore.save(updated);
+    if (_phase == _TrackingPhase.recording) {
+      unawaited(TrackerNativeBridge.setKeepScreenOn(updated.keepScreenOn));
+    }
+    if (accuracyChanged && widget.enableLiveLocation) {
+      unawaited(_positionSub?.cancel());
+      _positionSub = null;
+      unawaited(_startTracking());
+    }
+    _showMessage('Tracker settings saved.');
+  }
+
+  void _checkSplitCue() {
+    if (!_trackerSettings.audioCuesEnabled ||
+        _trackerSettings.splitIntervalKm <= 0) {
+      return;
+    }
+    final nextSplitIndex =
+        (_distanceKm / _trackerSettings.splitIntervalKm).floor();
+    if (nextSplitIndex > _lastAnnouncedSplitIndex && nextSplitIndex > 0) {
+      _lastAnnouncedSplitIndex = nextSplitIndex;
+      final splitKm = nextSplitIndex * _trackerSettings.splitIntervalKm;
+      final label = splitKm % 1 == 0
+          ? '${splitKm.toInt()} kilometers'
+          : '${splitKm.toStringAsFixed(1)} kilometers';
+      final mins = _movingSeconds ~/ 60;
+      final secs = _movingSeconds % 60;
+      unawaited(HapticFeedback.mediumImpact());
+      unawaited(
+        TrackerNativeBridge.speak(
+          '$label completed. Moving time $mins minutes $secs seconds.',
+        ),
+      );
+      _showMessage('Split reached: $label');
+    }
   }
 
   Future<void> _openHeartRateMeasureSheet() async {
@@ -419,11 +728,14 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
       }
     } catch (_) {}
 
+    final desiredAccuracy =
+        _trackerSettings.gpsAccuracyMode == GpsAccuracyMode.highAccuracy
+        ? LocationAccuracy.best
+        : LocationAccuracy.medium;
+
     try {
       final current = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.best,
-        ),
+        locationSettings: LocationSettings(accuracy: desiredAccuracy),
       );
       if (mounted) {
         _handlePositionUpdate(current);
@@ -432,9 +744,12 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
 
     try {
       _positionSub = Geolocator.getPositionStream(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.best,
-          distanceFilter: 2,
+        locationSettings: LocationSettings(
+          accuracy: desiredAccuracy,
+          distanceFilter:
+              _trackerSettings.gpsAccuracyMode == GpsAccuracyMode.highAccuracy
+              ? 2
+              : 8,
         ),
       ).listen(
         (pos) {
@@ -538,16 +853,51 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
               grade: elev.grade,
               massKg: _resolveAthleteWeightKg(),
             ),
-            cadenceSpm: GpsTrackingFilter.estimateCadenceSpm(
-              speedKmh: _currentSpeedKmh,
-              sportName: sportName,
-            ),
+            cadenceSpm: _sensorCadenceSpm > 0
+                ? _sensorCadenceSpm
+                : GpsTrackingFilter.estimateCadenceSpm(
+                    speedKmh: _currentSpeedKmh,
+                    sportName: sportName,
+                  ),
           ),
         );
         _lastRecordedPoint = latLng;
         _lastRecordedAt = now;
       }
+
+      if (_navigationTarget != null) {
+        _navigationProgress = RouteNavigationService.computeProgress(
+          current: latLng,
+          target: _navigationTarget!,
+        );
+      }
     });
+
+    if (_phase == _TrackingPhase.recording) {
+      _checkSplitCue();
+    }
+
+    if (_activeBeacon?.isActive == true &&
+        (_lastBeaconSyncAt == null ||
+            now.difference(_lastBeaconSyncAt!).inSeconds >= 5)) {
+      _lastBeaconSyncAt = now;
+      unawaited(
+        _beaconService
+            .updateBeacon(
+              _activeBeacon!,
+              lat: pos.latitude,
+              lng: pos.longitude,
+              distanceKm: _distanceKm,
+              elapsedSeconds: _elapsedSeconds,
+              speedKmh: _currentSpeedKmh,
+            )
+            .then((updated) {
+              if (mounted) {
+                setState(() => _activeBeacon = updated);
+              }
+            }),
+      );
+    }
 
     if (_follow) {
       _fitCameraToCurrentPath();
@@ -708,13 +1058,59 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
               Positioned(
                 top: 0,
                 left: 0,
+                right: 0,
                 child: SafeArea(
                   child: Padding(
                     padding: const EdgeInsets.all(12),
-                    child: _buildCircleControl(
-                      icon: Icons.chevron_left,
-                      tooltip: 'Back',
-                      onPressed: () => Navigator.of(context).pop(),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildCircleControl(
+                          icon: Icons.chevron_left,
+                          tooltip: 'Back',
+                          onPressed: () => Navigator.of(context).pop(),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            alignment: WrapAlignment.end,
+                            children: [
+                              if (_isAutoPaused)
+                                _buildStatusPill(
+                                  label: 'Auto-paused',
+                                  color: Styles.warning,
+                                  icon: Icons.pause_circle_outline,
+                                ),
+                              if (_activeBeacon?.isActive == true)
+                                _buildStatusPill(
+                                  label: 'LIVE BEACON',
+                                  color: Styles.success,
+                                  icon: Icons.sensors,
+                                ),
+                              if (_isPickingDestination)
+                                _buildStatusPill(
+                                  label: 'Tap map to set destination',
+                                  color: Styles.primaryLight,
+                                  icon: Icons.touch_app_outlined,
+                                ),
+                              if (_navigationProgress != null &&
+                                  _navigationTarget != null)
+                                _buildStatusPill(
+                                  key: const Key('navigation_hud_pill'),
+                                  label: _navigationProgress!.isOffRoute
+                                      ? 'Off route • ${_navigationProgress!.distanceRemainingKm.toStringAsFixed(2)} km ${_navigationProgress!.cardinalDirection}'
+                                      : '${_navigationProgress!.distanceRemainingKm.toStringAsFixed(2)} km ${_navigationProgress!.cardinalDirection}',
+                                  color: _navigationProgress!.isOffRoute
+                                      ? Styles.danger
+                                      : Styles.primaryLight,
+                                  icon: Icons.navigation_outlined,
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -738,7 +1134,10 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                             _buildCircleControl(
                               icon: Icons.info_outline,
                               tooltip: 'Map data sources',
-                              onPressed: () => showMapDataSourcesSheet(context),
+                              onPressed: () => showMapDataSourcesSheet(
+                                context,
+                                config: _mapLayerConfig,
+                              ),
                             ),
                             Column(
                               mainAxisSize: MainAxisSize.min,
@@ -746,7 +1145,15 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                                 _buildCircleControl(
                                   icon: Icons.layers_outlined,
                                   tooltip: 'Map layers',
-                                  onPressed: () => showMapLayersSheet(context),
+                                  onPressed: () async {
+                                    final updated = await showMapLayersSheet(
+                                      context,
+                                      initialConfig: _mapLayerConfig,
+                                    );
+                                    if (!mounted || updated == null) return;
+                                    setState(() => _mapLayerConfig = updated);
+                                    await MapLayerPrefs.save(updated);
+                                  },
                                 ),
                                 const SizedBox(height: 10),
                                 _buildCircleControl(
@@ -779,13 +1186,57 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
     );
   }
 
+  Widget _buildStatusPill({
+    Key? key,
+    required String label,
+    required Color color,
+    required IconData icon,
+  }) {
+    return Container(
+      key: key,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: Styles.canvas.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(Radii.chip),
+        border: Border.all(color: color),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildMap() {
+    final recordedHistory = _mapLayerConfig.showPersonalHeatmap
+        ? ref
+              .watch(recordedActivitiesProvider)
+              .where((a) => a.routePoints.length >= 2)
+              .toList(growable: false)
+        : const <RecordedActivityModel>[];
+
     return FlutterMap(
       mapController: _mapController,
       options: MapOptions(
         initialCenter: const LatLng(-6.2088, 106.8456),
         initialZoom: 16,
         maxZoom: 19,
+        onTap: (_, point) {
+          if (_isPickingDestination) {
+            unawaited(_handleMapTapForDestination(point));
+          }
+        },
         onMapReady: () {
           _isMapReady = true;
           if (widget.enableLiveLocation) {
@@ -801,10 +1252,59 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
       ),
       children: [
         TileLayer(
-          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          urlTemplate: _mapLayerConfig.mapType.urlTemplate,
+          subdomains: _mapLayerConfig.mapType.subdomains,
           userAgentPackageName: 'com.example.kelompok_strava_uas_moprog',
           maxNativeZoom: 19,
+          tileBuilder: _mapLayerConfig.mapType.useDarkFilter
+              ? (context, tileWidget, tile) => ColorFiltered(
+                  colorFilter: const ColorFilter.matrix(<double>[
+                    -0.88, 0, 0, 0, 224,
+                    0, -0.88, 0, 0, 222,
+                    0, 0, -0.82, 0, 232,
+                    0, 0, 0, 1, 0,
+                  ]),
+                  child: tileWidget,
+                )
+              : null,
         ),
+        if (_mapLayerConfig.mapType.overlayUrlTemplate != null)
+          TileLayer(
+            urlTemplate: _mapLayerConfig.mapType.overlayUrlTemplate!,
+            subdomains: _mapLayerConfig.mapType.subdomains,
+            userAgentPackageName: 'com.example.kelompok_strava_uas_moprog',
+            maxNativeZoom: 19,
+          ),
+        if (_mapLayerConfig.showTrailOverlay)
+          TileLayer(
+            urlTemplate: MapLayerConfig.trailOverlayUrl,
+            userAgentPackageName: 'com.example.kelompok_strava_uas_moprog',
+            maxNativeZoom: 18,
+          ),
+        if (recordedHistory.isNotEmpty)
+          PolylineLayer(
+            polylines: [
+              for (final act in recordedHistory)
+                Polyline(
+                  points: [
+                    for (final p in act.routePoints) LatLng(p.lat, p.lng),
+                  ],
+                  strokeWidth: 3.5,
+                  color: Styles.primary.withValues(alpha: 0.35),
+                ),
+            ],
+          ),
+        if (_navigationTarget != null &&
+            _navigationTarget!.waypoints.length >= 2)
+          PolylineLayer(
+            polylines: [
+              Polyline(
+                points: _navigationTarget!.waypoints,
+                strokeWidth: 4.5,
+                color: Styles.warning.withValues(alpha: 0.85),
+              ),
+            ],
+          ),
         if (_routePoints.length >= 2)
           PolylineLayer(
             polylines: [
@@ -814,6 +1314,48 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                 ],
                 strokeWidth: 4.5,
                 color: Styles.primaryLight,
+              ),
+            ],
+          ),
+        if (_mapLayerConfig.showPointsOfInterest && _poiSpots.isNotEmpty)
+          MarkerLayer(
+            markers: [
+              for (final spot in _poiSpots)
+                Marker(
+                  point: spot.point,
+                  width: 34,
+                  height: 34,
+                  child: Tooltip(
+                    message: spot.name,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Styles.surfaceElevated,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Styles.primaryLight),
+                      ),
+                      child: const Icon(
+                        Icons.place,
+                        color: Styles.primaryLight,
+                        size: 18,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        if (_navigationTarget != null &&
+            _navigationTarget!.waypoints.isNotEmpty)
+          MarkerLayer(
+            markers: [
+              Marker(
+                point: _navigationTarget!.waypoints.last,
+                width: 36,
+                height: 36,
+                child: const Icon(
+                  Icons.flag_circle,
+                  color: Styles.warning,
+                  size: 32,
+                ),
               ),
             ],
           ),
@@ -1019,26 +1561,38 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                     children: [
                       const Divider(color: Styles.divider),
-                      const _MenuOptionTile(
+                      _MenuOptionTile(
+                        key: const Key('tracker_menu_live_location'),
                         icon: Icons.share_location_outlined,
                         title: 'Share live location',
-                        subtitle: 'Off',
-                      ),
-                      const _MenuOptionTile(
-                        icon: Icons.navigation_outlined,
-                        title: 'Navigation',
-                        subtitle: 'Off',
+                        subtitle: _activeBeacon?.isActive == true
+                            ? 'Live • Sharing beacon'
+                            : 'Off',
+                        onTap: _handleShareLiveLocation,
                       ),
                       _MenuOptionTile(
+                        key: const Key('tracker_menu_navigation'),
+                        icon: Icons.navigation_outlined,
+                        title: 'Navigation',
+                        subtitle: _navigationTarget?.name ??
+                            (_isPickingDestination
+                                ? 'Tap map to route'
+                                : 'Off'),
+                        onTap: _handleNavigationAction,
+                      ),
+                      _MenuOptionTile(
+                        key: const Key('tracker_menu_add_sensor'),
                         icon: Icons.sensors_outlined,
                         title: 'Add a sensor',
-                        subtitle: _connectedBleDeviceName,
+                        subtitle: _sensorSubtitle,
                         onTap: _handleBleSensorAction,
                       ),
-                      const _MenuOptionTile(
+                      _MenuOptionTile(
+                        key: const Key('tracker_menu_settings'),
                         icon: Icons.tune_outlined,
                         title: 'Settings',
-                        subtitle: 'Audio cues, auto-pause, live segments',
+                        subtitle: _trackerSettings.summaryText,
+                        onTap: _handleTrackerSettingsAction,
                       ),
                     ],
                   ),
@@ -1491,6 +2045,7 @@ class _MenuOptionTile extends StatelessWidget {
   final VoidCallback? onTap;
 
   const _MenuOptionTile({
+    super.key,
     required this.icon,
     required this.title,
     this.subtitle,
