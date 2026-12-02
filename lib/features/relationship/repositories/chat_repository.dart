@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:kelompok_strava_uas_moprog/core/database/database_service.dart';
 import 'package:kelompok_strava_uas_moprog/features/relationship/models/chat_message.dart';
 import 'package:kelompok_strava_uas_moprog/features/relationship/models/conversation.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class ChatRepository {
   static ChatRepository instance = ChatRepository();
@@ -13,21 +14,52 @@ class ChatRepository {
   }
 
   Future<void> sendDirectMessage(String peerUid, String text) async {
-    final me = FirebaseAuth.instance.currentUser?.uid;
-    if (me == null) return;
+    final me = FirebaseAuth.instance.currentUser!.uid;
+    final normalizedText = text.trim();
+
+    if (normalizedText.isEmpty) return;
+
     final chatId = dmChatId(me, peerUid);
-    await sendMessage(chatId, text);
-    await _db.save(
-      'chats',
-      chatId,
+    final now = DateTime.now();
+    final messageId = now.microsecondsSinceEpoch.toString();
+
+    final message = ChatMessage(
+      id: messageId,
+      senderUid: me,
+      text: normalizedText,
+      sentAt: now,
+    );
+
+    final firestore = FirebaseFirestore.instance;
+    final batch = firestore.batch();
+
+    final messageRef = firestore
+        .collection('chats')
+        .doc(chatId)
+        .collection('messages')
+        .doc(messageId);
+
+    final conversationRef = firestore
+        .collection('chats')
+        .doc(chatId);
+
+    batch.set(
+      messageRef,
+      message.toJson(),
+    );
+
+    batch.set(
+      conversationRef,
       {
         'participants': [me, peerUid],
-        'lastMessage': text,
+        'lastMessage': normalizedText,
         'lastSenderUid': me,
-        'updatedAt': DateTime.now().toIso8601String(),
+        'updatedAt': now.toIso8601String(),
       },
-      merge: true,
+      SetOptions(merge: true),
     );
+
+    await batch.commit();
   }
 
   Stream<List<Conversation>> watchConversations() {
@@ -41,26 +73,25 @@ class ChatRepository {
   }
 
   String _path(String chatId) => 'chats/$chatId/messages';
-
+  
   Stream<List<ChatMessage>> watchMessages(String chatId) {
-    return _db.watch(_path(chatId)).map((rows) {
-      final messages = rows.map(ChatMessage.fromJson).toList();
+    return FirebaseFirestore.instance
+        .collection(_path(chatId))
+        .snapshots(includeMetadataChanges: true)
+        .map((snap) {
+      final messages = snap.docs.map((d) {
+        final m = ChatMessage.fromJson({...d.data(), 'id': d.id});
+        return ChatMessage(
+          id: m.id,
+          senderUid: m.senderUid,
+          text: m.text,
+          sentAt: m.sentAt,
+          pending: d.metadata.hasPendingWrites,
+        );
+      }).toList();
       messages.sort((a, b) => a.sentAt.compareTo(b.sentAt));
       return messages;
     });
-  }
-
-  Future<void> sendMessage(String chatId, String text) async {
-    final me = FirebaseAuth.instance.currentUser?.uid;
-    if (me == null) return;
-    final id = DateTime.now().microsecondsSinceEpoch.toString();
-    final message = ChatMessage(
-      id: id,
-      senderUid: me,
-      text: text,
-      sentAt: DateTime.now(),
-    );
-    await _db.save(_path(chatId), id, message.toJson());
   }
 
   Future<void> markRead(String peerUid) async {
