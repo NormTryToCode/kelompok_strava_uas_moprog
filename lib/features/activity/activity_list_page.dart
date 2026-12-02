@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
@@ -5,8 +7,6 @@ import 'package:kelompok_strava_uas_moprog/features/activity/activity_provider.d
 import 'package:kelompok_strava_uas_moprog/features/activity/manual_activity_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/activity/models/manual_activity.dart';
 import 'package:kelompok_strava_uas_moprog/features/activity/utils/activity_format.dart';
-import 'package:kelompok_strava_uas_moprog/features/record/activity_review_page.dart';
-import 'package:kelompok_strava_uas_moprog/features/record/providers/recorded_activity_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/settings/settings_provider.dart';
 import 'package:kelompok_strava_uas_moprog/shared/widgets/app_header.dart';
 import 'package:kelompok_strava_uas_moprog/shared/widgets/header_icon_button.dart';
@@ -46,6 +46,8 @@ class ActivityListPage extends ConsumerStatefulWidget {
 
 class _ActivityListPageState extends ConsumerState<ActivityListPage> {
   ActivityType? _selectedType;
+  ScaffoldMessengerState? _messenger;
+  Timer? _snackBarTimer;
 
   @override
   void initState() {
@@ -58,31 +60,29 @@ class _ActivityListPageState extends ConsumerState<ActivityListPage> {
       if (!ref.read(settingsProvider).isLoaded) {
         ref.read(settingsProvider.notifier).load();
       }
-      if (ref.read(recordedActivitiesProvider).isEmpty) {
-        ref.read(recordedActivitiesProvider.notifier).load();
-      }
     });
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _messenger = ScaffoldMessenger.maybeOf(context);
+  }
+
+  @override
+  void dispose() {
+    _snackBarTimer?.cancel();
+    _messenger?.hideCurrentSnackBar();
+    super.dispose();
+  }
+
   void _openAddActivity() {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const ManualActivityPage()));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const ManualActivityPage()),
+    );
   }
 
   void _openEditActivity(ManualActivity activity) {
-    final recorded = ref.read(recordedActivitiesProvider.notifier).byId(activity.id);
-    if (recorded != null) {
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => ActivityReviewPage(
-            activityId: recorded.id,
-            initialActivity: recorded,
-          ),
-        ),
-      );
-      return;
-    }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ManualActivityPage(existing: activity),
@@ -94,17 +94,27 @@ class _ActivityListPageState extends ConsumerState<ActivityListPage> {
     final notifier = ref.read(activityProvider.notifier);
     await notifier.remove(activity.id);
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('Deleted "${activity.title}"'),
-          action: SnackBarAction(
-            label: 'Undo',
-            onPressed: () => notifier.add(activity),
-          ),
+    _snackBarTimer?.cancel();
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    final controller = messenger.showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 3),
+        behavior: SnackBarBehavior.floating,
+        showCloseIcon: true,
+        content: Text('Deleted "${activity.title}"'),
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () {
+            _snackBarTimer?.cancel();
+            notifier.add(activity);
+          },
         ),
-      );
+      ),
+    );
+    _snackBarTimer = Timer(const Duration(seconds: 3), () {
+      controller.close();
+    });
   }
 
   @override
@@ -114,8 +124,8 @@ class _ActivityListPageState extends ConsumerState<ActivityListPage> {
     final filtered = _selectedType == null
         ? activityState.items
         : activityState.items
-              .where((item) => item.type == _selectedType)
-              .toList(growable: false);
+            .where((item) => item.type == _selectedType)
+            .toList(growable: false);
     final totalKm = filtered.fold<double>(
       0,
       (sum, item) => sum + item.distanceKm,
@@ -131,7 +141,10 @@ class _ActivityListPageState extends ConsumerState<ActivityListPage> {
         title: 'My Activities',
         showBackButton: true,
         actions: [
-          HeaderIconButton(icon: Icons.add, onPressed: _openAddActivity),
+          HeaderIconButton(
+            icon: Icons.add,
+            onPressed: _openAddActivity,
+          ),
         ],
       ),
       body: RefreshIndicator(
@@ -475,7 +488,11 @@ class _EmptyActivitiesView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.directions_run, size: 56, color: Styles.textMuted),
+            const Icon(
+              Icons.directions_run,
+              size: 56,
+              color: Styles.textMuted,
+            ),
             const SizedBox(height: 12),
             const Text(
               'No activities yet',
