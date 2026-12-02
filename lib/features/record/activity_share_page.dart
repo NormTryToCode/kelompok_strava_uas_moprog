@@ -30,6 +30,17 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
 
   String get _shareSummaryText {
     final a = widget.activity;
+    if (a.isStrengthActivity) {
+      final muscles = a.trainedMuscles.isEmpty
+          ? 'Full Body'
+          : a.trainedMuscles.join(', ');
+      return 'STRIDE • ${a.effectiveTitle}\n'
+          'Avg HR: ${a.avgHeartRateBpm > 0 ? '${a.avgHeartRateBpm} bpm' : '-- bpm'}\n'
+          'Max HR: ${a.maxHeartRateBpm > 0 ? '${a.maxHeartRateBpm} bpm' : '-- bpm'}\n'
+          'Muscles: $muscles\n'
+          'Calories: ${a.calories} kcal\n'
+          'Time: ${formatDurationClock(a.movingTime)}';
+    }
     return 'STRIDE • ${a.effectiveTitle}\n'
         'Distance: ${a.distanceKm.toStringAsFixed(2)} km\n'
         'Time moved: ${a.movingTime.inSeconds}s\n'
@@ -200,10 +211,10 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
 
   @override
   Widget build(BuildContext context) {
-    const templateNames = [
+    final templateNames = [
       'Neon Glow',
       'Sticker Minimal',
-      'Route Banner',
+      widget.activity.isStrengthActivity ? 'Strength Card' : 'Route Banner',
       'Obsidian Card',
     ];
 
@@ -406,39 +417,128 @@ class _ShareTemplateCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
-          Row(
-            children: [
-              Expanded(
-                child: _TemplateStat(
-                  label: 'Distance',
-                  value: '${activity.distanceKm.toStringAsFixed(2)} km',
+          if (activity.isStrengthActivity) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: _TemplateStat(
+                    label: 'Avg HR',
+                    value: activity.avgHeartRateBpm > 0
+                        ? '${activity.avgHeartRateBpm} bpm'
+                        : '-- bpm',
+                  ),
                 ),
-              ),
-              Expanded(
-                child: _TemplateStat(
-                  label: 'Time moved',
-                  value: '${activity.movingTime.inSeconds} s',
+                Expanded(
+                  child: _TemplateStat(
+                    label: 'Max HR',
+                    value: activity.maxHeartRateBpm > 0
+                        ? '${activity.maxHeartRateBpm} bpm'
+                        : '-- bpm',
+                  ),
                 ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: _TemplateStat(
+                    label: 'Calories',
+                    value: '${activity.calories} kcal',
+                  ),
+                ),
+                Expanded(
+                  child: _TemplateStat(
+                    label: 'Time',
+                    value: formatDurationClock(activity.movingTime),
+                  ),
+                ),
+              ],
+            ),
+            if (activity.trainedMuscles.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final muscle in activity.trainedMuscles.take(4))
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Styles.surfaceHighlight,
+                        borderRadius: BorderRadius.circular(Radii.chip),
+                        border: Border.all(color: Styles.borderStrong),
+                      ),
+                      child: Text(
+                        muscle,
+                        style: const TextStyle(
+                          color: Styles.secondary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  if (activity.trainedMuscles.length > 4)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Styles.surfaceElevated,
+                        borderRadius: BorderRadius.circular(Radii.chip),
+                        border: Border.all(color: Styles.border),
+                      ),
+                      child: Text(
+                        '+${activity.trainedMuscles.length - 4}',
+                        style: const TextStyle(
+                          color: Styles.textSecondary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ],
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: _TemplateStat(
-                  label: 'Elv gain',
-                  value: '${activity.elevationGainM.round()} m',
+          ] else ...[
+            Row(
+              children: [
+                Expanded(
+                  child: _TemplateStat(
+                    label: 'Distance',
+                    value: '${activity.distanceKm.toStringAsFixed(2)} km',
+                  ),
                 ),
-              ),
-              Expanded(
-                child: _TemplateStat(
-                  label: 'Time',
-                  value: formatDurationClock(activity.elapsedTime),
+                Expanded(
+                  child: _TemplateStat(
+                    label: 'Time moved',
+                    value: '${activity.movingTime.inSeconds} s',
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: _TemplateStat(
+                    label: 'Elv gain',
+                    value: '${activity.elevationGainM.round()} m',
+                  ),
+                ),
+                Expanded(
+                  child: _TemplateStat(
+                    label: 'Time',
+                    value: formatDurationClock(activity.elapsedTime),
+                  ),
+                ),
+              ],
+            ),
+          ],
           const Spacer(),
         ],
       ),
