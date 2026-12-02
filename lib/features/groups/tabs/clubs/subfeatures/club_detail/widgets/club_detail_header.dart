@@ -1,10 +1,9 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/models/club_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/clubs/subfeatures/club_detail/widgets/club_info_row.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/clubs/widgets/club_avatar.dart';
+import 'package:kelompok_strava_uas_moprog/features/groups/widgets/club_image.dart';
 
 class ClubDetailHeader extends StatelessWidget {
   final Club club;
@@ -28,11 +27,7 @@ class ClubDetailHeader extends StatelessWidget {
       children: [
         if (hasCover)
           Positioned.fill(
-            child: Image.file(
-              File(coverPath),
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => const SizedBox.shrink(),
-            ),
+            child: ClubImage(path: coverPath),
           ),
         Container(
           width: double.infinity,

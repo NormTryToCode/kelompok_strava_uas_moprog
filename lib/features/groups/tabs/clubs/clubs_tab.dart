@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
@@ -9,6 +7,7 @@ import 'package:kelompok_strava_uas_moprog/features/groups/tabs/clubs/subfeature
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/clubs/subfeatures/club_detail/club_detail_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/clubs/widgets/create_club_bar.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/clubs/widgets/popular_club_card.dart';
+import 'package:kelompok_strava_uas_moprog/features/groups/widgets/club_image.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/widgets/count_pill.dart';
 import 'package:kelompok_strava_uas_moprog/features/search/search_page.dart';
 
@@ -84,7 +83,18 @@ class _ClubsTabState extends ConsumerState<ClubsTab> {
         final gridCols = constraints.maxWidth >= 600 ? 3 : 2;
 
         final popularH = (viewportH * 0.34).clamp(224.0, 240.0);
-        final aboveYourClubsH = 6 + 72 + 18 + 24 + 10 + popularH + 22 + 24 + 10 + 36 + 12;
+        final aboveYourClubsH =
+            6 +
+            72 +
+            18 +
+            24 +
+            10 +
+            popularH +
+            22 +
+            24 +
+            10 +
+            36 +
+            12;
         final remainingH = viewportH - aboveYourClubsH - 12;
         final yourClubExtent = remainingH >= 340
             ? ((remainingH - 12) / 2).clamp(164.0, 184.0)
@@ -271,7 +281,6 @@ class _YourClubBentoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasCover = club.coverPath != null && club.coverPath!.isNotEmpty;
-    final hasAvatar = club.avatarPath != null && club.avatarPath!.isNotEmpty;
 
     return Container(
       decoration: Styles.cardDecoration(radius: 16),
@@ -294,12 +303,7 @@ class _YourClubBentoCard extends StatelessWidget {
                         gradient: Styles.coverFor(club.id),
                       ),
                     ),
-                    if (hasCover)
-                      Image.file(
-                        File(club.coverPath!),
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                      ),
+                    if (hasCover) ClubImage(path: club.coverPath),
                     DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
@@ -358,29 +362,19 @@ class _YourClubBentoCard extends StatelessWidget {
                               borderRadius: BorderRadius.circular(9),
                               border: Border.all(color: Styles.borderStrong),
                             ),
-                            child: hasAvatar
-                                ? Image.file(
-                                    File(club.avatarPath!),
-                                    width: 30,
-                                    height: 30,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, _, _) => Text(
-                                      club.initials,
-                                      style: const TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w800,
-                                        color: Styles.textPrimary,
-                                      ),
-                                    ),
-                                  )
-                                : Text(
-                                    club.initials,
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w800,
-                                      color: Styles.textPrimary,
-                                    ),
-                                  ),
+                            child: ClubImage(
+                              path: club.avatarPath,
+                              width: 30,
+                              height: 30,
+                              fallback: Text(
+                                club.initials,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  color: Styles.textPrimary,
+                                ),
+                              ),
+                            ),
                           ),
                           const SizedBox(width: 8),
                           Expanded(

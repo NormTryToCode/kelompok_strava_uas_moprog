@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/models/club_model.dart';
+import 'package:kelompok_strava_uas_moprog/features/groups/widgets/club_image.dart';
 
 class ClubAvatar extends StatelessWidget {
   final Club club;
@@ -42,9 +41,6 @@ class ClubAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final path = club.avatarPath;
-    final hasImage = path != null && path.isNotEmpty;
-
     return Container(
       width: size,
       height: size,
@@ -57,17 +53,13 @@ class ClubAvatar extends StatelessWidget {
         ),
       ),
       child: ClipOval(
-        child: hasImage
-            ? Image.file(
-                File(path),
-                fit: BoxFit.cover,
-                width: size,
-                height: size,
-                errorBuilder: (_, _, _) => _buildInitials(),
-              )
-            : _buildInitials(),
+        child: ClubImage(
+          path: club.avatarPath,
+          width: size,
+          height: size,
+          fallback: _buildInitials(),
+        ),
       ),
     );
   }
 }
-

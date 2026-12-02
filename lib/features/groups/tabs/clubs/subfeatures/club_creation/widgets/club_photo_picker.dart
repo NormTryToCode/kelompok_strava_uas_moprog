@@ -1,7 +1,6 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+import 'package:kelompok_strava_uas_moprog/features/groups/widgets/club_image.dart';
 
 class ClubPhotoPicker extends StatelessWidget {
   final String? imagePath;
@@ -41,15 +40,12 @@ class ClubPhotoPicker extends StatelessWidget {
               ),
               clipBehavior: Clip.antiAlias,
               alignment: Alignment.center,
-              child: hasImage
-                  ? Image.file(
-                      File(imagePath!),
-                      width: 124,
-                      height: 124,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const _Placeholder(),
-                    )
-                  : const _Placeholder(),
+              child: ClubImage(
+                path: imagePath,
+                width: 124,
+                height: 124,
+                fallback: const _Placeholder(),
+              ),
             ),
             Positioned(
               right: 0,
