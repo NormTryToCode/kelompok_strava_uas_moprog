@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 
 class TeamMemberWidget extends StatelessWidget {
   const TeamMemberWidget({super.key});
@@ -6,6 +7,10 @@ class TeamMemberWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DataTable(
+      decoration: BoxDecoration(color: Styles.primaryDark),
+      dataTextStyle: const TextStyle(
+        color: Colors.white,      
+      ),
       columns: const [
         DataColumn(label: Text('Nama')),
         DataColumn(label: Text('NIM')),
