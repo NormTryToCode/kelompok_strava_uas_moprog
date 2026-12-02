@@ -15,6 +15,8 @@ class StrengthHeartRatePanel extends StatelessWidget {
   final bool isRecording;
   final VoidCallback onMeasurePulse;
   final ValueChanged<int> onManualBpmAdjusted;
+  final String? connectedSensorName;
+  final VoidCallback? onConnectBleSensor;
 
   const StrengthHeartRatePanel({
     super.key,
@@ -26,6 +28,8 @@ class StrengthHeartRatePanel extends StatelessWidget {
     required this.isRecording,
     required this.onMeasurePulse,
     required this.onManualBpmAdjusted,
+    this.connectedSensorName,
+    this.onConnectBleSensor,
   });
 
   @override
@@ -206,6 +210,42 @@ class StrengthHeartRatePanel extends StatelessWidget {
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
+          if (onConnectBleSensor != null) ...[
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              key: const Key('connect_ble_hr_button'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: connectedSensorName != null
+                    ? Styles.success
+                    : Styles.primaryLight,
+                side: BorderSide(
+                  color: connectedSensorName != null
+                      ? Styles.success
+                      : Styles.borderStrong,
+                ),
+                minimumSize: const Size.fromHeight(38),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(Radii.button),
+                ),
+              ),
+              onPressed: onConnectBleSensor,
+              icon: Icon(
+                connectedSensorName != null
+                    ? Icons.bluetooth_connected_rounded
+                    : Icons.bluetooth_searching_rounded,
+                size: 16,
+              ),
+              label: Text(
+                connectedSensorName != null
+                    ? 'BLE Connected: $connectedSensorName (Disconnect)'
+                    : 'Connect BLE HR Strap / Watch',
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
           if (recent.length >= 2) ...[
             const SizedBox(height: 12),
             SizedBox(

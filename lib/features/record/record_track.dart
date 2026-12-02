@@ -7,6 +7,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/map/widgets/user_location_marker.dart';
 import 'package:kelompok_strava_uas_moprog/features/profile/edit_profile/providers/athlete_profile_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/models/ble_heart_rate_parser.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/gps_tracking_filter.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/heart_rate_telemetry.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/muscle_group_model.dart';
@@ -15,7 +16,9 @@ import 'package:kelompok_strava_uas_moprog/features/record/models/recorded_activ
 import 'package:kelompok_strava_uas_moprog/features/record/models/route_camera_helper.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/providers/record_sport_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/save_activity_page.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/services/ble_heart_rate_service.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/activity_analysis_charts.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/widgets/ble_hr_sensor_sheet.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/heart_rate_measure_sheet.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/map_overlay_sheets.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/muscle_selector_sheet.dart';
@@ -34,6 +37,7 @@ class RecordTrackPage extends ConsumerStatefulWidget {
   final bool autoStart;
   final bool enableLiveLocation;
   final WidgetBuilder? mapOverride;
+  final BleHeartRateService? bleHeartRateService;
 
   const RecordTrackPage({
     super.key,
@@ -42,6 +46,7 @@ class RecordTrackPage extends ConsumerStatefulWidget {
     this.autoStart = false,
     this.enableLiveLocation = true,
     this.mapOverride,
+    this.bleHeartRateService,
   });
 
   @override
@@ -81,6 +86,12 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
   final Set<MuscleGroup> _selectedMuscles = {};
   final List<StrengthSetLog> _strengthSets = [];
 
+  late final BleHeartRateService _bleService =
+      widget.bleHeartRateService ?? BleHeartRateService();
+  String? _connectedBleDeviceId;
+  String? _connectedBleDeviceName;
+  StreamSubscription<BleHeartRatePacket>? _bleHrSub;
+
   bool _isTelemetryFullScreen = false;
   double _sheetFraction = _collapsedFraction;
 
@@ -115,6 +126,10 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
   void dispose() {
     _timer?.cancel();
     _positionSub?.cancel();
+    _bleHrSub?.cancel();
+    if (_connectedBleDeviceId != null) {
+      unawaited(_bleService.disconnect(_connectedBleDeviceId!));
+    }
     super.dispose();
   }
 
@@ -255,6 +270,54 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
     _heartRateSource = HeartRateSource.unmeasured;
     _heartRateSamples.clear();
     _strengthSets.clear();
+  }
+
+  Future<void> _handleBleSensorAction() async {
+    if (_connectedBleDeviceId != null) {
+      final id = _connectedBleDeviceId!;
+      await _bleHrSub?.cancel();
+      _bleHrSub = null;
+      await _bleService.disconnect(id);
+      if (!mounted) return;
+      setState(() {
+        _connectedBleDeviceId = null;
+        _connectedBleDeviceName = null;
+        if (_heartRateSource == HeartRateSource.bleSensor) {
+          _heartRateSource = _heartRateSamples.isEmpty
+              ? HeartRateSource.unmeasured
+              : HeartRateSource.manual;
+        }
+      });
+      return;
+    }
+
+    final result = await showBleHrSensorSheet(context, service: _bleService);
+    if (result == null || !mounted) return;
+
+    await _bleHrSub?.cancel();
+    setState(() {
+      _connectedBleDeviceId = result.deviceId;
+      _connectedBleDeviceName = result.deviceName;
+      _heartRateSource = HeartRateSource.bleSensor;
+    });
+
+    _bleHrSub = result.stream.listen((packet) {
+      if (!mounted) return;
+      setState(() {
+        _currentHeartRateBpm = packet.bpm;
+        _heartRateSource = HeartRateSource.bleSensor;
+        if (_phase == _TrackingPhase.recording || _heartRateSamples.isEmpty) {
+          _heartRateSamples.add(
+            HeartRateSample(
+              timestamp: DateTime.now(),
+              bpm: packet.bpm,
+              elapsedSeconds: _movingSeconds,
+              source: HeartRateSource.bleSensor.name,
+            ),
+          );
+        }
+      });
+    });
   }
 
   Future<void> _openHeartRateMeasureSheet() async {
@@ -635,6 +698,8 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                         bottomReservedHeight: totalBottomHeight,
                         onMeasurePulse: _openHeartRateMeasureSheet,
                         onManualBpmAdjusted: _adjustManualBpm,
+                        connectedSensorName: _connectedBleDeviceName,
+                        onConnectBleSensor: _handleBleSensorAction,
                         onToggleMuscle: _toggleMuscle,
                         onOpenMuscleSelector: _openMuscleSelector,
                       )
@@ -952,14 +1017,14 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                    children: const [
-                      Divider(color: Styles.divider),
-                      _MenuOptionTile(
+                    children: [
+                      const Divider(color: Styles.divider),
+                      const _MenuOptionTile(
                         icon: Icons.share_location_outlined,
                         title: 'Share live location',
                         subtitle: 'Off',
                       ),
-                      _MenuOptionTile(
+                      const _MenuOptionTile(
                         icon: Icons.navigation_outlined,
                         title: 'Navigation',
                         subtitle: 'Off',
@@ -967,8 +1032,10 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                       _MenuOptionTile(
                         icon: Icons.sensors_outlined,
                         title: 'Add a sensor',
+                        subtitle: _connectedBleDeviceName,
+                        onTap: _handleBleSensorAction,
                       ),
-                      _MenuOptionTile(
+                      const _MenuOptionTile(
                         icon: Icons.tune_outlined,
                         title: 'Settings',
                         subtitle: 'Audio cues, auto-pause, live segments',
@@ -1421,39 +1488,45 @@ class _MenuOptionTile extends StatelessWidget {
   final IconData icon;
   final String title;
   final String? subtitle;
+  final VoidCallback? onTap;
 
   const _MenuOptionTile({
     required this.icon,
     required this.title,
     this.subtitle,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      dense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-      leading: Icon(icon, color: Styles.primaryLight, size: 22),
-      title: Text(
-        title,
-        style: const TextStyle(
-          color: Styles.textPrimary,
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
+    return Material(
+      color: Colors.transparent,
+      child: ListTile(
+        dense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+        leading: Icon(icon, color: Styles.primaryLight, size: 22),
+        onTap: onTap,
+        title: Text(
+          title,
+          style: const TextStyle(
+            color: Styles.textPrimary,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
         ),
-      ),
-      subtitle: subtitle == null
-          ? null
-          : Text(
-              subtitle!,
-              style: const TextStyle(
-                color: Styles.textSecondary,
-                fontSize: 12,
+        subtitle: subtitle == null
+            ? null
+            : Text(
+                subtitle!,
+                style: const TextStyle(
+                  color: Styles.textSecondary,
+                  fontSize: 12,
+                ),
               ),
-            ),
-      trailing: const Icon(
-        Icons.chevron_right_rounded,
-        color: Styles.textMuted,
+        trailing: const Icon(
+          Icons.chevron_right_rounded,
+          color: Styles.textMuted,
+        ),
       ),
     );
   }
