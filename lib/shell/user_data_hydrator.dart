@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/features/activity/activity_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/badges/data/badge_firestore_seeder.dart';
 import 'package:kelompok_strava_uas_moprog/features/notifications/notification_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/posts/feed_posts_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/search/joined_clubs_provider.dart';
@@ -9,6 +10,7 @@ import 'package:kelompok_strava_uas_moprog/shared/providers/follow_provider.dart
 
 final userDataHydratorProvider = Provider<Future<void> Function()>((ref) {
   return () => Future.wait([
+    BadgeFirestoreSeeder.ensureSeeded(),
     ref.read(followProvider.notifier).load(),
     ref.read(searchHistoryProvider.notifier).load(),
     ref.read(notificationsProvider.notifier).load(),
