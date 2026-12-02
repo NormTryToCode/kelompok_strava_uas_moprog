@@ -1,5 +1,10 @@
 # UAS Mobile Programming – Stride App
 
+<div align="center">
+  <img src="asset/images/stride_logo.jpg" alt="Strava Logo" width="400">
+  <h1>Stride</h1>
+</div>
+
 **Stride** is a collaborative fitness and activity-tracking mobile application built with **Flutter, Riverpod, and Firebase**. It provides an integrated platform for tracking physical activities, connecting with other athletes, managing fitness communities, and monitoring personal progress.
 
 The application features an **Obsidian Dark + Luminous Violet** visual identity, delivering a modern and immersive fitness experience.
