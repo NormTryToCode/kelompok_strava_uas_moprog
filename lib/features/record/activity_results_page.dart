@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/models/heart_rate_telemetry.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/recorded_activity_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/activity_analysis_charts.dart';
 
@@ -29,7 +30,9 @@ class ActivityResultsPage extends StatelessWidget {
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
-      body: ListView(
+      body: activity.isStrengthActivity
+          ? _buildStrengthResults(activity)
+          : ListView(
         padding: const EdgeInsets.all(20),
         children: [
           Container(
@@ -207,6 +210,178 @@ class ActivityResultsPage extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+
+  Widget _buildStrengthResults(RecordedActivityModel activity) {
+    final zones = HeartRateEngine.zoneBreakdown(activity.heartRateSamples);
+    final totalVolumeKg = activity.strengthSets.fold<double>(
+      0,
+      (sum, set) => sum + (set.reps * set.weightKg),
+    );
+
+    return ListView(
+      key: const Key('strength_results_view'),
+      padding: const EdgeInsets.all(20),
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 12),
+          decoration: Styles.cardDecoration(radius: Radii.card, withGlow: true),
+          child: Row(
+            children: [
+              Expanded(
+                child: _ResultSummaryColumn(
+                  label: 'Muscles',
+                  count: activity.trainedMuscles.length,
+                ),
+              ),
+              const SizedBox(
+                height: 36,
+                child: VerticalDivider(color: Styles.divider),
+              ),
+              Expanded(
+                child: _ResultSummaryColumn(
+                  label: 'Sets',
+                  count: activity.strengthSets.length,
+                ),
+              ),
+              const SizedBox(
+                height: 36,
+                child: VerticalDivider(color: Styles.divider),
+              ),
+              Expanded(
+                child: _ResultSummaryColumn(
+                  label: 'Max HR',
+                  count: activity.maxHeartRateBpm,
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (activity.strengthSets.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: Styles.cardDecoration(
+              radius: Radii.field,
+              highlighted: true,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Total Volume',
+                  style: TextStyle(
+                    color: Styles.textSecondary,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  '${totalVolumeKg.round()} kg',
+                  style: const TextStyle(
+                    color: Styles.primaryLight,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: 24),
+        const Text(
+          'Heart Rate Zones',
+          style: TextStyle(
+            color: Styles.textPrimary,
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 10),
+        for (final stat in zones) ...[
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: Styles.cardDecoration(radius: Radii.field),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  stat.zone.label,
+                  style: const TextStyle(
+                    color: Styles.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  '${stat.percentage.round()}%',
+                  style: TextStyle(
+                    color: stat.zone.color,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+        const SizedBox(height: 16),
+        Text(
+          'Logged Sets (${activity.strengthSets.length})',
+          style: const TextStyle(
+            color: Styles.textPrimary,
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 10),
+        if (activity.strengthSets.isEmpty)
+          const Text(
+            'No resistance sets logged in this session.',
+            style: TextStyle(color: Styles.textSecondary, fontSize: 13),
+          )
+        else
+          for (final set in activity.strengthSets) ...[
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: Styles.cardDecoration(radius: Radii.field),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          set.exerciseName,
+                          style: const TextStyle(
+                            color: Styles.textPrimary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          set.muscleGroup,
+                          style: const TextStyle(
+                            color: Styles.textSecondary,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    '${set.reps} × ${set.weightKg.toStringAsFixed(0)} kg',
+                    style: const TextStyle(
+                      color: Styles.primaryLight,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+      ],
     );
   }
 }
