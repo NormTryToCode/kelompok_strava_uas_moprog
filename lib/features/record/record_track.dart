@@ -248,7 +248,39 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
           }
         }
       });
+      if (_phase == _TrackingPhase.recording) {
+        _syncLiveBeacon();
+      }
     });
+  }
+
+  void _syncLiveBeacon({bool force = false}) {
+    final beacon = _activeBeacon;
+    if (beacon == null || !beacon.isActive) return;
+    final now = DateTime.now();
+    if (!force &&
+        beacon.lastLat != null &&
+        _lastBeaconSyncAt != null &&
+        now.difference(_lastBeaconSyncAt!).inSeconds < 5) {
+      return;
+    }
+    _lastBeaconSyncAt = now;
+    unawaited(
+      _beaconService
+          .updateBeacon(
+            beacon,
+            lat: _userPosition?.latitude,
+            lng: _userPosition?.longitude,
+            distanceKm: _distanceKm,
+            elapsedSeconds: _elapsedSeconds,
+            speedKmh: _currentSpeedKmh,
+          )
+          .then((updated) {
+            if (mounted) {
+              setState(() => _activeBeacon = updated);
+            }
+          }),
+    );
   }
 
   void _startRecording() {
@@ -262,6 +294,7 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
     unawaited(
       TrackerNativeBridge.setKeepScreenOn(_trackerSettings.keepScreenOn),
     );
+    _syncLiveBeacon(force: true);
     _startTimer();
   }
 
@@ -286,6 +319,7 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
     unawaited(
       TrackerNativeBridge.setKeepScreenOn(_trackerSettings.keepScreenOn),
     );
+    _syncLiveBeacon(force: true);
     _startTimer();
   }
 
@@ -877,28 +911,7 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
       _checkSplitCue();
     }
 
-    if (_activeBeacon?.isActive == true &&
-        (_activeBeacon!.lastLat == null ||
-            _lastBeaconSyncAt == null ||
-            now.difference(_lastBeaconSyncAt!).inSeconds >= 5)) {
-      _lastBeaconSyncAt = now;
-      unawaited(
-        _beaconService
-            .updateBeacon(
-              _activeBeacon!,
-              lat: pos.latitude,
-              lng: pos.longitude,
-              distanceKm: _distanceKm,
-              elapsedSeconds: _elapsedSeconds,
-              speedKmh: _currentSpeedKmh,
-            )
-            .then((updated) {
-              if (mounted) {
-                setState(() => _activeBeacon = updated);
-              }
-            }),
-      );
-    }
+    _syncLiveBeacon();
 
     if (_follow) {
       _fitCameraToCurrentPath();
