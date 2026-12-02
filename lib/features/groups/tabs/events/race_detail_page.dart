@@ -5,6 +5,7 @@ import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/models/race_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/providers/race_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/services/location_photo_service.dart';
+import 'package:kelompok_strava_uas_moprog/features/groups/tabs/events/widgets/race_bib_sheet.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/events/widgets/race_showcase_card.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/utils/event_date_format.dart';
 import 'package:share_plus/share_plus.dart';
@@ -300,52 +301,88 @@ class _RaceDetailPageState extends ConsumerState<RaceDetailPage> {
             ),
             child: SafeArea(
               top: false,
-              child: SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: FilledButton.icon(
-                  onPressed: () {
-                    ref
-                        .read(racesProvider.notifier)
-                        .toggleRegistration(race.id, tierId: activeTier.id);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          race.isRegistered
-                              ? 'Registration cancelled for ${race.title}'
-                              : 'Registered for ${race.title} (${activeTier.label})',
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (race.isRegistered) ...[
+                    SizedBox(
+                      width: double.infinity,
+                      height: 46,
+                      child: OutlinedButton.icon(
+                        onPressed: () => RaceBibSheet.open(context, race),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Styles.primaryLight,
+                          backgroundColor: Styles.surfaceElevated,
+                          side: BorderSide(
+                            color: Styles.borderGlow.withValues(alpha: 0.7),
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(Radii.button),
+                          ),
+                        ),
+                        icon: const Icon(
+                          Icons.confirmation_number_outlined,
+                          size: 18,
+                        ),
+                        label: const Text(
+                          'View Digital Race Bib',
+                          style: TextStyle(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
-                    );
-                  },
-                  style: FilledButton.styleFrom(
-                    backgroundColor: race.isRegistered
-                        ? Styles.surfaceHighlight
-                        : Styles.primary,
-                    foregroundColor: Styles.textPrimary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(Radii.button),
-                      side: race.isRegistered
-                          ? const BorderSide(color: Styles.primary)
-                          : BorderSide.none,
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: FilledButton.icon(
+                      onPressed: () {
+                        ref
+                            .read(racesProvider.notifier)
+                            .toggleRegistration(race.id, tierId: activeTier.id);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              race.isRegistered
+                                  ? 'Registration cancelled for ${race.title}'
+                                  : 'Registered for ${race.title} (${activeTier.label})',
+                            ),
+                          ),
+                        );
+                      },
+                      style: FilledButton.styleFrom(
+                        backgroundColor: race.isRegistered
+                            ? Styles.surfaceHighlight
+                            : Styles.primary,
+                        foregroundColor: Styles.textPrimary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(Radii.button),
+                          side: race.isRegistered
+                              ? const BorderSide(color: Styles.primary)
+                              : BorderSide.none,
+                        ),
+                      ),
+                      icon: Icon(
+                        race.isRegistered
+                            ? Icons.check_circle_outline
+                            : Icons.flag_outlined,
+                        size: 19,
+                      ),
+                      label: Text(
+                        race.isRegistered
+                            ? 'Registered \u00b7 Tap to cancel'
+                            : 'Register (${activeTier.label})',
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                     ),
                   ),
-                  icon: Icon(
-                    race.isRegistered
-                        ? Icons.check_circle_outline
-                        : Icons.flag_outlined,
-                    size: 19,
-                  ),
-                  label: Text(
-                    race.isRegistered
-                        ? 'Registered \u00b7 Tap to cancel'
-                        : 'Register (${activeTier.label})',
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
+                ],
               ),
             ),
           ),
