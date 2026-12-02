@@ -92,172 +92,178 @@ class _ClubsTabState extends ConsumerState<ClubsTab> {
             ? ((remainingH - 12) / 2).clamp(164.0, 184.0)
             : remainingH.clamp(168.0, 186.0);
 
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(0, 6, 0, 28),
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: CreateClubBar(onCreate: _onCreateClub),
-            ),
-            const SizedBox(height: 18),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Popular near you',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: Styles.textPrimary,
-                      ),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const SearchPage(initialTab: 1),
-                      ),
-                    ),
-                    style: TextButton.styleFrom(
-                      foregroundColor: Styles.primaryLight,
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'See all',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        SizedBox(width: 2),
-                        Icon(Icons.chevron_right, size: 17),
-                      ],
-                    ),
-                  ),
-                ],
+        return RefreshIndicator(
+          color: Styles.primary,
+          backgroundColor: Styles.surface,
+          onRefresh: () => ref.refresh(clubsProvider.future),
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(0, 6, 0, 28),
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: CreateClubBar(onCreate: _onCreateClub),
               ),
-            ),
-            const SizedBox(height: 10),
-            if (clubsAsync.isLoading && !clubsAsync.hasValue)
-              SizedBox(
-                height: popularH,
-                child: const Center(
-                  child: CircularProgressIndicator(color: Styles.primary),
+              const SizedBox(height: 18),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Popular near you',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: Styles.textPrimary,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const SearchPage(initialTab: 1),
+                        ),
+                      ),
+                      style: TextButton.styleFrom(
+                        foregroundColor: Styles.primaryLight,
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'See all',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          SizedBox(width: 2),
+                          Icon(Icons.chevron_right, size: 17),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              )
-            else
+              ),
+              const SizedBox(height: 10),
+              if (clubsAsync.isLoading && !clubsAsync.hasValue)
+                SizedBox(
+                  height: popularH,
+                  child: const Center(
+                    child: CircularProgressIndicator(color: Styles.primary),
+                  ),
+                )
+              else
+                SizedBox(
+                  height: popularH,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    itemCount: popularClubs.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 12),
+                    itemBuilder: (_, index) {
+                      final club = popularClubs[index];
+                      return PopularClubCard(
+                        club: club,
+                        onTap: () => ClubDetailPage.open(context, club),
+                        onJoinTap: () => _onTapPopularJoin(club),
+                      );
+                    },
+                  ),
+                ),
+              const SizedBox(height: 22),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Your clubs',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: Styles.textPrimary,
+                        ),
+                      ),
+                    ),
+                    if (yourClubs.isNotEmpty) CountPill(count: yourClubs.length),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
               SizedBox(
-                height: popularH,
-                child: ListView.separated(
+                height: 36,
+                child: ListView(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: popularClubs.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 12),
-                  itemBuilder: (_, index) {
-                    final club = popularClubs[index];
-                    return PopularClubCard(
-                      club: club,
-                      onTap: () => ClubDetailPage.open(context, club),
-                      onJoinTap: () => _onTapPopularJoin(club),
-                    );
-                  },
+                  children: [
+                    _FilterChipPill(
+                      label: 'All',
+                      selected: _filter == _ClubCategoryFilter.all,
+                      onTap: () =>
+                          setState(() => _filter = _ClubCategoryFilter.all),
+                    ),
+                    const SizedBox(width: 8),
+                    _FilterChipPill(
+                      icon: Icons.directions_run,
+                      label: 'Running',
+                      selected: _filter == _ClubCategoryFilter.running,
+                      onTap: () =>
+                          setState(() => _filter = _ClubCategoryFilter.running),
+                    ),
+                    const SizedBox(width: 8),
+                    _FilterChipPill(
+                      icon: Icons.directions_bike,
+                      label: 'Cycling',
+                      selected: _filter == _ClubCategoryFilter.cycling,
+                      onTap: () =>
+                          setState(() => _filter = _ClubCategoryFilter.cycling),
+                    ),
+                    const SizedBox(width: 8),
+                    _FilterChipPill(
+                      label: 'Multisport',
+                      selected: _filter == _ClubCategoryFilter.multisport,
+                      onTap: () => setState(
+                        () => _filter = _ClubCategoryFilter.multisport,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            const SizedBox(height: 22),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Your clubs',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: Styles.textPrimary,
-                      ),
-                    ),
-                  ),
-                  if (yourClubs.isNotEmpty) CountPill(count: yourClubs.length),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-            SizedBox(
-              height: 36,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
+              const SizedBox(height: 12),
+              Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                children: [
-                  _FilterChipPill(
-                    label: 'All',
-                    selected: _filter == _ClubCategoryFilter.all,
-                    onTap: () =>
-                        setState(() => _filter = _ClubCategoryFilter.all),
-                  ),
-                  const SizedBox(width: 8),
-                  _FilterChipPill(
-                    icon: Icons.directions_run,
-                    label: 'Running',
-                    selected: _filter == _ClubCategoryFilter.running,
-                    onTap: () =>
-                        setState(() => _filter = _ClubCategoryFilter.running),
-                  ),
-                  const SizedBox(width: 8),
-                  _FilterChipPill(
-                    icon: Icons.directions_bike,
-                    label: 'Cycling',
-                    selected: _filter == _ClubCategoryFilter.cycling,
-                    onTap: () =>
-                        setState(() => _filter = _ClubCategoryFilter.cycling),
-                  ),
-                  const SizedBox(width: 8),
-                  _FilterChipPill(
-                    label: 'Multisport',
-                    selected: _filter == _ClubCategoryFilter.multisport,
-                    onTap: () => setState(
-                      () => _filter = _ClubCategoryFilter.multisport,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: yourClubs.isEmpty
-                  ? _EmptyYourClubs(
-                      isFiltered: _filter != _ClubCategoryFilter.all,
-                      onResetFilter: () =>
-                          setState(() => _filter = _ClubCategoryFilter.all),
-                    )
-                  : GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: yourClubs.length,
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: gridCols,
-                        mainAxisSpacing: 12,
-                        crossAxisSpacing: 12,
-                        mainAxisExtent: yourClubExtent,
+                child: yourClubs.isEmpty
+                    ? _EmptyYourClubs(
+                        isFiltered: _filter != _ClubCategoryFilter.all,
+                        onResetFilter: () =>
+                            setState(() => _filter = _ClubCategoryFilter.all),
+                      )
+                    : GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: yourClubs.length,
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: gridCols,
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
+                          mainAxisExtent: yourClubExtent,
+                        ),
+                        itemBuilder: (_, index) {
+                          final club = yourClubs[index];
+                          return _YourClubBentoCard(
+                            club: club,
+                            onTap: () => ClubDetailPage.open(context, club),
+                          );
+                        },
                       ),
-                      itemBuilder: (_, index) {
-                        final club = yourClubs[index];
-                        return _YourClubBentoCard(
-                          club: club,
-                          onTap: () => ClubDetailPage.open(context, club),
-                        );
-                      },
-                    ),
-            ),
-          ],
+              ),
+            ],
+          ),
         );
       },
     );
