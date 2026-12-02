@@ -6,12 +6,15 @@ import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/activity_discussion_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/activity_results_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/activity_share_page.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/models/muscle_group_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/recorded_activity_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/route_camera_helper.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/providers/recorded_activity_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/save_activity_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/activity_analysis_charts.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/widgets/muscle_body_map.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/streak_detail_sheet.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/widgets/strength_analysis_section.dart';
 import 'package:latlong2/latlong.dart';
 
 enum _ReviewMenuAction {
@@ -371,12 +374,17 @@ class _ActivityReviewPageState extends ConsumerState<ActivityReviewPage> {
       );
     }
 
+    final isStrength = activity.isStrengthActivity;
+
     return Scaffold(
       backgroundColor: Styles.canvas,
       body: Stack(
         children: [
           Positioned.fill(
-            child: widget.mapOverride?.call(context) ?? _buildRouteMap(activity),
+            child: isStrength
+                ? _buildStrengthHero(activity)
+                : (widget.mapOverride?.call(context) ??
+                      _buildRouteMap(activity)),
           ),
           Positioned(
             top: 0,
@@ -408,24 +416,28 @@ class _ActivityReviewPageState extends ConsumerState<ActivityReviewPage> {
                     ),
                     Row(
                       children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Styles.canvas.withValues(alpha: 0.85),
-                            borderRadius: BorderRadius.circular(Radii.chip),
-                            border: Border.all(color: Styles.border),
-                          ),
-                          child: TextButton(
-                            onPressed: () => _toggleSaveRoute(activity),
-                            child: Text(
-                              activity.routeSaved ? 'Route saved' : 'Save route',
-                              style: const TextStyle(
-                                color: Styles.primaryLight,
-                                fontWeight: FontWeight.w700,
+                        if (!isStrength) ...[
+                          Container(
+                            decoration: BoxDecoration(
+                              color: Styles.canvas.withValues(alpha: 0.85),
+                              borderRadius: BorderRadius.circular(Radii.chip),
+                              border: Border.all(color: Styles.border),
+                            ),
+                            child: TextButton(
+                              onPressed: () => _toggleSaveRoute(activity),
+                              child: Text(
+                                activity.routeSaved
+                                    ? 'Route saved'
+                                    : 'Save route',
+                                style: const TextStyle(
+                                  color: Styles.primaryLight,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
+                          const SizedBox(width: 8),
+                        ],
                         Container(
                           decoration: BoxDecoration(
                             color: Styles.canvas.withValues(alpha: 0.85),
@@ -456,50 +468,52 @@ class _ActivityReviewPageState extends ConsumerState<ActivityReviewPage> {
                                   _confirmDelete(activity);
                               }
                             },
-                            itemBuilder: (_) => const [
-                              PopupMenuItem(
+                            itemBuilder: (_) => [
+                              const PopupMenuItem(
                                 value: _ReviewMenuAction.addMedia,
                                 child: Text(
                                   'Add Media',
                                   style: TextStyle(color: Styles.textPrimary),
                                 ),
                               ),
-                              PopupMenuItem(
+                              const PopupMenuItem(
                                 value: _ReviewMenuAction.editActivity,
                                 child: Text(
                                   'Edit Activity',
                                   style: TextStyle(color: Styles.textPrimary),
                                 ),
                               ),
-                              PopupMenuItem(
+                              const PopupMenuItem(
                                 value: _ReviewMenuAction.cropActivity,
                                 child: Text(
                                   'Crop Activity',
                                   style: TextStyle(color: Styles.textPrimary),
                                 ),
                               ),
-                              PopupMenuItem(
-                                value: _ReviewMenuAction.editMapVisibility,
-                                child: Text(
-                                  'Edit Map Visibility',
-                                  style: TextStyle(color: Styles.textPrimary),
+                              if (!isStrength) ...[
+                                const PopupMenuItem(
+                                  value: _ReviewMenuAction.editMapVisibility,
+                                  child: Text(
+                                    'Edit Map Visibility',
+                                    style: TextStyle(color: Styles.textPrimary),
+                                  ),
                                 ),
-                              ),
-                              PopupMenuItem(
-                                value: _ReviewMenuAction.saveRoute,
-                                child: Text(
-                                  'Save Route',
-                                  style: TextStyle(color: Styles.textPrimary),
+                                const PopupMenuItem(
+                                  value: _ReviewMenuAction.saveRoute,
+                                  child: Text(
+                                    'Save Route',
+                                    style: TextStyle(color: Styles.textPrimary),
+                                  ),
                                 ),
-                              ),
-                              PopupMenuItem(
+                              ],
+                              const PopupMenuItem(
                                 value: _ReviewMenuAction.refresh,
                                 child: Text(
                                   'Refresh',
                                   style: TextStyle(color: Styles.textPrimary),
                                 ),
                               ),
-                              PopupMenuItem(
+                              const PopupMenuItem(
                                 value: _ReviewMenuAction.deleteActivity,
                                 child: Text(
                                   'Delete Activity',
@@ -622,27 +636,68 @@ class _ActivityReviewPageState extends ConsumerState<ActivityReviewPage> {
                       },
                     ),
                     const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _ReviewStatBlock(
-                            label: 'Distance',
-                            value: '${activity.distanceKm.toStringAsFixed(2)} km',
+                    if (isStrength) ...[
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _ReviewStatBlock(
+                              label: 'Avg Heart Rate',
+                              value: activity.avgHeartRateBpm > 0
+                                  ? '${activity.avgHeartRateBpm} bpm'
+                                  : '-- bpm',
+                            ),
                           ),
-                        ),
-                        Expanded(
-                          child: _ReviewStatBlock(
-                            label: 'Moving Time',
-                            value: formatDurationClock(activity.movingTime),
+                          Expanded(
+                            child: _ReviewStatBlock(
+                              label: 'Moving Time',
+                              value: formatDurationClock(activity.movingTime),
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    _ReviewStatBlock(
-                      label: 'Elevation Gain',
-                      value: '${activity.elevationGainM.round()} m',
-                    ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _ReviewStatBlock(
+                              label: 'Max Heart Rate',
+                              value: activity.maxHeartRateBpm > 0
+                                  ? '${activity.maxHeartRateBpm} bpm'
+                                  : '-- bpm',
+                            ),
+                          ),
+                          Expanded(
+                            child: _ReviewStatBlock(
+                              label: 'Est. Calories',
+                              value: '${activity.calories} kcal',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ] else ...[
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _ReviewStatBlock(
+                              label: 'Distance',
+                              value:
+                                  '${activity.distanceKm.toStringAsFixed(2)} km',
+                            ),
+                          ),
+                          Expanded(
+                            child: _ReviewStatBlock(
+                              label: 'Moving Time',
+                              value: formatDurationClock(activity.movingTime),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      _ReviewStatBlock(
+                        label: 'Elevation Gain',
+                        value: '${activity.elevationGainM.round()} m',
+                      ),
+                    ],
                     if (activity.gear != null) ...[
                       const SizedBox(height: 12),
                       Row(
@@ -728,51 +783,87 @@ class _ActivityReviewPageState extends ConsumerState<ActivityReviewPage> {
                       ],
                     ),
                     const Divider(color: Styles.divider),
-                    const SizedBox(height: 12),
-                    Container(
-                      decoration: Styles.cardDecoration(radius: Radii.card),
-                      child: Material(
-                        color: Colors.transparent,
-                        child: ListTile(
-                          leading: const Icon(
-                            Icons.emoji_events_outlined,
-                            color: Styles.primaryLight,
-                          ),
-                          title: const Text(
-                            'Results',
-                            style: TextStyle(
-                              color: Styles.textPrimary,
-                              fontWeight: FontWeight.w800,
+                    if (!isStrength ||
+                        activity.segments.isNotEmpty ||
+                        activity.bestEfforts.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        decoration: Styles.cardDecoration(radius: Radii.card),
+                        child: Material(
+                          color: Colors.transparent,
+                          child: ListTile(
+                            leading: const Icon(
+                              Icons.emoji_events_outlined,
+                              color: Styles.primaryLight,
                             ),
-                          ),
-                          subtitle: Text(
-                            '${activity.bestEfforts.length} Best Efforts • ${activity.segments.length} Segments • ${activity.achievementsCount} Achievements',
-                            style: const TextStyle(
-                              color: Styles.textSecondary,
-                              fontSize: 12,
+                            title: const Text(
+                              'Results',
+                              style: TextStyle(
+                                color: Styles.textPrimary,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
-                          ),
-                          trailing: const Icon(
-                            Icons.chevron_right_rounded,
-                            color: Styles.textMuted,
-                          ),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) =>
-                                  ActivityResultsPage(activity: activity),
+                            subtitle: Text(
+                              '${activity.bestEfforts.length} Best Efforts • ${activity.segments.length} Segments • ${activity.achievementsCount} Achievements',
+                              style: const TextStyle(
+                                color: Styles.textSecondary,
+                                fontSize: 12,
+                              ),
+                            ),
+                            trailing: const Icon(
+                              Icons.chevron_right_rounded,
+                              color: Styles.textMuted,
+                            ),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    ActivityResultsPage(activity: activity),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
+                    ],
                     const SizedBox(height: 16),
-                    ActivityAnalysisChartsSection(activity: activity),
+                    if (isStrength)
+                      StrengthAnalysisSection(activity: activity)
+                    else
+                      ActivityAnalysisChartsSection(activity: activity),
                   ],
                 ),
               );
             },
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildStrengthHero(RecordedActivityModel activity) {
+    final muscles = MuscleGroup.fromLabels(activity.trainedMuscles);
+    return Container(
+      key: const Key('strength_review_hero'),
+      decoration: BoxDecoration(
+        gradient: Styles.surfaceGradient(
+          start: Styles.canvas,
+          end: Styles.surfaceElevated,
+          begin: Alignment.topCenter,
+          endAlignment: Alignment.bottomCenter,
+        ),
+      ),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        MediaQuery.paddingOf(context).top + 56,
+        20,
+        24,
+      ),
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: MuscleBodyMap(
+          selectedMuscles: muscles,
+          height: 200,
+          compact: true,
+        ),
       ),
     );
   }
