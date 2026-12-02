@@ -271,6 +271,9 @@
       const fallbackSport = hashParams.get("s") || queryParams.get("s") || "Run";
       const fallbackLat = parseFloat(hashParams.get("lat") || queryParams.get("lat") || "");
       const fallbackLng = parseFloat(hashParams.get("lng") || queryParams.get("lng") || "");
+      const fallbackDist = parseFloat(hashParams.get("d") || queryParams.get("d") || "0") || 0;
+      const fallbackElapsed = parseInt(hashParams.get("t") || queryParams.get("t") || "0", 10) || 0;
+      const fallbackSpeed = parseFloat(hashParams.get("v") || queryParams.get("v") || "0") || 0;
 
       let map = null;
       let marker = null;
@@ -381,9 +384,9 @@
             sportName: fallbackSport,
             lat: fallbackLat,
             lng: fallbackLng,
-            distanceKm: 0,
-            elapsedSeconds: 0,
-            speedKmh: 0,
+            distanceKm: fallbackDist,
+            elapsedSeconds: fallbackElapsed,
+            speedKmh: fallbackSpeed,
             trail: []
           });
           document.getElementById("sync-status").textContent = "Open a #b=... link from STRIDE to track live.";
@@ -401,12 +404,17 @@
           document.getElementById("rule-banner").style.display = "none";
           const doc = await res.json();
           const f = doc.fields || {};
-          const num = (k) => f[k] ? parseFloat(f[k].doubleValue ?? f[k].integerValue ?? 0) : 0;
+          const num = (k, defVal) => {
+            if (!f[k]) return defVal;
+            if (f[k].doubleValue !== undefined) return parseFloat(f[k].doubleValue);
+            if (f[k].integerValue !== undefined) return parseFloat(f[k].integerValue);
+            return defVal;
+          };
           const rawTrail = ((f.trail && f.trail.arrayValue && f.trail.arrayValue.values) || [])
             .map(v => {
               const mv = (v.mapValue && v.mapValue.fields) || {};
-              const lat = mv.lat ? parseFloat(mv.lat.doubleValue ?? mv.lat.integerValue ?? 0) : NaN;
-              const lng = mv.lng ? parseFloat(mv.lng.doubleValue ?? mv.lng.integerValue ?? 0) : NaN;
+              const lat = mv.lat ? parseFloat(mv.lat.doubleValue !== undefined ? mv.lat.doubleValue : (mv.lat.integerValue !== undefined ? mv.lat.integerValue : NaN)) : NaN;
+              const lng = mv.lng ? parseFloat(mv.lng.doubleValue !== undefined ? mv.lng.doubleValue : (mv.lng.integerValue !== undefined ? mv.lng.integerValue : NaN)) : NaN;
               return (!isNaN(lat) && !isNaN(lng)) ? [lat, lng] : null;
             })
             .filter(Boolean);
@@ -414,11 +422,11 @@
           applyState({
             active: f.active ? Boolean(f.active.booleanValue) : true,
             sportName: (f.sportName && f.sportName.stringValue) || fallbackSport,
-            lat: f.lat ? num("lat") : fallbackLat,
-            lng: f.lng ? num("lng") : fallbackLng,
-            distanceKm: num("distanceKm"),
-            elapsedSeconds: num("elapsedSeconds"),
-            speedKmh: num("speedKmh"),
+            lat: f.lat ? num("lat", fallbackLat) : fallbackLat,
+            lng: f.lng ? num("lng", fallbackLng) : fallbackLng,
+            distanceKm: num("distanceKm", fallbackDist),
+            elapsedSeconds: num("elapsedSeconds", fallbackElapsed),
+            speedKmh: num("speedKmh", fallbackSpeed),
             trail: rawTrail
           });
           document.getElementById("sync-status").textContent = `Live synced • ${new Date().toLocaleTimeString()}`;
@@ -428,9 +436,9 @@
             sportName: fallbackSport,
             lat: fallbackLat,
             lng: fallbackLng,
-            distanceKm: 0,
-            elapsedSeconds: 0,
-            speedKmh: 0,
+            distanceKm: fallbackDist,
+            elapsedSeconds: fallbackElapsed,
+            speedKmh: fallbackSpeed,
             trail: []
           });
           document.getElementById("sync-status").textContent = err.message === "forbidden"
