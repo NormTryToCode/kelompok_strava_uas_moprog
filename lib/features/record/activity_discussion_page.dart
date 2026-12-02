@@ -4,7 +4,6 @@ import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/recorded_activity_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/providers/recorded_activity_provider.dart';
 
-/// Discussion screen for viewing and posting comments on a recorded activity.
 class ActivityDiscussionPage extends ConsumerStatefulWidget {
   final String activityId;
   final RecordedActivityModel? fallbackActivity;

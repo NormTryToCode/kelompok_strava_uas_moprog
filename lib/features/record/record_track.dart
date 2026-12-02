@@ -41,7 +41,6 @@ import 'package:share_plus/share_plus.dart';
 
 enum _TrackingPhase { idle, recording, paused }
 
-/// Live activity recording screen with map, GPS tracking, timer, and resizable controls.
 class RecordTrackPage extends ConsumerStatefulWidget {
   static const String routeName = '/record/track';
 
@@ -752,7 +751,6 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
     if (!widget.enableLiveLocation || _positionSub != null) return;
     if (!await _ensurePermission()) return;
 
-    // Warm up initial fix immediately so short walks capture start coordinates.
     try {
       final lastKnown = await Geolocator.getLastKnownPosition();
       if (lastKnown != null && mounted) {

@@ -46,7 +46,7 @@ class WelcomeBannerWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(athleteProfileProvider);
-    final authUser = ref.watch(authStateProvider).valueOrNull;
+    final authUser = ref.watch(authStateProvider).value;
     final userName = _resolveDisplayName(profile, authUser);
     final avatarPath = _resolveAvatarPath(profile, authUser);
     final bool isDonator = profile.donator;
@@ -86,7 +86,7 @@ class WelcomeBannerWidget extends ConsumerWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                "${userName}, ${getRandomQuote()}",
+                "$userName, ${getRandomQuote()}",
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(

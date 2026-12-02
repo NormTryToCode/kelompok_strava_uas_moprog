@@ -4,7 +4,6 @@ import 'package:kelompok_strava_uas_moprog/features/record/models/heart_rate_tel
 import 'package:kelompok_strava_uas_moprog/features/record/models/recorded_activity_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/activity_analysis_charts.dart';
 
-/// Displays Best Efforts, Segments, and Achievements summary plus detailed lists.
 class ActivityResultsPage extends StatelessWidget {
   final RecordedActivityModel activity;
 

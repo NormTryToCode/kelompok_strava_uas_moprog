@@ -256,7 +256,6 @@ class DatabaseService {
     }
   }
 
-  /// Sets the `donator` flag on `athlete_profiles/{uid}`.
   Future<void> setDonatorStatus({
     required String uid,
     bool donator = true,
@@ -267,7 +266,6 @@ class DatabaseService {
     }, merge: true);
   }
 
-  /// Persists streak counters and last active date on `athlete_profiles/{uid}`.
   Future<void> updateAthleteStreak({
     required String uid,
     required int streak,
@@ -277,7 +275,7 @@ class DatabaseService {
     await save('athlete_profiles', uid, {
       'streak': streak < 0 ? 0 : streak,
       'weeklyStreak': weeklyStreak.clamp(0, 7),
-      if (lastStreakDate != null) 'lastStreakDate': lastStreakDate,
+      'lastStreakDate': ?lastStreakDate,
       'updatedAt': FieldValue.serverTimestamp(),
     }, merge: true);
   }

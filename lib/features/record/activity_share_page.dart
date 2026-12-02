@@ -8,7 +8,6 @@ import 'package:kelompok_strava_uas_moprog/features/record/services/activity_sha
 import 'package:kelompok_strava_uas_moprog/features/record/shared_activity_preview_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/activity_share_template_card.dart';
 
-/// Share template selector with real PNG export, image clipboard copy, gallery save, and social sharing.
 class ActivitySharePage extends StatefulWidget {
   final RecordedActivityModel activity;
   final ActivityShareService? shareService;

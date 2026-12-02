@@ -10,7 +10,6 @@ import 'package:kelompok_strava_uas_moprog/features/record/providers/recorded_ac
 import 'package:kelompok_strava_uas_moprog/features/relationship/pages/conversation_page.dart';
 import 'package:kelompok_strava_uas_moprog/shared/providers/follow_provider.dart';
 
-/// Read-only public profile & visible recorded activities for another athlete.
 class PublicAthleteProfilePage extends ConsumerStatefulWidget {
   final String userId;
   final String displayName;
