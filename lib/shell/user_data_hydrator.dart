@@ -7,6 +7,7 @@ import 'package:kelompok_strava_uas_moprog/features/search/joined_clubs_provider
 import 'package:kelompok_strava_uas_moprog/features/search/search_history_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/settings/settings_provider.dart';
 import 'package:kelompok_strava_uas_moprog/shared/providers/follow_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/providers/recorded_activity_provider.dart';
 
 final userDataHydratorProvider = Provider<Future<void> Function()>((ref) {
   return () => Future.wait([
