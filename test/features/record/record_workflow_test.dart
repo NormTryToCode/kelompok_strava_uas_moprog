@@ -8,6 +8,7 @@ import 'package:kelompok_strava_uas_moprog/features/record/activity_results_page
 import 'package:kelompok_strava_uas_moprog/features/record/activity_review_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/activity_share_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/add_gear_page.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/models/recorded_activity_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/providers/recorded_activity_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/record_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/record_track.dart';
@@ -201,14 +202,29 @@ void main() {
   testWidgets(
       'Saving navigates to ActivityReviewPage with Results, Discussion, Charts, and Share templates',
       (tester) async {
+    final start = DateTime(2026, 11, 27, 18, 30);
+    final draftPoints = List<TrackPoint>.generate(12, (i) {
+      final t = i / 11.0;
+      return TrackPoint(
+        lat: -6.2088 + t * 0.008,
+        lng: 106.8456 + t * 0.004,
+        elevationM: 20.0 + t * 12.0,
+        timestamp: start.add(Duration(seconds: (t * 1200).round())),
+        distanceKm: t * 1.1,
+        speedKmh: 3.3,
+        paceMinPerKm: 18.0,
+        powerWatts: 110.0,
+        cadenceSpm: 112,
+      );
+    });
     final draft = RecordedActivityDraft(
       sportName: 'Walk',
-      startedAt: DateTime(2026, 11, 27, 18, 30),
+      startedAt: start,
       movingTime: const Duration(minutes: 20),
       elapsedTime: const Duration(minutes: 20),
-      distanceKm: 0,
-      elevationGainM: 0,
-      routePoints: const [],
+      distanceKm: 1.1,
+      elevationGainM: 12,
+      routePoints: draftPoints,
     );
 
     await tester.pumpWidget(

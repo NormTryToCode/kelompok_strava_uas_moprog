@@ -117,7 +117,7 @@ void main() {
     expect(finalized.laps, isEmpty);
   });
 
-  test('zero-GPS draft still generates indoor preview loop', () {
+  test('zero-GPS draft preserves 0.0 km with empty route, segments, and best efforts (no fake loop)', () {
     final start = DateTime(2026, 11, 27, 18, 0);
     final finalized = ActivityTelemetryBuilder.buildFinalized(
       id: 'walk-indoor',
@@ -143,8 +143,62 @@ void main() {
       muteFromFeeds: false,
     );
 
-    expect(finalized.distanceKm, 1.42);
-    expect(finalized.routePoints, isNotEmpty);
+    expect(finalized.distanceKm, 0);
+    expect(finalized.elevationGainM, 0);
+    expect(finalized.routePoints, isEmpty);
+    expect(finalized.segments, isEmpty);
+    expect(finalized.bestEfforts, isEmpty);
+    expect(finalized.laps, isEmpty);
+  });
+
+  test('computes real best efforts from TrackPoints and produces no fake segments', () {
+    final start = DateTime(2026, 11, 27, 18, 0);
+    // 1.1 km over 330s (5:00 /km -> 400m in 120s, 1K in 300s)
+    final points = List<TrackPoint>.generate(12, (i) {
+      final t = i / 11.0;
+      return TrackPoint(
+        lat: -6.2088 + t * 0.01,
+        lng: 106.8456,
+        elevationM: 20 + t * 5,
+        timestamp: start.add(Duration(seconds: (t * 330).round())),
+        distanceKm: t * 1.1,
+        speedKmh: 12.0,
+        paceMinPerKm: 5.0,
+        powerWatts: 220,
+        cadenceSpm: 170,
+      );
+    });
+
+    final finalized = ActivityTelemetryBuilder.buildFinalized(
+      id: 'run-real-efforts',
+      sportName: 'Run',
+      title: '',
+      description: '',
+      privateNote: '',
+      startedAt: start,
+      endedAt: start.add(const Duration(seconds: 330)),
+      movingTime: const Duration(seconds: 330),
+      elapsedTime: const Duration(seconds: 330),
+      rawDistanceKm: 1.1,
+      rawElevationGainM: 5,
+      rawRoutePoints: points,
+      mediaPaths: const [],
+      activityTags: const [],
+      perceivedExertion: null,
+      gear: null,
+      visibility: ActivityVisibility.everyone,
+      hideStartTime: false,
+      hidePace: false,
+      hideCalories: false,
+      muteFromFeeds: false,
+    );
+
+    expect(finalized.segments, isEmpty);
+    expect(finalized.bestEfforts.map((e) => e.distanceLabel), containsAll(['400m', '1/2 Mile', '1K']));
+    final effort400 = finalized.bestEfforts.firstWhere((e) => e.distanceLabel == '400m');
+    final effort1k = finalized.bestEfforts.firstWhere((e) => e.distanceLabel == '1K');
+    expect(effort400.time.inSeconds, inInclusiveRange(115, 125));
+    expect(effort1k.time.inSeconds, inInclusiveRange(295, 305));
   });
 
   test('GpsTrackingFilter filters noisy fixes, teleports, and computes fallback speed', () {
