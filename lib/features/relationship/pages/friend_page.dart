@@ -115,32 +115,30 @@ class _FriendsPageState extends ConsumerState<FriendsPage> {
                   ),
                 )
               : friends.isEmpty
-              ? const Center(
-                  child: Text(
-                    'Belum mengikuti siapa pun',
-                    style: TextStyle(color: Colors.white70),
-                  ),
-                )
-              : ListView.builder(
-                  itemCount: friends.length,
-                  itemBuilder: (context, i) => FriendCard(
-                    friend: friends[i],
-                    onRemove: () => ref
-                        .read(followProvider.notifier)
-                        .toggle(friends[i].id),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => ConversationPage(
-                          peerUid: friends[i].id,
-                          peerName: friends[i].name,
+                  ? const Center(
+                      child: Text(
+                        'Belum mengikuti siapa pun',
+                        style: TextStyle(color: Colors.white70),
+                      ),
+                    )
+                  : ListView.builder(
+                      itemCount: friends.length,
+                      itemBuilder: (context, i) => FriendCard(
+                        friend: friends[i],
+                        onRemove: () => ref
+                            .read(followProvider.notifier)
+                            .toggle(friends[i].id),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => ConversationPage(
+                              peerUid: friends[i].id,
+                              peerName: friends[i].name,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-              ),
-            ),
     );
   }
 }
