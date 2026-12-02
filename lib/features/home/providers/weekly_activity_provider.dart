@@ -12,7 +12,6 @@ final weeklyActivityReferenceDateProvider = Provider<DateTime>((ref) {
   return DateTime.now();
 });
 
-/// State container for the current user's weekly activity summary.
 class WeeklyActivityState {
   final WeeklyActivityData week;
   final bool isLoading;
@@ -42,7 +41,6 @@ class WeeklyActivityState {
   }
 }
 
-/// Manages loading, seeding, and recording weekly distance, calories, and steps.
 class WeeklyActivityNotifier extends Notifier<WeeklyActivityState> {
   static const String fallbackUserId = 'guest_runner';
 
@@ -123,7 +121,6 @@ class WeeklyActivityNotifier extends Notifier<WeeklyActivityState> {
     );
   }
 
-  /// Accumulates recorded activity metrics into the matching weekday in Firestore.
   Future<void> addRecordedActivity({
     double distanceKm = 0,
     int calories = 0,
