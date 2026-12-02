@@ -102,9 +102,12 @@ class _InviteClubPageState extends ConsumerState<InviteClubPage> {
 
     final friendsAsync = ref.watch(invitableFriendsProvider);
     final invitesAsync = ref.watch(clubInvitesProvider(club.id));
+    // Hanya invite yang masih pending DAN orangnya belum jadi member yang
+    // dianggap "Invited". Jadi setelah di-kick, tombol invite aktif lagi.
     final invitedIds = {
       for (final invite in invitesAsync.valueOrNull ?? const <ClubInvite>[])
-        invite.friendId,
+        if (invite.isPending && !club.memberIds.contains(invite.friendId))
+          invite.friendId,
     };
 
     final allFriends = friendsAsync.valueOrNull ?? const <Friend>[];
