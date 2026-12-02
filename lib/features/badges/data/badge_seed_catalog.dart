@@ -1,9 +1,6 @@
 import 'package:kelompok_strava_uas_moprog/features/badges/models/badge_definition.dart';
 
-/// Default badge catalog seeded into the Firestore `badges` collection.
-/// Combines the 5 Home runner badges and the 18 Profile Trophy Vault milestones.
 const List<BadgeDefinition> defaultBadgeCatalog = [
-  // --- Home Runner Badges ---
   BadgeDefinition(
     id: 'basic_runner',
     title: 'Basic Runner',
@@ -64,7 +61,6 @@ const List<BadgeDefinition> defaultBadgeCatalog = [
     sortOrder: 5,
   ),
 
-  // --- Profile Trophy Vault Milestones ---
   BadgeDefinition(
     id: 'm1',
     title: 'First Spark',

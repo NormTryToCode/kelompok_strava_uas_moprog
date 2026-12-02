@@ -16,14 +16,13 @@ enum BadgeMetricType {
       };
 }
 
-/// Defines a single badge or milestone stored in the Firestore `badges` catalog.
 class BadgeDefinition {
   final String id;
   final String title;
   final String description;
   final String imageAsset;
-  final String category; // 'runner' | 'milestone'
-  final String tier; // 'Initiate' | 'Momentum' | 'Vanguard' | 'Titan' | 'Mythic'
+  final String category; 
+  final String tier; 
   final BadgeMetricType metricType;
   final double targetValue;
   final int minStreakDays;

@@ -2,7 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:kelompok_strava_uas_moprog/features/badges/data/badge_seed_catalog.dart';
 
-/// Seeds the global Firestore `badges` catalog once when empty.
 class BadgeFirestoreSeeder {
   BadgeFirestoreSeeder._();
 
@@ -12,7 +11,6 @@ class BadgeFirestoreSeeder {
   static Future<void>? _inFlight;
   static bool _seededInSession = false;
 
-  /// Ensures the `badges` collection has the default catalog if currently empty.
   static Future<void> ensureSeeded() {
     if (_seededInSession) return Future.value();
     return _inFlight ??= _runSeed()
