@@ -878,7 +878,8 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
     }
 
     if (_activeBeacon?.isActive == true &&
-        (_lastBeaconSyncAt == null ||
+        (_activeBeacon!.lastLat == null ||
+            _lastBeaconSyncAt == null ||
             now.difference(_lastBeaconSyncAt!).inSeconds >= 5)) {
       _lastBeaconSyncAt = now;
       unawaited(
