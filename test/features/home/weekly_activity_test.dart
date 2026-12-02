@@ -151,7 +151,7 @@ void main() {
   });
 
   testWidgets(
-    'StreakChartWidget displays seeded Distance, Calories, and Steps and updates on record',
+    'StreakChartWidget starts at zero without recorded activities and updates on record',
     (tester) async {
       final repo = MemoryWeeklyActivityRepository();
       final refDate = DateTime(2026, 11, 26);
@@ -176,16 +176,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('37.0 km'), findsOneWidget);
-      expect(find.text('7-Day Streak'), findsOneWidget);
+      expect(find.text('0.0 km'), findsOneWidget);
 
       await tester.tap(find.text('Calories'));
       await tester.pumpAndSettle();
-      expect(find.text('2830 kcal'), findsOneWidget);
+      expect(find.text('0 kcal'), findsOneWidget);
 
       await tester.tap(find.text('Steps'));
       await tester.pumpAndSettle();
-      expect(find.text('54.2k'), findsOneWidget);
+      expect(find.text('0'), findsOneWidget);
 
       await container
           .read(weeklyActivityProvider.notifier)
@@ -196,20 +195,20 @@ void main() {
             date: refDate,
           );
       await tester.pumpAndSettle();
-      expect(find.text('58.2k'), findsOneWidget);
+      expect(find.text('4.0k'), findsOneWidget);
 
       await tester.tap(find.text('Distance'));
       await tester.pumpAndSettle();
-      expect(find.text('40.0 km'), findsOneWidget);
+      expect(find.text('3.0 km'), findsOneWidget);
 
       await tester.tap(find.text('Calories'));
       await tester.pumpAndSettle();
-      expect(find.text('3030 kcal'), findsOneWidget);
+      expect(find.text('200 kcal'), findsOneWidget);
     },
   );
 
   testWidgets(
-    'DailyStatsSection displays seeded today calories, steps, averages, and personal bests',
+    'DailyStatsSection displays recorded today calories, steps, averages, and personal bests',
     (tester) async {
       tester.view.devicePixelRatio = 1.0;
       tester.view.physicalSize = const Size(800, 1400);
@@ -217,6 +216,13 @@ void main() {
 
       final repo = MemoryWeeklyActivityRepository();
       final refDate = DateTime(2026, 11, 26); // Thursday
+      await repo.addActivityMetrics(
+        userId: WeeklyActivityNotifier.fallbackUserId,
+        date: refDate,
+        distanceKm: 3.0,
+        calories: 200,
+        steps: 4000,
+      );
 
       await tester.pumpWidget(
         ProviderScope(
@@ -233,12 +239,12 @@ void main() {
       tester.widget<PageView>(find.byType(PageView)).controller!.jumpToPage(3);
       await tester.pumpAndSettle();
 
-      expect(find.text('495 kcal'), findsOneWidget);
+      expect(find.text('200 kcal'), findsOneWidget);
 
       await tester.tap(find.text('Calories Burn'));
       await tester.pumpAndSettle();
-      expect(find.text('404 kcal'), findsOneWidget);
-      expect(find.text('630 kcal'), findsOneWidget);
+      expect(find.text('29 kcal'), findsOneWidget);
+      expect(find.text('200 kcal'), findsNWidgets(3));
 
       Navigator.of(tester.element(find.text('Recorded Today'))).pop();
       await tester.pumpAndSettle();
@@ -246,7 +252,7 @@ void main() {
       tester.widget<PageView>(find.byType(PageView)).controller!.jumpToPage(4);
       await tester.pumpAndSettle();
 
-      expect(find.text('9,400'), findsOneWidget);
+      expect(find.text('4,000'), findsOneWidget);
     },
   );
 }
