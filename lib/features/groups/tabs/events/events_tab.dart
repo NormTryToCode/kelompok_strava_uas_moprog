@@ -76,16 +76,21 @@ class _EventsTabState extends ConsumerState<EventsTab> {
             final gridCols = width >= 600 ? 3 : 2;
             final heroCardWidth = (width * 0.80).clamp(260.0, 340.0);
 
-            const double eventGridExtent = 176.0;
+           const double eventGridExtent = 176.0;
             const double gridGap = 14.0;
+            const double heroContentH = 124.0;
             final hasJoined = joinedUpcoming.isNotEmpty;
 
             final fixedChromeH = 6 + 48 + 16 + 26 + 10 + 22 + 24 + 10;
             final heroBannerH = hasJoined
-                ? (viewportH - fixedChromeH - 114.0 - eventGridExtent - gridGap)
-                    .clamp(124.0, 210.0)
+                ? (viewportH -
+                          fixedChromeH -
+                          heroContentH -
+                          eventGridExtent -
+                          gridGap)
+                      .clamp(120.0, 200.0)
                 : 146.0;
-            final heroTotalH = heroBannerH + 114.0;
+            final heroTotalH = heroBannerH + heroContentH;
 
             return ListView(
               padding: const EdgeInsets.fromLTRB(0, 6, 0, 28),
