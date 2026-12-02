@@ -49,6 +49,7 @@ class WelcomeBannerWidget extends ConsumerWidget {
     final authUser = ref.watch(authStateProvider).valueOrNull;
     final userName = _resolveDisplayName(profile, authUser);
     final avatarPath = _resolveAvatarPath(profile, authUser);
+    final bool isDonator = profile.donator;
 
     return Row(
       children: [
@@ -56,8 +57,14 @@ class WelcomeBannerWidget extends ConsumerWidget {
           padding: const EdgeInsets.all(2.5),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: Styles.primaryGradient,
-            boxShadow: Styles.glow(intensity: 0.3, blur: 14),
+            gradient: isDonator
+                ? Styles.linearGradient(
+                    colors: const [Styles.warning, Styles.primaryLight],
+                  )
+                : Styles.primaryGradient,
+            boxShadow: isDonator
+                ? Styles.glow(color: Styles.warning, intensity: 0.35, blur: 14)
+                : Styles.glow(intensity: 0.3, blur: 14),
           ),
           child: AthleteAvatarWidget(
             avatarPath: avatarPath,
@@ -98,23 +105,34 @@ class WelcomeBannerWidget extends ConsumerWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
-            color: Styles.surfaceHighlight,
+            color: isDonator
+                ? Styles.warning.withValues(alpha: 0.16)
+                : Styles.surfaceHighlight,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Styles.borderStrong),
+            border: Border.all(
+              color: isDonator
+                  ? Styles.warning.withValues(alpha: 0.55)
+                  : Styles.borderStrong,
+            ),
+            boxShadow: isDonator
+                ? Styles.glow(color: Styles.warning, intensity: 0.22, blur: 12)
+                : null,
           ),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                Icons.bolt_rounded,
+                isDonator
+                    ? Icons.workspace_premium_rounded
+                    : Icons.bolt_rounded,
                 size: 14,
-                color: Styles.primaryLight,
+                color: isDonator ? Styles.warning : Styles.primaryLight,
               ),
-              SizedBox(width: 4),
+              const SizedBox(width: 4),
               Text(
-                'READY',
+                isDonator ? 'DONATOR' : 'READY',
                 style: TextStyle(
-                  color: Styles.primaryLight,
+                  color: isDonator ? Styles.warning : Styles.primaryLight,
                   fontSize: 10.5,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.8,

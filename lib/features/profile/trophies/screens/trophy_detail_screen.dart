@@ -1,7 +1,9 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+
 import '../../overview/providers/profile_activity_provider.dart';
 import '../../shared/utils/profile_snackbar_helper.dart';
 import '../models/trophy_badge.dart';
@@ -11,20 +13,19 @@ import '../widgets/trophy_check_box.dart';
 class TrophyDetailScreen extends ConsumerWidget {
   final TrophyBadge badge;
 
-  const TrophyDetailScreen({
-    super.key,
-    required this.badge,
-  });
+  const TrophyDetailScreen({super.key, required this.badge});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final int currentActivities = ref.watch(totalActivitiesCountProvider);
-    final bool isClaimed = ref.watch(claimedTrophiesProvider).contains(badge.id);
+    final bool isClaimed = ref
+        .watch(claimedTrophiesProvider)
+        .contains(badge.id);
     final bool isUnlocked =
-      isClaimed || (currentActivities >= badge.requiredActivities);
+        isClaimed || (currentActivities >= badge.requiredActivities);
     final double progressRatio = isUnlocked
-      ? 1.0
-      : (currentActivities / badge.requiredActivities).clamp(0.0, 1.0);
+        ? 1.0
+        : (currentActivities / badge.requiredActivities).clamp(0.0, 1.0);
 
     return Scaffold(
       backgroundColor: Styles.canvas,
@@ -84,8 +85,8 @@ class TrophyDetailScreen extends ConsumerWidget {
                           shape: BoxShape.circle,
                           gradient: Styles.radialGlow(
                             color: isUnlocked
-                              ? Styles.primary
-                              : Styles.primaryDark,
+                                ? Styles.primary
+                                : Styles.primaryDark,
                             intensity: isUnlocked ? 0.45 : 0.2,
                           ),
                         ),
@@ -103,19 +104,19 @@ class TrophyDetailScreen extends ConsumerWidget {
                               fontSize: 30,
                               fontWeight: FontWeight.w900,
                               color: isUnlocked
-                                ? Styles.canvas
-                                : Styles.textSecondary,
+                                  ? Styles.canvas
+                                  : Styles.textSecondary,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Icon(
                             isUnlocked
-                              ? Icons.emoji_events_rounded
-                              : Icons.lock_outline_rounded,
+                                ? Icons.emoji_events_rounded
+                                : Icons.lock_outline_rounded,
                             size: 46,
                             color: isUnlocked
-                              ? Styles.canvas
-                              : Styles.primaryLight,
+                                ? Styles.canvas
+                                : Styles.primaryLight,
                           ),
                         ],
                       ),
@@ -140,7 +141,7 @@ class TrophyDetailScreen extends ConsumerWidget {
                   ),
                   decoration: BoxDecoration(
                     color: (isUnlocked ? Styles.success : Styles.primary)
-                      .withValues(alpha: 0.16),
+                        .withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
                       color: isUnlocked ? Styles.success : Styles.primaryLight,
@@ -148,8 +149,8 @@ class TrophyDetailScreen extends ConsumerWidget {
                   ),
                   child: Text(
                     isUnlocked
-                      ? 'UNLOCKED  •  ACHIEVED'
-                      : 'LOCKED  •  $currentActivities / ${badge.requiredActivities} SESSIONS',
+                        ? 'UNLOCKED  •  ACHIEVED'
+                        : 'LOCKED  •  $currentActivities / ${badge.requiredActivities} SESSIONS',
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w800,
@@ -192,8 +193,8 @@ class TrophyDetailScreen extends ConsumerWidget {
                               fontSize: 12.5,
                               fontWeight: FontWeight.w800,
                               color: isUnlocked
-                                ? Styles.success
-                                : Styles.primaryLight,
+                                  ? Styles.success
+                                  : Styles.primaryLight,
                             ),
                           ),
                         ],
@@ -240,16 +241,19 @@ class TrophyDetailScreen extends ConsumerWidget {
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: isClaimed
-                          ? const [Styles.surfaceElevated, Styles.surfaceHighlight]
-                          : const [Styles.primaryDark, Styles.primary],
+                            ? const [
+                                Styles.surfaceElevated,
+                                Styles.surfaceHighlight,
+                              ]
+                            : const [Styles.primaryDark, Styles.primary],
                       ),
                       borderRadius: BorderRadius.circular(Radii.button),
                       border: isClaimed
-                        ? Border.all(color: Styles.borderStrong)
-                        : null,
+                          ? Border.all(color: Styles.borderStrong)
+                          : null,
                       boxShadow: isClaimed
-                        ? null
-                        : Styles.glow(intensity: 0.32, blur: 16),
+                          ? null
+                          : Styles.glow(intensity: 0.32, blur: 16),
                     ),
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
@@ -263,26 +267,26 @@ class TrophyDetailScreen extends ConsumerWidget {
                       ),
                       onPressed: () async {
                         await ref
-                          .read(claimedTrophiesProvider.notifier)
-                          .toggleClaim(badge.id);
+                            .read(claimedTrophiesProvider.notifier)
+                            .toggleClaim(badge.id);
                         if (!context.mounted) return;
                         ProfileSnackbarHelper.showSuccess(
                           context,
                           isClaimed
-                            ? 'Manual claim for "${badge.title}" revoked.'
-                            : '"${badge.title}" unlocked in your Trophy Vault!',
+                              ? 'Manual claim for "${badge.title}" revoked.'
+                              : '"${badge.title}" unlocked in your Trophy Vault!',
                         );
                       },
                       icon: Icon(
                         isClaimed
-                          ? Icons.undo_rounded
-                          : Icons.auto_awesome_rounded,
+                            ? Icons.undo_rounded
+                            : Icons.auto_awesome_rounded,
                         size: 18,
                       ),
                       label: Text(
                         isClaimed
-                          ? 'Revoke Manual Claim'
-                          : 'Unlock Crest Preview',
+                            ? 'Revoke Manual Claim'
+                            : 'Unlock Crest Preview',
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,

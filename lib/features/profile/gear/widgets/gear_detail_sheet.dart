@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+
 import '../../shared/utils/profile_snackbar_helper.dart';
 import '../models/athlete_gear.dart';
 import '../providers/athlete_gear_provider.dart';
@@ -27,8 +28,8 @@ class GearDetailSheet extends ConsumerWidget {
     final List<String> sports = gear.displayDefaultSports;
 
     final Color healthColor = gear.isReplacementDue
-      ? Styles.danger
-      : gear.isHighWear
+        ? Styles.danger
+        : gear.isHighWear
         ? Styles.warning
         : Styles.primaryLight;
 
@@ -36,9 +37,7 @@ class GearDetailSheet extends ConsumerWidget {
       decoration: const BoxDecoration(
         color: Styles.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.card)),
-        border: Border(
-          top: BorderSide(color: Styles.borderStrong, width: 1.3),
-        ),
+        border: Border(top: BorderSide(color: Styles.borderStrong, width: 1.3)),
       ),
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 26),
       child: SingleChildScrollView(
@@ -103,8 +102,8 @@ class GearDetailSheet extends ConsumerWidget {
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     color: gear.isRetired
-                                      ? Styles.textSecondary
-                                      : gear.isReplacementDue
+                                        ? Styles.textSecondary
+                                        : gear.isReplacementDue
                                         ? Styles.danger
                                         : Styles.success,
                                   ),
@@ -118,8 +117,8 @@ class GearDetailSheet extends ConsumerWidget {
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w700,
                                       color: gear.isRetired
-                                        ? Styles.textSecondary
-                                        : gear.isReplacementDue
+                                          ? Styles.textSecondary
+                                          : gear.isReplacementDue
                                           ? Styles.danger
                                           : Styles.success,
                                     ),
@@ -167,8 +166,8 @@ class GearDetailSheet extends ConsumerWidget {
                       ),
                       Text(
                         gear.maxDistanceKm != null
-                          ? '${gear.formattedDistance} / ${gear.maxDistanceKm} km'
-                          : gear.formattedDistance,
+                            ? '${gear.formattedDistance} / ${gear.maxDistanceKm} km'
+                            : gear.formattedDistance,
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w900,
@@ -181,11 +180,11 @@ class GearDetailSheet extends ConsumerWidget {
                     const SizedBox(height: 12),
                     LayoutBuilder(
                       builder: (context, constraints) {
-                        final double fillW =
-                          (constraints.maxWidth * wearRatio).clamp(
-                            wearRatio > 0 ? 12.0 : 0.0,
-                            constraints.maxWidth,
-                        );
+                        final double fillW = (constraints.maxWidth * wearRatio)
+                            .clamp(
+                              wearRatio > 0 ? 12.0 : 0.0,
+                              constraints.maxWidth,
+                            );
                         return Container(
                           width: constraints.maxWidth,
                           height: 9,
@@ -200,12 +199,9 @@ class GearDetailSheet extends ConsumerWidget {
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 colors: gear.isReplacementDue
-                                  ? const [Styles.danger, Color(0xFFFF9EB0)]
-                                  : gear.isHighWear
-                                    ? const [
-                                        Styles.warning,
-                                        Color(0xFFFDE68A),
-                                      ]
+                                    ? const [Styles.danger, Color(0xFFFF9EB0)]
+                                    : gear.isHighWear
+                                    ? const [Styles.warning, Color(0xFFFDE68A)]
                                     : const [
                                         Styles.primary,
                                         Styles.primaryLight,
@@ -225,14 +221,14 @@ class GearDetailSheet extends ConsumerWidget {
                     const SizedBox(height: 8),
                     Text(
                       gear.isReplacementDue
-                        ? 'Recommended lifespan reached — consider replacing this equipment.'
-                        : '${(wearRatio * 100).round()}% used • ${gear.remainingDistanceKm!.round()} km remaining before threshold.',
+                          ? 'Recommended lifespan reached — consider replacing this equipment.'
+                          : '${(wearRatio * 100).round()}% used • ${gear.remainingDistanceKm!.round()} km remaining before threshold.',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: gear.isReplacementDue
-                          ? Styles.danger
-                          : Styles.textSecondary,
+                            ? Styles.danger
+                            : Styles.textSecondary,
                       ),
                     ),
                   ],
@@ -254,20 +250,20 @@ class GearDetailSheet extends ConsumerWidget {
                         _QuickKmChip(
                           label: '+5 km',
                           onTap: () => ref
-                            .read(athleteGearProvider.notifier)
-                            .addDistance(gear.id, 5.0),
+                              .read(athleteGearProvider.notifier)
+                              .addDistance(gear.id, 5.0),
                         ),
                         _QuickKmChip(
                           label: '+10 km',
                           onTap: () => ref
-                            .read(athleteGearProvider.notifier)
-                            .addDistance(gear.id, 10.0),
+                              .read(athleteGearProvider.notifier)
+                              .addDistance(gear.id, 10.0),
                         ),
                         _QuickKmChip(
                           label: '+25 km',
                           onTap: () => ref
-                            .read(athleteGearProvider.notifier)
-                            .addDistance(gear.id, 25.0),
+                              .read(athleteGearProvider.notifier)
+                              .addDistance(gear.id, 25.0),
                         ),
                       ],
                     ),
@@ -282,8 +278,8 @@ class GearDetailSheet extends ConsumerWidget {
                   child: _SpecBox(
                     label: gear.category.subTypeFieldLabel,
                     value: gear.displaySubType.isNotEmpty
-                      ? gear.displaySubType
-                      : '-',
+                        ? gear.displaySubType
+                        : '-',
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -346,28 +342,28 @@ class GearDetailSheet extends ConsumerWidget {
                 spacing: 6,
                 runSpacing: 6,
                 children: sports
-                  .map(
-                    (s) => Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Styles.surfaceElevated,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Styles.borderStrong),
-                      ),
-                      child: Text(
-                        s,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: Styles.textPrimary,
+                    .map(
+                      (s) => Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Styles.surfaceElevated,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Styles.borderStrong),
+                        ),
+                        child: Text(
+                          s,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: Styles.textPrimary,
+                          ),
                         ),
                       ),
-                    ),
-                  )
-                  .toList(),
+                    )
+                    .toList(),
               ),
             if (gear.notes.trim().isNotEmpty) ...[
               const SizedBox(height: 14),
@@ -396,27 +392,27 @@ class GearDetailSheet extends ConsumerWidget {
                   ),
                   onPressed: () async {
                     await ref
-                      .read(athleteGearProvider.notifier)
-                      .toggleRetireGear(gear.id);
+                        .read(athleteGearProvider.notifier)
+                        .toggleRetireGear(gear.id);
                     if (!context.mounted) return;
                     Navigator.of(context).pop();
                     ProfileSnackbarHelper.showSuccess(
                       context,
                       gear.isRetired
-                        ? '"${gear.displayName}" restored to Active Gear Locker.'
-                        : '"${gear.displayName}" moved to Retired Archive.',
+                          ? '"${gear.displayName}" restored to Active Gear Locker.'
+                          : '"${gear.displayName}" moved to Retired Archive.',
                     );
                   },
                   icon: Icon(
                     gear.isRetired
-                      ? Icons.restore_rounded
-                      : Icons.inventory_2_outlined,
+                        ? Icons.restore_rounded
+                        : Icons.inventory_2_outlined,
                     size: 18,
                   ),
                   label: Text(
                     gear.isRetired
-                      ? 'Restore to Active Locker'
-                      : 'Archive ${gear.category.label}',
+                        ? 'Restore to Active Locker'
+                        : 'Archive ${gear.category.label}',
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
@@ -445,10 +441,7 @@ class GearDetailSheet extends ConsumerWidget {
                 icon: const Icon(Icons.edit_outlined, size: 18),
                 label: const Text(
                   'Edit Specifications',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                 ),
               ),
             ),
@@ -474,9 +467,7 @@ class _QuickKmChip extends StatelessWidget {
         side: const BorderSide(color: Styles.primary),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         minimumSize: Size.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
       onPressed: onTap,
       child: Text(
@@ -491,10 +482,7 @@ class _SpecBox extends StatelessWidget {
   final String label;
   final String value;
 
-  const _SpecBox({
-    required this.label,
-    required this.value,
-  });
+  const _SpecBox({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {

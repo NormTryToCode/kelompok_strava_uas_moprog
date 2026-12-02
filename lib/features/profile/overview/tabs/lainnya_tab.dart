@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/app_brand.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+
 import '../../gear/providers/athlete_gear_provider.dart';
 import '../../shared/services/profile_url_service.dart';
 import '../../shared/utils/profile_snackbar_helper.dart';
@@ -77,7 +78,7 @@ class _LainnyaTabState extends ConsumerState<LainnyaTab> {
     Set<String> claimedTrophyIds,
   ) {
     return currentActivities >= item.requiredActivities ||
-      claimedTrophyIds.contains(item.id);
+        claimedTrophyIds.contains(item.id);
   }
 
   Future<void> _openExternalPortal() async {
@@ -96,11 +97,11 @@ class _LainnyaTabState extends ConsumerState<LainnyaTab> {
     final int activeGearCount = ref.watch(activeGearCountProvider);
 
     final int unlockedCount = _previewItems
-      .where(
-        (item) =>
-          _isPreviewUnlocked(item, currentActivities, claimedTrophyIds),
-      )
-      .length;
+        .where(
+          (item) =>
+              _isPreviewUnlocked(item, currentActivities, claimedTrophyIds),
+        )
+        .length;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 22),
@@ -147,8 +148,8 @@ class _LainnyaTabState extends ConsumerState<LainnyaTab> {
                   title: 'Gear Locker',
                   subtitle: 'Track equipment life',
                   badgeText: activeGearCount > 0
-                    ? '$activeGearCount active'
-                    : null,
+                      ? '$activeGearCount active'
+                      : null,
                   onTap: widget.onOpenGearCatalog,
                 ),
               ),
@@ -224,13 +225,14 @@ class _LainnyaTabState extends ConsumerState<LainnyaTab> {
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: joinedQuest
-                        ? Styles.success.withValues(alpha: 0.18)
-                        : Styles.primary,
-                      foregroundColor:
-                        joinedQuest ? Styles.success : Styles.textPrimary,
+                          ? Styles.success.withValues(alpha: 0.18)
+                          : Styles.primary,
+                      foregroundColor: joinedQuest
+                          ? Styles.success
+                          : Styles.textPrimary,
                       side: joinedQuest
-                        ? const BorderSide(color: Styles.success)
-                        : null,
+                          ? const BorderSide(color: Styles.success)
+                          : null,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(Radii.button),
                       ),
@@ -275,8 +277,8 @@ class _LainnyaTabState extends ConsumerState<LainnyaTab> {
                       style: TextStyle(
                         fontSize: 13,
                         color: unlockedCount > 0
-                          ? Styles.success
-                          : Styles.textSecondary,
+                            ? Styles.success
+                            : Styles.textSecondary,
                       ),
                     ),
                   ],
@@ -316,23 +318,25 @@ class _LainnyaTabState extends ConsumerState<LainnyaTab> {
                           width: double.infinity,
                           padding: const EdgeInsets.symmetric(vertical: 12.0),
                           decoration: isUnlocked
-                            ? BoxDecoration(
-                                gradient: Styles.primaryGradient,
-                                borderRadius:
-                                  BorderRadius.circular(Radii.field),
-                                boxShadow: Styles.glow(
-                                  intensity: 0.28,
-                                  blur: 12,
+                              ? BoxDecoration(
+                                  gradient: Styles.primaryGradient,
+                                  borderRadius: BorderRadius.circular(
+                                    Radii.field,
+                                  ),
+                                  boxShadow: Styles.glow(
+                                    intensity: 0.28,
+                                    blur: 12,
+                                  ),
+                                )
+                              : BoxDecoration(
+                                  color: Styles.surfaceElevated,
+                                  borderRadius: BorderRadius.circular(
+                                    Radii.field,
+                                  ),
+                                  border: Border.all(
+                                    color: Styles.borderStrong,
+                                  ),
                                 ),
-                              )
-                            : BoxDecoration(
-                                color: Styles.surfaceElevated,
-                                borderRadius:
-                                  BorderRadius.circular(Radii.field),
-                                border: Border.all(
-                                  color: Styles.borderStrong,
-                                ),
-                              ),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
@@ -342,19 +346,19 @@ class _LainnyaTabState extends ConsumerState<LainnyaTab> {
                                   fontSize: 12,
                                   fontWeight: FontWeight.w800,
                                   color: isUnlocked
-                                    ? Styles.canvas
-                                    : Styles.textSecondary,
+                                      ? Styles.canvas
+                                      : Styles.textSecondary,
                                 ),
                               ),
                               const SizedBox(height: 3),
                               Icon(
                                 isUnlocked
-                                  ? Icons.emoji_events_rounded
-                                  : Icons.lock_outline_rounded,
+                                    ? Icons.emoji_events_rounded
+                                    : Icons.lock_outline_rounded,
                                 size: 22,
                                 color: isUnlocked
-                                  ? Styles.canvas
-                                  : Styles.primaryLight,
+                                    ? Styles.canvas
+                                    : Styles.primaryLight,
                               ),
                             ],
                           ),
@@ -365,11 +369,11 @@ class _LainnyaTabState extends ConsumerState<LainnyaTab> {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: isUnlocked
-                              ? FontWeight.w700
-                              : FontWeight.w500,
+                                ? FontWeight.w700
+                                : FontWeight.w500,
                             color: isUnlocked
-                              ? Styles.primaryLight
-                              : Styles.textSecondary,
+                                ? Styles.primaryLight
+                                : Styles.textSecondary,
                           ),
                         ),
                       ],

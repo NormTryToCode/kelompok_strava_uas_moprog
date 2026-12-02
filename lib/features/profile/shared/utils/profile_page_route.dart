@@ -37,10 +37,7 @@ PageRoute<T> buildProfileRoute<T>(Widget page) {
     pageBuilder: (context, animation, secondaryAnimation) {
       return Theme(
         data: profileDarkTheme,
-        child: ColoredBox(
-          color: Styles.canvas,
-          child: page,
-        ),
+        child: ColoredBox(color: Styles.canvas, child: page),
       );
     },
     transitionsBuilder: (context, animation, secondaryAnimation, child) {

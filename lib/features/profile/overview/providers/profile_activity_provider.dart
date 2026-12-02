@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/features/activity/activity_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/auth/auth_providers.dart';
+
 import '../../statistics/providers/sport_statistics_provider.dart';
 
 enum ProfileSubScreen {
@@ -42,8 +43,8 @@ class ProfileNavigationState {
 
 final profileNavigationProvider =
     NotifierProvider<ProfileNavigationNotifier, ProfileNavigationState>(
-  ProfileNavigationNotifier.new,
-);
+      ProfileNavigationNotifier.new,
+    );
 
 class ProfileNavigationNotifier extends Notifier<ProfileNavigationState> {
   @override

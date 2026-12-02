@@ -7,6 +7,7 @@ import 'package:kelompok_strava_uas_moprog/features/activity/models/manual_activ
 import 'package:kelompok_strava_uas_moprog/features/activity/utils/activity_format.dart';
 import 'package:kelompok_strava_uas_moprog/features/home/providers/weekly_activity_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/notifications/notification_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/profile/edit_profile/providers/athlete_profile_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/settings/settings_provider.dart';
 import 'package:kelompok_strava_uas_moprog/shared/widgets/app_header.dart';
 import 'package:kelompok_strava_uas_moprog/shared/widgets/header_icon_button.dart';
@@ -155,6 +156,13 @@ class _ManualActivityPageState extends ConsumerState<ManualActivityPage> {
               steps: _estimateSteps(activity.type, activity.distanceKm),
               date: activity.date,
             );
+      } catch (_) {
+        // Lewati jika Firebase belum diinisialisasi (misalnya di widget test).
+      }
+      try {
+        await ref
+            .read(athleteProfileProvider.notifier)
+            .recordDailyStreak(date: activity.date);
       } catch (_) {
         // Lewati jika Firebase belum diinisialisasi (misalnya di widget test).
       }

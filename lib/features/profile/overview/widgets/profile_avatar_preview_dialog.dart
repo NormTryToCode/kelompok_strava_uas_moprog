@@ -1,7 +1,9 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/app_brand.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+
 import '../../edit_profile/models/athlete_profile_data.dart';
 import '../../shared/services/profile_share_service.dart';
 import '../../shared/services/profile_url_service.dart';
@@ -11,25 +13,29 @@ import '../../shared/widgets/custom_image_network.dart';
 class ProfileAvatarPreviewDialog extends StatelessWidget {
   final AthleteProfileData profileData;
 
-  const ProfileAvatarPreviewDialog({
-    super.key,
-    required this.profileData,
-  });
+  const ProfileAvatarPreviewDialog({super.key, required this.profileData});
 
   static const String _defaultAvatarUrl =
-    'https://cdn-icons-png.flaticon.com/512/4140/4140048.png';
+      'https://cdn-icons-png.flaticon.com/512/4140/4140048.png';
 
   @override
   Widget build(BuildContext context) {
     final String trimmedPath = profileData.avatarPath.trim();
-    final bool isRemoteUrl = trimmedPath.toLowerCase().startsWith('http://') ||
-      trimmedPath.toLowerCase().startsWith('https://');
+    final bool isRemoteUrl =
+        trimmedPath.toLowerCase().startsWith('http://') ||
+        trimmedPath.toLowerCase().startsWith('https://');
     final bool hasLocalFile =
-      !isRemoteUrl && trimmedPath.isNotEmpty && File(trimmedPath).existsSync();
+        !isRemoteUrl &&
+        trimmedPath.isNotEmpty &&
+        File(trimmedPath).existsSync();
     final String displayFirstName = profileData.firstName.trim().isNotEmpty
-      ? profileData.firstName.trim()
-      : 'Athlete';
+        ? profileData.firstName.trim()
+        : 'Athlete';
     final ProfileUrlService urlService = ProfileUrlService();
+    final fallbackAvatar = CustomImageNetwork(
+      imageUrl: isRemoteUrl ? trimmedPath : _defaultAvatarUrl,
+      fit: BoxFit.cover,
+    );
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -55,15 +61,12 @@ class ProfileAvatarPreviewDialog extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   hasLocalFile
-                    ? Image.file(
-                        File(trimmedPath),
-                        fit: BoxFit.cover,
-                      )
-                    : CustomImageNetwork(
-                        imageUrl:
-                          isRemoteUrl ? trimmedPath : _defaultAvatarUrl,
-                        fit: BoxFit.cover,
-                      ),
+                      ? Image.file(
+                          File(trimmedPath),
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => fallbackAvatar,
+                        )
+                      : fallbackAvatar,
                   Positioned(
                     top: 12,
                     left: 12,

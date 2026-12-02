@@ -11,6 +11,7 @@ import 'package:kelompok_strava_uas_moprog/features/groups/tabs/clubs/subfeature
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/clubs/subfeatures/club_edit/widgets/club_media_editor.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/widgets/app_buttons.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/widgets/choice_card.dart';
+import 'package:kelompok_strava_uas_moprog/features/groups/widgets/club_image.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/widgets/sport_picker_sheet.dart';
 
 class EditClubPage extends ConsumerStatefulWidget {
@@ -90,14 +91,25 @@ class _EditClubPageState extends ConsumerState<EditClubPage> {
     try {
       final picked = await _picker.pickImage(
         source: ImageSource.gallery,
-        imageQuality: 85,
+        maxWidth: isCover ? 900 : 480,
+        imageQuality: 65,
       );
       if (picked == null || !mounted) return;
+      final encoded = await encodeClubImage(picked);
+      if (!mounted) return;
+      if (encoded == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Image is too large. Please pick a smaller photo.'),
+          ),
+        );
+        return;
+      }
       setState(() {
         if (isCover) {
-          _coverPath = picked.path;
+          _coverPath = encoded;
         } else {
-          _avatarPath = picked.path;
+          _avatarPath = encoded;
         }
       });
     } catch (_) {
@@ -361,7 +373,7 @@ class _EditClubPageState extends ConsumerState<EditClubPage> {
                     decoration: _inputDecoration(
                       label: 'Vanity URL',
                       hint: 'your-club-name',
-                      prefixText: 'stride.com/clubs/',
+                      prefixText: 'stride.app/clubs/',
                       suffixIcon: _vanityUrlController.text.isEmpty
                           ? null
                           : IconButton(
@@ -451,9 +463,7 @@ class _Header extends StatelessWidget {
                 onPressed: canSave ? onSave : null,
                 style: TextButton.styleFrom(
                   foregroundColor: Styles.accent,
-                  disabledForegroundColor: Styles.textSecondary.withAlpha(
-                    90,
-                  ),
+                  disabledForegroundColor: Styles.textSecondary.withAlpha(90),
                 ),
                 child: Text(
                   saving ? 'SAVING' : 'SAVE',
@@ -552,4 +562,3 @@ class _PickerField extends StatelessWidget {
     );
   }
 }
-

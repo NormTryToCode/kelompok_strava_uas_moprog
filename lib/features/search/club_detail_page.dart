@@ -16,29 +16,45 @@ class SearchClubDetailPage extends ConsumerWidget {
 
   const SearchClubDetailPage({super.key, required this.club});
 
+  Widget _buildInitialsAvatar() {
+    return CircleAvatar(
+      radius: 32,
+      backgroundColor: Styles.surfaceHighlight,
+      child: Text(
+        club.initials,
+        style: const TextStyle(
+          color: Styles.primaryLight,
+          fontSize: 22,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+
   Widget _buildHeaderAvatar() {
     final path = club.avatarPath?.trim();
     if (path == null || path.isEmpty) {
-      return CircleAvatar(
-        radius: 32,
-        backgroundColor: Styles.surfaceHighlight,
-        child: Text(
-          club.initials,
-          style: const TextStyle(
-            color: Styles.primaryLight,
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      );
+      return _buildInitialsAvatar();
     }
     final isNetwork =
         path.startsWith('http://') || path.startsWith('https://');
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: isNetwork
-          ? Image.network(path, width: 64, height: 64, fit: BoxFit.cover)
-          : Image.file(File(path), width: 64, height: 64, fit: BoxFit.cover),
+          ? Image.network(
+              path,
+              width: 64,
+              height: 64,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => _buildInitialsAvatar(),
+            )
+          : Image.file(
+              File(path),
+              width: 64,
+              height: 64,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => _buildInitialsAvatar(),
+            ),
     );
   }
 

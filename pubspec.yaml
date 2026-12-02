@@ -1,5 +1,5 @@
 name: kelompok_strava_uas_moprog
-description: "A new Flutter project."
+description: "Stride — collaborative fitness tracking app built with Flutter, Riverpod, and Firebase."
 publish_to: 'none'
 
 version: 1.0.0+1
@@ -19,7 +19,6 @@ dependencies:
   flutter_animate: ^4.5.0
   shared_preferences: ^2.3.2
   path_provider: ^2.1.6
-  lorem_ipsum: ^0.0.3
   image_picker: ^1.1.2
   share_plus: 13.3.1
   fl_chart: ^1.3.1
@@ -35,13 +34,13 @@ dependencies:
   url_launcher: ^6.3.3
   flutter_material_design_icons: ^3.1.0+7447
   phosphoricons_flutter: ^1.1.1
+  flutter_native_splash: ^2.4.8
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.3
-
 flutter:
   uses-material-design: true
   assets:
@@ -56,3 +55,15 @@ flutter_launcher_icons:
   image_path: "asset/images/stride_logo.jpg"
   adaptive_icon_background: "#0B051F"
   adaptive_icon_foreground: "asset/images/stride_logo.jpg"
+
+flutter_native_splash:
+  color: "#0B051F"
+  image: "asset/images/stride_logo.jpg"
+
+  android: true
+  ios: true
+  web: false
+
+  android_12:
+    color: "#0B051F"
+    image: "asset/images/stride_logo.jpg"

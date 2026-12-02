@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+
 import '../../shared/utils/profile_page_route.dart';
 import '../../shared/utils/profile_snackbar_helper.dart';
 import '../../shared/widgets/profile_labeled_field.dart';
@@ -126,10 +127,7 @@ class _GearFormScreenState extends ConsumerState<GearFormScreen> {
       backgroundColor: Colors.transparent,
       builder: (_) => Theme(
         data: profileDarkTheme,
-        child: GearSubTypeSheet(
-          category: _category,
-          selectedSubType: _subType,
-        ),
+        child: GearSubTypeSheet(category: _category, selectedSubType: _subType),
       ),
     );
     if (picked != null && mounted) {
@@ -142,10 +140,7 @@ class _GearFormScreenState extends ConsumerState<GearFormScreen> {
   Future<void> _selectBrand() async {
     final String? picked = await Navigator.of(context).push<String>(
       buildProfileRoute<String>(
-        GearBrandSearchScreen(
-          category: _category,
-          initialBrand: _brand,
-        ),
+        GearBrandSearchScreen(category: _category, initialBrand: _brand),
       ),
     );
     if (picked != null && mounted) {
@@ -214,8 +209,8 @@ class _GearFormScreenState extends ConsumerState<GearFormScreen> {
 
     int? parsedBattery;
     if (_category == GearCategory.wearable &&
-      _batteryController.text.trim().isNotEmpty) {
-        parsedBattery = int.tryParse(_batteryController.text.trim());
+        _batteryController.text.trim().isNotEmpty) {
+      parsedBattery = int.tryParse(_batteryController.text.trim());
     }
 
     final notifier = ref.read(athleteGearProvider.notifier);
@@ -429,8 +424,8 @@ class _GearFormScreenState extends ConsumerState<GearFormScreen> {
                 ProfileLabeledField(
                   label: _category.subTypeFieldLabel,
                   valueText: _subType.isEmpty
-                    ? 'Select ${_category.subTypeFieldLabel.toLowerCase()}'
-                    : _subType,
+                      ? 'Select ${_category.subTypeFieldLabel.toLowerCase()}'
+                      : _subType,
                   onTap: _selectSubType,
                 ),
                 const SizedBox(height: 12),
@@ -445,19 +440,20 @@ class _GearFormScreenState extends ConsumerState<GearFormScreen> {
                 ProfileLabeledField(
                   label: 'Custom Nickname (Optional)',
                   controller: _nicknameController,
-                  placeholder: 'e.g. ${_category == GearCategory.bike
-                    ? 'Stealth Aero Rig'
-                    : _category == GearCategory.shoes
-                      ? 'Race Day Carbon'
-                      : 'Primary Tracker'}',
+                  placeholder:
+                      'e.g. ${_category == GearCategory.bike
+                          ? 'Stealth Aero Rig'
+                          : _category == GearCategory.shoes
+                          ? 'Race Day Carbon'
+                          : 'Primary Tracker'}',
                   textCapitalization: TextCapitalization.words,
                 ),
                 const SizedBox(height: 12),
                 ProfileLabeledField(
                   label: 'Brand',
                   valueText: _brand.isEmpty
-                    ? 'Search or add a custom brand'
-                    : _brand,
+                      ? 'Search or add a custom brand'
+                      : _brand,
                   onTap: _selectBrand,
                 ),
                 const SizedBox(height: 12),
@@ -465,8 +461,8 @@ class _GearFormScreenState extends ConsumerState<GearFormScreen> {
                   label: 'Model Name',
                   controller: _modelController,
                   placeholder: _category == GearCategory.bike
-                    ? 'e.g. Tarmac SL8 / Aeroad CFR'
-                    : _category == GearCategory.shoes
+                      ? 'e.g. Tarmac SL8 / Aeroad CFR'
+                      : _category == GearCategory.shoes
                       ? 'e.g. Alphafly 3 / Superblast 2'
                       : 'Enter model designation',
                   textCapitalization: TextCapitalization.words,
@@ -492,9 +488,7 @@ class _GearFormScreenState extends ConsumerState<GearFormScreen> {
                     controller: _batteryController,
                     placeholder: 'e.g. 36',
                     keyboardType: TextInputType.number,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                    ],
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -502,15 +496,15 @@ class _GearFormScreenState extends ConsumerState<GearFormScreen> {
                 const _SectionHeading(title: '03  •  WEAR-LIFE & NOTES'),
                 const SizedBox(height: 10),
                 if (_category == GearCategory.shoes ||
-                  _category == GearCategory.swim) ...[
-                    ProfileLabeledField(
-                      label: 'Wear-Life Alert Threshold',
-                      valueText: _maxDistanceKm != null
+                    _category == GearCategory.swim) ...[
+                  ProfileLabeledField(
+                    label: 'Wear-Life Alert Threshold',
+                    valueText: _maxDistanceKm != null
                         ? '$_maxDistanceKm km lifespan'
                         : 'Tap to set mileage alert',
-                      onTap: _selectMaxDistance,
-                    ),
-                    const SizedBox(height: 12),
+                    onTap: _selectMaxDistance,
+                  ),
+                  const SizedBox(height: 12),
                 ],
                 ProfileLabeledField(
                   label: 'Maintenance Notes',

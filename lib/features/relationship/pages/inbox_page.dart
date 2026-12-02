@@ -18,16 +18,18 @@ class InboxPage extends StatefulWidget {
 }
 
 class _InboxPageState extends State<InboxPage> {
-  late final String _myUid;
+  late final String? _myUid;
   late final Stream<List<Conversation>> _stream;
   Map<String, UserProfile> _profiles = {};
 
   @override
   void initState() {
     super.initState();
-    _myUid = FirebaseAuth.instance.currentUser!.uid;
+    _myUid = FirebaseAuth.instance.currentUser?.uid;
     _stream = ChatRepository.instance.watchConversations();
-    _loadProfiles();
+    if (_myUid != null) {
+      _loadProfiles();
+    }
   }
 
   Future<void> _loadProfiles() async {
@@ -46,6 +48,7 @@ class _InboxPageState extends State<InboxPage> {
 
   @override
   Widget build(BuildContext context) {
+    final myUid = _myUid;
     return Scaffold(
       backgroundColor: Styles.canvas,
       appBar: AppBar(
@@ -69,54 +72,61 @@ class _InboxPageState extends State<InboxPage> {
           ),
         ],
       ),
-      body: StreamBuilder<List<Conversation>>(
-        stream: _stream,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return const Center(
+      body: myUid == null
+          ? const Center(
               child: Text(
-                'Gagal memuat pesan',
+                'Silakan login untuk melihat pesan.',
                 style: TextStyle(color: Colors.white70),
               ),
-            );
-          }
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final conversations = snapshot.data!;
-          if (conversations.isEmpty) {
-            return const Center(
-              child: Text(
-                'Belum ada percakapan.\nTekan ikon pensil untuk memulai.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white70),
-              ),
-            );
-          }
-          return ListView.builder(
-            itemCount: conversations.length,
-            itemBuilder: (context, i) {
-              final c = conversations[i];
-              final peerUid = c.peerUid(_myUid);
-              final name = _profiles[peerUid]?.name ?? 'Pengguna';
-              final prefix = c.lastSenderUid == _myUid ? 'Kamu: ' : '';
-              return ConversationTile(
-                unread: c.isUnread(_myUid),
-                name: name,
-                preview: '$prefix${c.lastMessage}',
-                time: _timeLabel(c.updatedAt),
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        ConversationPage(peerUid: peerUid, peerName: name),
-                  ),
-                ),
-              );
-            },
-          );
-        },
-      ),
+            )
+          : StreamBuilder<List<Conversation>>(
+              stream: _stream,
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return const Center(
+                    child: Text(
+                      'Gagal memuat pesan',
+                      style: TextStyle(color: Colors.white70),
+                    ),
+                  );
+                }
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final conversations = snapshot.data!;
+                if (conversations.isEmpty) {
+                  return const Center(
+                    child: Text(
+                      'Belum ada percakapan.\nTekan ikon pensil untuk memulai.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.white70),
+                    ),
+                  );
+                }
+                return ListView.builder(
+                  itemCount: conversations.length,
+                  itemBuilder: (context, i) {
+                    final c = conversations[i];
+                    final peerUid = c.peerUid(myUid);
+                    final name = _profiles[peerUid]?.name ?? 'Pengguna';
+                    final prefix = c.lastSenderUid == myUid ? 'Kamu: ' : '';
+                    return ConversationTile(
+                      unread: c.isUnread(myUid),
+                      name: name,
+                      preview: '$prefix${c.lastMessage}',
+                      time: _timeLabel(c.updatedAt),
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              ConversationPage(peerUid: peerUid, peerName: name),
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
     );
   }
 }

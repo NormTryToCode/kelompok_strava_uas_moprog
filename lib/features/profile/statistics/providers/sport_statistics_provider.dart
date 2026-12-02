@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,9 +59,9 @@ class SportSessionsState {
 }
 
 final sportStatisticsProvider =
-  NotifierProvider<SportStatisticsNotifier, SportSessionsState>(
-    SportStatisticsNotifier.new,
-);
+    NotifierProvider<SportStatisticsNotifier, SportSessionsState>(
+      SportStatisticsNotifier.new,
+    );
 
 class SportStatisticsNotifier extends Notifier<SportSessionsState> {
   static const String _collection = 'athlete_stats';
@@ -91,8 +92,8 @@ class SportStatisticsNotifier extends Notifier<SportSessionsState> {
 
     final authUser = ref.watch(authStateProvider).valueOrNull;
     final String uid = (authUser?.uid.trim().isNotEmpty ?? false)
-      ? authUser!.uid.trim()
-      : resolveStorageUserId();
+        ? authUser!.uid.trim()
+        : resolveStorageUserId();
     final int gen = ++_generation;
 
     _loadLocalCache(uid, gen);
@@ -119,21 +120,18 @@ class SportStatisticsNotifier extends Notifier<SportSessionsState> {
     if (uid == defaultStorageUserId) return;
     try {
       _firestoreSub = FirebaseFirestore.instance
-        .collection(_collection)
-        .doc(uid)
-        .snapshots()
-        .listen(
-      (snapshot) {
-        if (_isDisposed || gen != _generation) return;
-        final data = snapshot.data();
-        if (data == null) return;
+          .collection(_collection)
+          .doc(uid)
+          .snapshots()
+          .listen((snapshot) {
+            if (_isDisposed || gen != _generation) return;
+            final data = snapshot.data();
+            if (data == null) return;
 
-        final next = SportSessionsState.fromMap(data);
-        state = next;
-        _writeLocalCache(uid, next);
-      },
-        onError: (_) {},
-      );
+            final next = SportSessionsState.fromMap(data);
+            state = next;
+            _writeLocalCache(uid, next);
+          }, onError: (_) {});
     } catch (_) {}
   }
 
@@ -154,28 +152,25 @@ class SportStatisticsNotifier extends Notifier<SportSessionsState> {
 
     try {
       await FirebaseFirestore.instance
-        .collection(_collection)
-        .doc(uid)
-        .set(nextState.toMap(uid), SetOptions(merge: true))
-        .timeout(const Duration(seconds: 10));
+          .collection(_collection)
+          .doc(uid)
+          .set(nextState.toMap(uid), SetOptions(merge: true))
+          .timeout(const Duration(seconds: 10));
 
       final double quickDistanceMeters =
-        (nextState.rideSessions * 15000) +
+          (nextState.rideSessions * 15000) +
           (nextState.runSessions * 3000) +
           (nextState.swimSessions * 400.0);
 
       await FirebaseFirestore.instance
-        .collection('athlete_profiles')
-        .doc(uid)
-        .set(
-          {
+          .collection('athlete_profiles')
+          .doc(uid)
+          .set({
             'totalActivitiesCount': nextState.totalQuickSessions,
             'totalDistanceMeters': quickDistanceMeters,
             'updatedAt': FieldValue.serverTimestamp(),
-          },
-            SetOptions(merge: true),
-          )
-        .timeout(const Duration(seconds: 10));
+          }, SetOptions(merge: true))
+          .timeout(const Duration(seconds: 10));
     } catch (_) {}
   }
 

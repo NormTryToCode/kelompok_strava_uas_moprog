@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+
 import '../../overview/providers/profile_activity_provider.dart';
 import '../models/trophy_badge.dart';
 import '../providers/trophy_provider.dart';
@@ -14,7 +15,7 @@ class MilestoneAllScreen extends ConsumerStatefulWidget {
 }
 
 class _MilestoneAllScreenState extends ConsumerState<MilestoneAllScreen> {
-  int _filterIndex = 0; 
+  int _filterIndex = 0;
 
   Widget _buildFilterChip(int index, String label) {
     final bool isSelected = _filterIndex == index;
@@ -77,8 +78,8 @@ class _MilestoneAllScreenState extends ConsumerState<MilestoneAllScreen> {
         child: trophiesAsync.when(
           data: (badges) {
             bool isUnlocked(TrophyBadge b) =>
-              claimedIds.contains(b.id) ||
-              currentActivities >= b.requiredActivities;
+                claimedIds.contains(b.id) ||
+                currentActivities >= b.requiredActivities;
 
             final int unlockedCount = badges.where(isUnlocked).length;
             final int lockedCount = badges.length - unlockedCount;
@@ -105,45 +106,45 @@ class _MilestoneAllScreenState extends ConsumerState<MilestoneAllScreen> {
                 ),
                 Expanded(
                   child: visibleBadges.isEmpty
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24.0),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                _filterIndex == 1
-                                  ? Icons.emoji_events_outlined
-                                  : Icons.verified_rounded,
-                                size: 46,
-                                color: Styles.primaryLight,
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                _filterIndex == 1
-                                  ? 'No crests unlocked yet. Log sessions or tap any crest to claim!'
-                                  : 'Every single Stride milestone crest has been unlocked!',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 14.5,
-                                  color: Styles.textSecondary,
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24.0),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  _filterIndex == 1
+                                      ? Icons.emoji_events_outlined
+                                      : Icons.verified_rounded,
+                                  size: 46,
+                                  color: Styles.primaryLight,
                                 ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  _filterIndex == 1
+                                      ? 'No crests unlocked yet. Log sessions or tap any crest to claim!'
+                                      : 'Every single Stride milestone crest has been unlocked!',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 14.5,
+                                    color: Styles.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      : GridView.builder(
+                          padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                childAspectRatio: 0.70,
+                                crossAxisCount: 3,
                               ),
-                            ],
-                          ),
+                          itemCount: visibleBadges.length,
+                          itemBuilder: (context, index) =>
+                              TrophyCard(badge: visibleBadges[index]),
                         ),
-                      )
-                    : GridView.builder(
-                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
-                        gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            childAspectRatio: 0.70,
-                            crossAxisCount: 3,
-                          ),
-                        itemCount: visibleBadges.length,
-                        itemBuilder: (context, index) =>
-                          TrophyCard(badge: visibleBadges[index]),
-                      ),
                 ),
               ],
             );

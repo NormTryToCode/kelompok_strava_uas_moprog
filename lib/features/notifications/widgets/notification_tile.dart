@@ -10,6 +10,27 @@ class NotificationTile extends StatelessWidget {
 
   const NotificationTile({super.key, required this.item, this.onTap});
 
+  Widget _buildFallbackBadge() {
+    return Container(
+      width: 52,
+      height: 52,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        gradient: Styles.primaryGradient,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: const Text(
+        AppBrand.wordmark,
+        style: TextStyle(
+          color: Styles.canvas,
+          fontSize: 10,
+          fontWeight: FontWeight.w900,
+          letterSpacing: 0.8,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return InkWell(
@@ -19,22 +40,14 @@ class NotificationTile extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 52,
-              height: 52,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                gradient: Styles.primaryGradient,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: const Text(
-                AppBrand.wordmark,
-                style: TextStyle(
-                  color: Styles.canvas,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0.8,
-                ),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Image.asset(
+                AppBrand.logoAsset,
+                width: 52,
+                height: 52,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => _buildFallbackBadge(),
               ),
             ),
             const SizedBox(width: 16),

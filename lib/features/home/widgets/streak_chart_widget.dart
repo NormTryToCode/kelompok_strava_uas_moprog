@@ -96,11 +96,6 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
     final dayLabels = [for (final d in week.days) d.dayLabel];
     final metrics = _buildMetrics(week);
     final metric = metrics[_selectedTab];
-    final goalsHit = metric.data.where((v) => v >= metric.goalY).length;
-    final badgeText = (weeklyState.isLoading && !weeklyState.isLoaded)
-        ? 'Syncing...'
-        : '$goalsHit/7 goals';
-    final streakDays = week.activeDaysCount;
 
     return Container(
       decoration: Styles.cardDecoration(
@@ -133,8 +128,6 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
               children: [
                 _buildHeader(
                   totalText: metric.totalText,
-                  badgeText: badgeText,
-                  streakDays: streakDays,
                 ),
                 const SizedBox(height: 16),
                 _buildMetricSwitcher(metrics),
@@ -150,8 +143,6 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
 
   Widget _buildHeader({
     required String totalText,
-    required String badgeText,
-    required int streakDays,
   }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -160,80 +151,28 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Center(child:
+                const Text(
                 'WEEKLY ACTIVITY',
                 style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.9,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.1,
                   color: Styles.primaryLight,
-                ),
-              ),
+               ),),),
               const SizedBox(height: 4),
-              Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      totalText,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.4,
-                        color: Styles.textPrimary,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Styles.success.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      badgeText,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: Styles.success,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            color: Styles.warning.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Styles.warning.withValues(alpha: 0.45)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.local_fire_department_rounded,
-                color: Styles.warning,
-                size: 15,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                '$streakDays-Day Streak',
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.bold,
-                  color: Styles.warning,
-                ),
-              ),
+              Center(
+                child: 
+                Text(
+                  totalText,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.4,
+                    color: Styles.textPrimary,
+                  ),),)
             ],
           ),
         ),
@@ -253,6 +192,7 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
         children: List.generate(metrics.length, (index) {
           final item = metrics[index];
           final isSelected = index == _selectedTab;
+
           return Expanded(
             child: GestureDetector(
               onTap: () {
@@ -263,7 +203,10 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 220),
-                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 8,
+                  horizontal: 4,
+                ),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? Styles.surfaceHighlight
@@ -295,8 +238,9 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
                         item.label,
                         style: TextStyle(
                           fontSize: 12,
-                          fontWeight:
-                              isSelected ? FontWeight.bold : FontWeight.w500,
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.w500,
                           color: isSelected
                               ? Styles.textPrimary
                               : Styles.textSecondary,
@@ -367,7 +311,9 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
                     _touchedIndex = -1;
                     return;
                   }
-                  _touchedIndex = response.lineBarSpots!.first.x.toInt();
+
+                  _touchedIndex =
+                      response.lineBarSpots!.first.x.toInt();
                 });
               },
               getTouchedSpotIndicator: (barData, spotIndexes) {
@@ -404,6 +350,7 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
                         spot.x.toInt().clamp(0, dayLabels.length - 1);
                     final day = dayLabels[dayIndex];
                     final hitGoal = spot.y >= metric.goalY;
+
                     final valText = metric.unit == 'k'
                         ? '${spot.y.toStringAsFixed(1)}k'
                         : '${spot.y.toStringAsFixed(metric.unit == 'km' ? 1 : 0)} ${metric.unit}';
@@ -447,10 +394,13 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
                   reservedSize: 30,
                   getTitlesWidget: (value, _) {
                     final index = value.toInt();
+
                     if (index < 0 || index >= dayLabels.length) {
                       return const SizedBox();
                     }
+
                     final isTouched = index == _touchedIndex;
+
                     return Padding(
                       padding: const EdgeInsets.only(top: 10),
                       child: Text(
@@ -459,7 +409,9 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
                           fontSize: 12,
                           fontWeight:
                               isTouched ? FontWeight.bold : FontWeight.w500,
-                          color: isTouched ? metric.color : Styles.textMuted,
+                          color: isTouched
+                              ? metric.color
+                              : Styles.textMuted,
                         ),
                       ),
                     );
@@ -482,9 +434,12 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
                   show: true,
                   getDotPainter: (spot, _, _, _) {
                     final hitGoal = spot.y >= metric.goalY;
+
                     return FlDotCirclePainter(
                       radius: hitGoal ? 4.5 : 3.5,
-                      color: hitGoal ? Styles.textPrimary : Styles.surface,
+                      color: hitGoal
+                          ? Styles.textPrimary
+                          : Styles.surface,
                       strokeWidth: 2,
                       strokeColor: metric.color,
                     );
@@ -503,7 +458,10 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
                 ),
                 spots: List.generate(
                   metric.data.length,
-                  (index) => FlSpot(index.toDouble(), metric.data[index]),
+                  (index) => FlSpot(
+                    index.toDouble(),
+                    metric.data[index],
+                  ),
                 ),
               ),
             ],
@@ -514,3 +472,4 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
     );
   }
 }
+
