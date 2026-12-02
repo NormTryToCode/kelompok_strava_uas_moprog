@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:kelompok_strava_uas_moprog/core/database/storage_user_id.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/activity_discussion_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/activity_results_page.dart';
@@ -32,12 +33,14 @@ class ActivityReviewPage extends ConsumerStatefulWidget {
   final String activityId;
   final RecordedActivityModel? initialActivity;
   final WidgetBuilder? mapOverride;
+  final bool readOnly;
 
   const ActivityReviewPage({
     super.key,
     required this.activityId,
     this.initialActivity,
     this.mapOverride,
+    this.readOnly = false,
   });
 
   @override
@@ -416,7 +419,11 @@ class _ActivityReviewPageState extends ConsumerState<ActivityReviewPage> {
                     ),
                     Row(
                       children: [
-                        if (!isStrength) ...[
+                        if (!isStrength &&
+                            !(widget.readOnly ||
+                                (activity.userId.isNotEmpty &&
+                                    activity.userId !=
+                                        resolveStorageUserId()))) ...[
                           Container(
                             decoration: BoxDecoration(
                               color: Styles.canvas.withValues(alpha: 0.85),
@@ -438,7 +445,10 @@ class _ActivityReviewPageState extends ConsumerState<ActivityReviewPage> {
                           ),
                           const SizedBox(width: 8),
                         ],
-                        Container(
+                        if (!(widget.readOnly ||
+                            (activity.userId.isNotEmpty &&
+                                activity.userId != resolveStorageUserId())))
+                          Container(
                           decoration: BoxDecoration(
                             color: Styles.canvas.withValues(alpha: 0.85),
                             shape: BoxShape.circle,
