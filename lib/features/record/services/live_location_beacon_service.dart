@@ -79,6 +79,9 @@ class LiveLocationBeaconService {
     double? lat,
     double? lng,
     required String sportName,
+    double distanceKm = 0,
+    int elapsedSeconds = 0,
+    double speedKmh = 0,
   }) {
     final buffer = StringBuffer('$baseUrl#b=${Uri.encodeComponent(token)}');
     buffer.write('&s=${Uri.encodeComponent(sportName)}');
@@ -86,6 +89,9 @@ class LiveLocationBeaconService {
       buffer.write('&lat=${lat.toStringAsFixed(5)}');
       buffer.write('&lng=${lng.toStringAsFixed(5)}');
     }
+    buffer.write('&d=${distanceKm.toStringAsFixed(2)}');
+    buffer.write('&t=$elapsedSeconds');
+    buffer.write('&v=${speedKmh.toStringAsFixed(1)}');
     return buffer.toString();
   }
 
@@ -112,6 +118,9 @@ class LiveLocationBeaconService {
       lat: lat,
       lng: lng,
       sportName: sportName,
+      distanceKm: distanceKm,
+      elapsedSeconds: elapsedSeconds,
+      speedKmh: speedKmh,
     );
 
     var synced = false;
@@ -154,17 +163,25 @@ class LiveLocationBeaconService {
 
   Future<LiveBeaconSession> updateBeacon(
     LiveBeaconSession session, {
-    required double lat,
-    required double lng,
+    double? lat,
+    double? lng,
     required double distanceKm,
     required int elapsedSeconds,
     required double speedKmh,
   }) async {
     if (!session.isActive) return session;
-    final nextTrail = <List<double>>[
-      ...session.trail,
-      [lat, lng],
-    ];
+    final effectiveLat = lat ?? session.lastLat;
+    final effectiveLng = lng ?? session.lastLng;
+    final nextTrail = <List<double>>[...session.trail];
+    if (effectiveLat != null && effectiveLng != null) {
+      final isDuplicate =
+          nextTrail.isNotEmpty &&
+          (nextTrail.last[0] - effectiveLat).abs() < 1e-6 &&
+          (nextTrail.last[1] - effectiveLng).abs() < 1e-6;
+      if (!isDuplicate) {
+        nextTrail.add([effectiveLat, effectiveLng]);
+      }
+    }
     final cappedTrail = nextTrail.length > 40
         ? nextTrail.sublist(nextTrail.length - 40)
         : nextTrail;
@@ -172,9 +189,12 @@ class LiveLocationBeaconService {
     final updatedUrl = buildLiveUrl(
       baseUrl: baseUrl,
       token: session.token,
-      lat: lat,
-      lng: lng,
+      lat: effectiveLat,
+      lng: effectiveLng,
       sportName: session.sportName,
+      distanceKm: distanceKm,
+      elapsedSeconds: elapsedSeconds,
+      speedKmh: speedKmh,
     );
 
     var synced = session.syncedToCloud;
@@ -183,8 +203,8 @@ class LiveLocationBeaconService {
       await db.collection('live_beacons').doc(session.token).set({
         'active': true,
         'sportName': session.sportName,
-        'lat': lat,
-        'lng': lng,
+        'lat': effectiveLat,
+        'lng': effectiveLng,
         'distanceKm': distanceKm,
         'elapsedSeconds': elapsedSeconds,
         'speedKmh': speedKmh,
@@ -198,8 +218,8 @@ class LiveLocationBeaconService {
 
     return session.copyWith(
       shareUrl: updatedUrl,
-      lastLat: lat,
-      lastLng: lng,
+      lastLat: effectiveLat,
+      lastLng: effectiveLng,
       distanceKm: distanceKm,
       elapsedSeconds: elapsedSeconds,
       speedKmh: speedKmh,
