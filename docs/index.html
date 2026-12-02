@@ -7,23 +7,33 @@
   <meta name="description" content="View shared STRIDE workout telemetry, GPS route, and trained muscles." />
   <style>
     :root {
-      --bg: #0b1214;
-      --surface: #131c1f;
-      --surface-elevated: #1c262a;
-      --border: #28353b;
-      --text: #f3f7f8;
-      --muted: #8ea0a8;
-      --volt: #d6ff45;
-      --cyan: #38bdf8;
-      --purple: #a855f7;
-      --coral: #fb7185;
+      --canvas: #07060c;
+      --surface: #110e1b;
+      --surface-elevated: #1a152b;
+      --surface-highlight: #281e46;
+      --field-fill: #0d0a16;
+      --primary: #8b6bff;
+      --primary-light: #b59cff;
+      --primary-dark: #5a3fd6;
+      --secondary: #c9b8ff;
+      --accent: #9f7aea;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --danger: #fb7185;
+      --border: #261f3d;
+      --border-strong: #3e3166;
+      --border-glow: #8b6bff;
+      --divider: #1c172e;
+      --text: #f8f7fc;
+      --text-secondary: #a69eb8;
+      --text-muted: #6b6282;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: radial-gradient(circle at top center, #132229 0%, var(--bg) 60%);
+      background: radial-gradient(circle at top center, #281e46 0%, #07060c 60%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
@@ -53,15 +63,15 @@
       font-weight: 900;
       letter-spacing: 0.14em;
       font-size: 16px;
-      color: var(--volt);
+      color: var(--primary-light);
     }
 
     .brand-dot {
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      background: var(--volt);
-      box-shadow: 0 0 12px var(--volt);
+      background: var(--primary);
+      box-shadow: 0 0 12px var(--primary);
     }
 
     .badge {
@@ -72,8 +82,8 @@
       padding: 6px 10px;
       border-radius: 999px;
       background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      color: var(--muted);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
     }
 
     .template-bar {
@@ -85,8 +95,8 @@
     .tpl-btn {
       border: 1px solid var(--border);
       background: var(--surface);
-      color: var(--muted);
-      border-radius: 12px;
+      color: var(--text-secondary);
+      border-radius: 14px;
       padding: 10px 6px;
       font-size: 12px;
       font-weight: 700;
@@ -95,40 +105,39 @@
     }
 
     .tpl-btn.active {
-      background: rgba(214, 255, 69, 0.14);
-      border-color: var(--volt);
-      color: var(--volt);
+      background: rgba(139, 107, 255, 0.18);
+      border-color: var(--primary);
+      color: var(--primary-light);
     }
 
     .card {
-      border-radius: 24px;
+      border-radius: 20px;
       padding: 22px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       position: relative;
       overflow: hidden;
       transition: all 0.2s ease;
     }
 
     .card.neon_glow {
-      background: linear-gradient(155deg, #121c21 0%, #0b1214 60%, #162118 100%);
-      border-color: rgba(214, 255, 69, 0.45);
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55), 0 0 36px rgba(214, 255, 69, 0.08);
+      background: linear-gradient(135deg, #110e1b 0%, #281e46 100%);
+      border-color: var(--border-glow);
+      box-shadow: 0 18px 48px rgba(7, 6, 12, 0.7), 0 0 36px rgba(139, 107, 255, 0.22);
     }
 
     .card.sticker_minimal {
-      background: rgba(19, 28, 31, 0.92);
-      border-style: dashed;
-      border-color: rgba(56, 189, 248, 0.5);
+      background: linear-gradient(135deg, #0d0a16 0%, #1a152b 100%);
+      border-color: var(--border-strong);
     }
 
     .card.featured_banner {
-      background: linear-gradient(145deg, #1b1730 0%, #101923 55%, #0e1c21 100%);
-      border-color: rgba(168, 85, 247, 0.5);
+      background: linear-gradient(135deg, #5a3fd6 0%, #110e1b 100%);
+      border-color: var(--border-strong);
     }
 
     .card.obsidian_card {
-      background: linear-gradient(180deg, #141a1d 0%, #0b0f11 100%);
-      border-color: #2e3b42;
+      background: linear-gradient(135deg, #07060c 0%, #1a152b 100%);
+      border-color: var(--border-strong);
     }
 
     .card-header {
@@ -147,8 +156,9 @@
       letter-spacing: 0.08em;
       padding: 5px 10px;
       border-radius: 999px;
-      background: rgba(214, 255, 69, 0.14);
-      color: var(--volt);
+      background: rgba(139, 107, 255, 0.16);
+      color: var(--secondary);
+      border: 1px solid rgba(139, 107, 255, 0.45);
       margin-bottom: 8px;
     }
 
@@ -161,15 +171,15 @@
 
     .card-date {
       font-size: 13px;
-      color: var(--muted);
+      color: var(--text-secondary);
     }
 
     .visual-box {
       width: 100%;
       min-height: 190px;
       border-radius: 18px;
-      background: rgba(11, 18, 20, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(7, 6, 12, 0.65);
+      border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -185,15 +195,15 @@
     }
 
     .metric {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(17, 14, 27, 0.72);
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px;
     }
 
     .metric-label {
       font-size: 11px;
-      color: var(--muted);
+      color: var(--text-secondary);
       text-transform: uppercase;
       letter-spacing: 0.06em;
       margin-bottom: 4px;
@@ -202,6 +212,7 @@
     .metric-value {
       font-size: 18px;
       font-weight: 800;
+      color: var(--text);
     }
 
     .muscles-row {
@@ -216,9 +227,9 @@
       font-weight: 700;
       padding: 5px 10px;
       border-radius: 999px;
-      background: rgba(214, 255, 69, 0.12);
-      color: var(--volt);
-      border: 1px solid rgba(214, 255, 69, 0.35);
+      background: rgba(139, 107, 255, 0.16);
+      color: var(--secondary);
+      border: 1px solid rgba(139, 107, 255, 0.45);
     }
 
     .card-footer {
@@ -226,9 +237,9 @@
       justify-content: space-between;
       align-items: center;
       padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid var(--divider);
       font-size: 12px;
-      color: var(--muted);
+      color: var(--text-secondary);
     }
 
     .actions {
@@ -255,14 +266,14 @@
     .btn:active { transform: scale(0.98); }
 
     .btn-primary {
-      background: var(--volt);
-      color: #0b1214;
+      background: linear-gradient(90deg, #b59cff 0%, #8b6bff 100%);
+      color: #07060c;
     }
 
     .btn-secondary {
       background: var(--surface-elevated);
       color: var(--text);
-      border-color: var(--border);
+      border-color: var(--border-strong);
     }
 
     .btn-full {
@@ -271,7 +282,7 @@
 
     .fallback-card {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       border-radius: 20px;
       padding: 24px;
       text-align: center;
@@ -287,13 +298,13 @@
 
     .fallback-card p {
       font-size: 14px;
-      color: var(--muted);
+      color: var(--text-secondary);
       line-height: 1.5;
     }
 
     .status-toast {
       font-size: 12px;
-      color: var(--volt);
+      color: var(--primary-light);
       text-align: center;
       min-height: 18px;
     }
@@ -311,7 +322,7 @@
 
     <div id="fallback-container" class="fallback-card" style="display: none;">
       <h1>STRIDE Shared Activity Viewer</h1>
-      <p>Open a link generated from the STRIDE app (<code style="color:#d6ff45;">#a=...</code>) to view GPS routes, heart rate, and trained muscle telemetry.</p>
+      <p>Open a link generated from the STRIDE app (<code style="color:#b59cff;">#a=...</code>) to view GPS routes, heart rate, and trained muscle telemetry.</p>
       <button class="btn btn-primary" id="load-demo-btn" type="button">Load Sample Run</button>
     </div>
 
@@ -339,7 +350,7 @@
         <div class="muscles-row" id="muscles-row" style="display: none;"></div>
 
         <div class="card-footer">
-          <span style="font-weight:800;letter-spacing:0.12em;color:#d6ff45;">STRIDE</span>
+          <span style="font-weight:800;letter-spacing:0.12em;color:#b59cff;">STRIDE</span>
           <span id="footer-tag">Recorded Telemetry</span>
         </div>
       </div>
@@ -444,13 +455,13 @@
           <svg viewBox="0 0 ${w} ${h}" width="100%" height="170" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#d6ff45" />
-                <stop offset="100%" stop-color="#38bdf8" />
+                <stop offset="0%" stop-color="#b59cff" />
+                <stop offset="100%" stop-color="#8b6bff" />
               </linearGradient>
             </defs>
-            <polyline fill="none" stroke="rgba(214,255,69,0.2)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" points="${polyPoints}" />
+            <polyline fill="none" stroke="rgba(139,107,255,0.25)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" points="${polyPoints}" />
             <polyline fill="none" stroke="url(#routeGrad)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${polyPoints}" />
-            <circle cx="${start[0]}" cy="${start[1]}" r="6" fill="#d6ff45" />
+            <circle cx="${start[0]}" cy="${start[1]}" r="6" fill="#4ade80" />
             <circle cx="${end[0]}" cy="${end[1]}" r="6" fill="#fb7185" />
           </svg>
         `;
@@ -459,13 +470,13 @@
       function renderMuscleSvg(muscles) {
         const lower = (muscles || []).map(m => String(m).toLowerCase());
         const has = (kw) => lower.some(m => m.includes(kw));
-        const fillFor = (kw) => has(kw) ? "#d6ff45" : "#26343a";
+        const fillFor = (kw) => has(kw) ? "#8b6bff" : "#261f3d";
 
         return `
           <svg viewBox="0 0 320 175" width="100%" height="170" xmlns="http://www.w3.org/2000/svg">
             <g transform="translate(30,8)">
-              <text x="50" y="12" fill="#8ea0a8" font-size="10" text-anchor="middle" font-weight="700">FRONT</text>
-              <circle cx="50" cy="28" r="10" fill="#26343a" />
+              <text x="50" y="12" fill="#a69eb8" font-size="10" text-anchor="middle" font-weight="700">FRONT</text>
+              <circle cx="50" cy="28" r="10" fill="#261f3d" />
               <rect x="33" y="42" width="34" height="20" rx="6" fill="${fillFor('chest')}" />
               <rect x="20" y="42" width="11" height="14" rx="5" fill="${fillFor('shoulder')}" />
               <rect x="69" y="42" width="11" height="14" rx="5" fill="${fillFor('shoulder')}" />
@@ -478,8 +489,8 @@
               <rect x="53" y="135" width="12" height="24" rx="4" fill="${fillFor('cal')}" />
             </g>
             <g transform="translate(190,8)">
-              <text x="50" y="12" fill="#8ea0a8" font-size="10" text-anchor="middle" font-weight="700">BACK</text>
-              <circle cx="50" cy="28" r="10" fill="#26343a" />
+              <text x="50" y="12" fill="#a69eb8" font-size="10" text-anchor="middle" font-weight="700">BACK</text>
+              <circle cx="50" cy="28" r="10" fill="#261f3d" />
               <rect x="33" y="42" width="34" height="28" rx="6" fill="${fillFor('back')}" />
               <rect x="19" y="58" width="10" height="24" rx="4" fill="${fillFor('tricep')}" />
               <rect x="71" y="58" width="10" height="24" rx="4" fill="${fillFor('tricep')}" />
@@ -525,7 +536,7 @@
         } else if (payload.r && payload.r.length >= 2) {
           visualBox.innerHTML = renderRouteSvg(payload.r);
         } else {
-          visualBox.innerHTML = `<div style="color:#8ea0a8;font-size:13px;">No GPS route recorded • ${payload.s || "Workout"}</div>`;
+          visualBox.innerHTML = `<div style="color:#a69eb8;font-size:13px;">No GPS route recorded • ${payload.s || "Workout"}</div>`;
         }
 
         const metrics = [];
@@ -568,10 +579,10 @@
         const w = canvas.width, h = canvas.height;
 
         const bgMap = {
-          neon_glow: ["#132126", "#0b1214"],
-          sticker_minimal: ["#182429", "#0f171a"],
-          featured_banner: ["#231b3d", "#0f1821"],
-          obsidian_card: ["#171d20", "#0a0e10"]
+          neon_glow: ["#110e1b", "#281e46"],
+          sticker_minimal: ["#0d0a16", "#1a152b"],
+          featured_banner: ["#5a3fd6", "#110e1b"],
+          obsidian_card: ["#07060c", "#1a152b"]
         };
         const [c1, c2] = bgMap[currentTemplate] || bgMap.neon_glow;
         const grad = ctx.createLinearGradient(0, 0, w, h);
@@ -580,19 +591,19 @@
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, w, h);
 
-        ctx.strokeStyle = "#d6ff45";
+        ctx.strokeStyle = "#8b6bff";
         ctx.lineWidth = 6;
         ctx.strokeRect(48, 48, w - 96, h - 96);
 
-        ctx.fillStyle = "#d6ff45";
+        ctx.fillStyle = "#b59cff";
         ctx.font = "900 34px sans-serif";
         ctx.fillText("STRIDE", 96, 130);
 
-        ctx.fillStyle = "#8ea0a8";
+        ctx.fillStyle = "#a69eb8";
         ctx.font = "700 28px sans-serif";
         ctx.fillText((currentPayload.s || "Activity").toUpperCase(), 96, 185);
 
-        ctx.fillStyle = "#f3f7f8";
+        ctx.fillStyle = "#f8f7fc";
         ctx.font = "800 58px sans-serif";
         ctx.fillText(currentPayload.t || "Stride Activity", 96, 265);
 
@@ -615,7 +626,7 @@
             if (idx === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
           });
-          ctx.strokeStyle = "#d6ff45";
+          ctx.strokeStyle = "#b59cff";
           ctx.lineWidth = 10;
           ctx.lineCap = "round";
           ctx.lineJoin = "round";
@@ -629,15 +640,15 @@
         ];
         stats.forEach(([label, val], idx) => {
           const x = 96 + idx * 305;
-          ctx.fillStyle = "#8ea0a8";
+          ctx.fillStyle = "#a69eb8";
           ctx.font = "700 24px sans-serif";
           ctx.fillText(label, x, 920);
-          ctx.fillStyle = "#f3f7f8";
+          ctx.fillStyle = "#f8f7fc";
           ctx.font = "800 46px sans-serif";
           ctx.fillText(val, x, 985);
         });
 
-        ctx.fillStyle = "#8ea0a8";
+        ctx.fillStyle = "#a69eb8";
         ctx.font = "600 24px sans-serif";
         ctx.fillText("Shared via STRIDE • normtrytocode.github.io", 96, h - 105);
 
