@@ -14,21 +14,16 @@ class ChatRepository {
   }
 
   Future<void> sendDirectMessage(String peerUid, String text) async {
-    final me = FirebaseAuth.instance.currentUser!.uid;
+    final me = FirebaseAuth.instance.currentUser?.uid;
+    if (me == null) {
+      throw StateError('Sesi login berakhir. Silakan login kembali.');
+    }
     final normalizedText = text.trim();
 
     if (normalizedText.isEmpty) return;
 
     final chatId = dmChatId(me, peerUid);
     final now = DateTime.now();
-    final messageId = now.microsecondsSinceEpoch.toString();
-
-    final message = ChatMessage(
-      id: messageId,
-      senderUid: me,
-      text: normalizedText,
-      sentAt: now,
-    );
 
     final firestore = FirebaseFirestore.instance;
     final batch = firestore.batch();
@@ -37,7 +32,14 @@ class ChatRepository {
         .collection('chats')
         .doc(chatId)
         .collection('messages')
-        .doc(messageId);
+        .doc();
+
+    final message = ChatMessage(
+      id: messageRef.id,
+      senderUid: me,
+      text: normalizedText,
+      sentAt: now,
+    );
 
     final conversationRef = firestore
         .collection('chats')
@@ -94,14 +96,17 @@ class ChatRepository {
     });
   }
 
-  Future<void> markRead(String peerUid) async {
+  Future<void> markRead(String peerUid, {DateTime? minReadAt}) async {
     final me = FirebaseAuth.instance.currentUser?.uid;
     if (me == null) return;
+    final now = DateTime.now();
+    final readTime =
+        minReadAt != null && minReadAt.isAfter(now) ? minReadAt : now;
     await _db.save(
       'chats',
       dmChatId(me, peerUid),
       {
-        'readAt': {me: DateTime.now().toIso8601String()},
+        'readAt': {me: readTime.toIso8601String()},
       },
       merge: true,
     );
