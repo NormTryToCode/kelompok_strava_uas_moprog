@@ -7,8 +7,14 @@ import 'package:kelompok_strava_uas_moprog/features/search/models/person.dart';
 class PersonTile extends StatelessWidget {
   final Person person;
   final Widget trailing;
+  final VoidCallback? onTap;
 
-  const PersonTile({super.key, required this.person, required this.trailing});
+  const PersonTile({
+    super.key,
+    required this.person,
+    required this.trailing,
+    this.onTap,
+  });
 
   Widget _initialsAvatar() {
     return CircleAvatar(
@@ -66,41 +72,47 @@ class PersonTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      child: Row(
-        children: [
-          _buildAvatar(),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  person.name,
-                  style: const TextStyle(
-                    color: Styles.textPrimary,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Row(
+          children: [
+            _buildAvatar(),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    person.name,
+                    style: const TextStyle(
+                      color: Styles.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
-                Text(
-                  person.location,
-                  style: const TextStyle(
-                    color: Styles.textSecondary,
-                    fontSize: 15,
+                  Text(
+                    person.location,
+                    style: const TextStyle(
+                      color: Styles.textSecondary,
+                      fontSize: 15,
+                    ),
                   ),
-                ),
-                Text(
-                  person.tag,
-                  style: const TextStyle(color: Styles.textMuted, fontSize: 13),
-                ),
-              ],
+                  Text(
+                    person.tag,
+                    style: const TextStyle(
+                      color: Styles.textMuted,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 12),
-          trailing,
-        ],
+            const SizedBox(width: 12),
+            trailing,
+          ],
+        ),
       ),
     );
   }

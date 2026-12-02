@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/notifications/notification_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/relationship/pages/conversation_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/search/models/person.dart';
 import 'package:kelompok_strava_uas_moprog/features/search/search_people_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/search/widgets/follow_button.dart';
@@ -12,6 +13,17 @@ class SuggestedTab extends ConsumerWidget {
   final List<Person>? people;
 
   const SuggestedTab({super.key, this.people});
+
+  void _openChat(BuildContext context, Person person) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ConversationPage(
+          peerUid: person.id,
+          peerName: person.name,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -37,6 +49,7 @@ class SuggestedTab extends ConsumerWidget {
                     final isFollowing = following.contains(person.id);
                     return PersonTile(
                       person: person,
+                      onTap: () => _openChat(context, person),
                       trailing: FollowButton(
                         isFollowing: isFollowing,
                         onPressed: () {
