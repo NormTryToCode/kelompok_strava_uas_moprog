@@ -1,5 +1,9 @@
 package com.example.kelompok_strava_uas_moprog
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.ContentValues
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
@@ -7,6 +11,8 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -16,6 +22,7 @@ import java.io.File
 
 class MainActivity : FlutterActivity() {
     private val shareChannel = "kelompok_strava_uas_moprog/club_share"
+    private val activityShareChannel = "kelompok_strava_uas_moprog/activity_share"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -33,6 +40,33 @@ class MainActivity : FlutterActivity() {
                             false
                         } else {
                             launchDirectShare(text, imagePath, packageName, activityName)
+                        }
+                        result.success(ok)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, activityShareChannel)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "copyImageToClipboard" -> {
+                        val imagePath = call.argument<String>("imagePath") ?: ""
+                        result.success(copyImageToClipboard(imagePath))
+                    }
+                    "saveImageToGallery" -> {
+                        val imagePath = call.argument<String>("imagePath") ?: ""
+                        val fileName = call.argument<String>("fileName") ?: "stride_activity.png"
+                        result.success(saveImageToGallery(imagePath, fileName))
+                    }
+                    "shareImageToPackage" -> {
+                        val imagePath = call.argument<String>("imagePath")
+                        val text = call.argument<String>("text") ?: ""
+                        val packageName = call.argument<String>("packageName")
+                        val ok = if (packageName.isNullOrEmpty() || imagePath.isNullOrEmpty()) {
+                            false
+                        } else {
+                            launchDirectShare(text, imagePath, packageName, null)
                         }
                         result.success(ok)
                     }
@@ -125,6 +159,62 @@ class MainActivity : FlutterActivity() {
             true
         } catch (_: Exception) {
             false
+        }
+    }
+
+    private fun copyImageToClipboard(imagePath: String): Boolean {
+        return try {
+            val file = File(imagePath).takeIf { it.exists() } ?: return false
+            val uri = FileProvider.getUriForFile(
+                this,
+                "${applicationContext.packageName}.club_share_provider",
+                file
+            )
+            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                ?: return false
+            val clip = ClipData.newUri(contentResolver, "Stride Activity Template", uri)
+            clipboard.setPrimaryClip(clip)
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun saveImageToGallery(imagePath: String, fileName: String): String? {
+        return try {
+            val source = File(imagePath).takeIf { it.exists() } ?: return null
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val values = ContentValues().apply {
+                    put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
+                    put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                    put(
+                        MediaStore.Images.Media.RELATIVE_PATH,
+                        "${Environment.DIRECTORY_PICTURES}/Stride"
+                    )
+                    put(MediaStore.Images.Media.IS_PENDING, 1)
+                }
+                val uri = contentResolver.insert(
+                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                    values
+                ) ?: return null
+
+                contentResolver.openOutputStream(uri)?.use { out ->
+                    source.inputStream().use { input -> input.copyTo(out) }
+                } ?: return null
+
+                values.clear()
+                values.put(MediaStore.Images.Media.IS_PENDING, 0)
+                contentResolver.update(uri, values, null, null)
+                uri.toString()
+            } else {
+                val dir = getExternalFilesDir(Environment.DIRECTORY_PICTURES) ?: filesDir
+                if (!dir.exists()) dir.mkdirs()
+                val dest = File(dir, fileName)
+                source.copyTo(dest, overwrite = true)
+                dest.absolutePath
+            }
+        } catch (_: Exception) {
+            null
         }
     }
 }
