@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/features/activity/activity_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/activity/models/manual_activity.dart';
 import 'package:kelompok_strava_uas_moprog/features/home/providers/weekly_activity_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/profile/edit_profile/providers/athlete_profile_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/models/activity_streak_calculator.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/recorded_activity_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/repositories/record_repository.dart';
 
@@ -52,37 +54,64 @@ class RecordedActivitiesNotifier extends Notifier<List<RecordedActivityModel>> {
     }
   }
 
-  Future<void> saveActivity(RecordedActivityModel activity) async {
-    final next = [activity, ...state.where((e) => e.id != activity.id)];
+  Future<RecordedActivityModel> saveActivity(
+    RecordedActivityModel activity,
+  ) async {
+    var profileWeeklyStreak = 0;
+    var profileDailyStreak = 0;
+    try {
+      final profileNotifier = ref.read(athleteProfileProvider.notifier);
+      await profileNotifier.recordDailyStreak(date: activity.startedAt);
+      final profile = ref.read(athleteProfileProvider);
+      profileWeeklyStreak = profile.effectiveWeeklyStreak();
+      profileDailyStreak = profile.effectiveStreak();
+    } catch (_) {}
+
+    final candidateNext = [activity, ...state.where((e) => e.id != activity.id)];
+    final streakSummary = ActivityStreakCalculator.compute(
+      activities: candidateNext,
+      profileWeeklyStreak: profileWeeklyStreak,
+      profileDailyStreak: profileDailyStreak,
+    );
+    final effectiveWeeks = streakSummary.weeklyStreak > 0
+        ? streakSummary.weeklyStreak
+        : activity.streakWeeks;
+    final persisted = activity.streakWeeks == effectiveWeeks
+        ? activity
+        : activity.copyWith(streakWeeks: effectiveWeeks);
+
+    final next = [persisted, ...state.where((e) => e.id != persisted.id)];
     state = List.unmodifiable(next);
-    await _store.save(activity);
+    await _store.save(persisted);
 
     try {
       final type = ActivityType.values.firstWhere(
-        (t) => t.label.toLowerCase() == activity.sportName.toLowerCase(),
+        (t) => t.label.toLowerCase() == persisted.sportName.toLowerCase(),
         orElse: () => ActivityType.workout,
       );
       await ref.read(activityProvider.notifier).add(
             ManualActivity(
-              id: activity.id,
-              title: activity.effectiveTitle,
+              id: persisted.id,
+              title: persisted.effectiveTitle,
               type: type,
-              date: activity.startedAt,
-              duration: activity.movingTime,
-              distanceKm: activity.distanceKm,
-              notes: activity.description,
+              date: persisted.startedAt,
+              duration: persisted.movingTime,
+              distanceKm: persisted.distanceKm,
+              notes: persisted.description,
             ),
           );
     } catch (_) {}
 
     try {
       await ref.read(weeklyActivityProvider.notifier).addRecordedActivity(
-            distanceKm: activity.distanceKm,
-            calories: activity.calories,
-            steps: (activity.distanceKm * 1300).round(),
-            date: activity.startedAt,
+            distanceKm: persisted.distanceKm,
+            calories: persisted.calories,
+            steps: (persisted.distanceKm * 1300).round(),
+            date: persisted.startedAt,
           );
     } catch (_) {}
+
+    return persisted;
   }
 
   Future<void> updateActivity(RecordedActivityModel activity) async {
@@ -133,3 +162,26 @@ final recordedActivitiesProvider =
     NotifierProvider<RecordedActivitiesNotifier, List<RecordedActivityModel>>(
       RecordedActivitiesNotifier.new,
     );
+
+final recordProfileStreakProvider =
+    Provider<({int weeklyStreak, int dailyStreak})>((ref) {
+  try {
+    final profile = ref.watch(athleteProfileProvider);
+    return (
+      weeklyStreak: profile.effectiveWeeklyStreak(),
+      dailyStreak: profile.effectiveStreak(),
+    );
+  } catch (_) {
+    return (weeklyStreak: 0, dailyStreak: 0);
+  }
+});
+
+final recordStreakProvider = Provider<ActivityStreakSummary>((ref) {
+  final activities = ref.watch(recordedActivitiesProvider);
+  final profileStreak = ref.watch(recordProfileStreakProvider);
+  return ActivityStreakCalculator.compute(
+    activities: activities,
+    profileWeeklyStreak: profileStreak.weeklyStreak,
+    profileDailyStreak: profileStreak.dailyStreak,
+  );
+});
