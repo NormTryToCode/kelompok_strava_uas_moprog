@@ -27,7 +27,7 @@ class PrefsSettingsStore implements SettingsStore {
   SharedPreferencesAsync? _cache;
 
   PrefsSettingsStore({String Function()? userId})
-    : _userId = userId ?? resolveStorageUserId;
+      : _userId = userId ?? resolveStorageUserId;
 
   SharedPreferencesAsync get _prefs => _cache ??= SharedPreferencesAsync();
 
@@ -55,8 +55,8 @@ class FirestoreSettingsStore implements SettingsStore {
   static const String docId = defaultStorageUserId;
 
   final SettingsStore _fallback;
-  final SettingsReadAll? _readAll;
-  final SettingsSaveDoc? _saveDoc;
+  final SettingsReadAll? readAll;
+  final SettingsSaveDoc? saveDoc;
   final String Function() _userId;
   final Map<String, Object> _remoteCache = {};
   String? _fetchedUid;
@@ -64,13 +64,11 @@ class FirestoreSettingsStore implements SettingsStore {
 
   FirestoreSettingsStore({
     SettingsStore? fallback,
-    SettingsReadAll? readAll,
-    SettingsSaveDoc? saveDoc,
+    this.readAll,
+    this.saveDoc,
     String Function()? userId,
-  }) : _userId = userId ?? resolveStorageUserId,
-       _fallback = fallback ?? PrefsSettingsStore(userId: userId),
-       _readAll = readAll,
-       _saveDoc = saveDoc;
+  })  : _userId = userId ?? resolveStorageUserId,
+        _fallback = fallback ?? PrefsSettingsStore(userId: userId);
 
   Future<void> _ensureFetched() async {
     final activeDocId = _userId();
@@ -79,7 +77,7 @@ class FirestoreSettingsStore implements SettingsStore {
     _remoteCache.clear();
     _remoteSucceeded = false;
     try {
-      final reader = _readAll ?? DatabaseService.instance.getAll;
+      final reader = readAll ?? DatabaseService.instance.getAll;
       final docs = await reader(collectionName);
       for (final doc in docs) {
         if (doc['id'] == activeDocId) {
@@ -99,7 +97,7 @@ class FirestoreSettingsStore implements SettingsStore {
 
   Future<void> _syncRemote() async {
     try {
-      final writer = _saveDoc ?? DatabaseService.instance.save;
+      final writer = saveDoc ?? DatabaseService.instance.save;
       await writer(
         collectionName,
         _userId(),

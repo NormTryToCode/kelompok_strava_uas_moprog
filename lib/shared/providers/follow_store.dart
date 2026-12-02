@@ -23,7 +23,7 @@ class PrefsFollowStore implements FollowStore {
   SharedPreferencesAsync? _cache;
 
   PrefsFollowStore({String Function()? userId})
-    : _userId = userId ?? resolveStorageUserId;
+      : _userId = userId ?? resolveStorageUserId;
 
   SharedPreferencesAsync get _prefs => _cache ??= SharedPreferencesAsync();
 
@@ -45,25 +45,23 @@ class FirestoreFollowStore implements FollowStore {
   static const String collectionName = 'user_following';
 
   final FollowStore _fallback;
-  final FollowReadAll? _readAll;
-  final FollowSaveDoc? _saveDoc;
+  final FollowReadAll? readAll;
+  final FollowSaveDoc? saveDoc;
   final String Function() _userId;
 
   FirestoreFollowStore({
     FollowStore? fallback,
-    FollowReadAll? readAll,
-    FollowSaveDoc? saveDoc,
+    this.readAll,
+    this.saveDoc,
     String Function()? userId,
-  }) : _userId = userId ?? resolveStorageUserId,
-       _fallback = fallback ?? PrefsFollowStore(userId: userId),
-       _readAll = readAll,
-       _saveDoc = saveDoc;
+  })  : _userId = userId ?? resolveStorageUserId,
+        _fallback = fallback ?? PrefsFollowStore(userId: userId);
 
   @override
   Future<Set<String>> read() async {
     final docId = _userId();
     try {
-      final reader = _readAll ?? DatabaseService.instance.getAll;
+      final reader = readAll ?? DatabaseService.instance.getAll;
       final docs = await reader(collectionName);
       for (final doc in docs) {
         if (doc['id'] == docId && doc['ids'] is List) {
@@ -86,7 +84,7 @@ class FirestoreFollowStore implements FollowStore {
       await _fallback.write(ids);
     } catch (_) {}
     try {
-      final writer = _saveDoc ?? DatabaseService.instance.save;
+      final writer = saveDoc ?? DatabaseService.instance.save;
       await writer(collectionName, _userId(), {
         'ids': ids.toList(growable: false),
         'updatedAt': DateTime.now().toIso8601String(),
