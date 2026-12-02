@@ -103,47 +103,43 @@ class _FriendsPageState extends ConsumerState<FriendsPage> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _hasError
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text(
-                        'Failed to load friends list',
-                        style: TextStyle(color: Colors.white70),
-                      ),
-                      const SizedBox(height: 8),
-                      TextButton(
-                        onPressed: _load,
-                        child: const Text('Try again'),
-                      ),
-                    ],
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Failed to load friends list',
+                    style: TextStyle(color: Colors.white70),
                   ),
-                )
-              : friends.isEmpty
-                  ? const Center(
-                      child: Text(
-                        'Not following anyone yet',
-                        style: TextStyle(color: Colors.white70),
-                      ),
-                    )
-                  : ListView.builder(
-                      itemCount: friends.length,
-                      itemBuilder: (context, i) => FriendCard(
-                        friend: friends[i],
-                        onRemove: () => ref
-                            .read(followProvider.notifier)
-                            .toggle(friends[i].id),
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => ConversationPage(
-                              peerUid: friends[i].id,
-                              peerName: friends[i].name,
-                            ),
-                          ),
-                        ),
-                      ),
+                  const SizedBox(height: 8),
+                  TextButton(onPressed: _load, child: const Text('Try again')),
+                ],
+              ),
+            )
+          : friends.isEmpty
+          ? const Center(
+              child: Text(
+                'Not following anyone yet',
+                style: TextStyle(color: Colors.white70),
+              ),
+            )
+          : ListView.builder(
+              itemCount: friends.length,
+              itemBuilder: (context, i) => FriendCard(
+                friend: friends[i],
+                onRemove: () =>
+                    ref.read(followProvider.notifier).toggle(friends[i].id),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ConversationPage(
+                      peerUid: friends[i].id,
+                      peerName: friends[i].name,
                     ),
+                  ),
+                ),
+              ),
+            ),
     );
   }
 }

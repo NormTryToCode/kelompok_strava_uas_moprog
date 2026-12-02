@@ -17,10 +17,8 @@ class SuggestedTab extends ConsumerWidget {
   void _openChat(BuildContext context, Person person) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => ConversationPage(
-          peerUid: person.id,
-          peerName: person.name,
-        ),
+        builder: (_) =>
+            ConversationPage(peerUid: person.id, peerName: person.name),
       ),
     );
   }

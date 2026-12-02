@@ -71,7 +71,10 @@ class RecordedActivitiesNotifier extends Notifier<List<RecordedActivityModel>> {
       profileDailyStreak = profile.effectiveStreak();
     } catch (_) {}
 
-    final candidateNext = [activity, ...state.where((e) => e.id != activity.id)];
+    final candidateNext = [
+      activity,
+      ...state.where((e) => e.id != activity.id),
+    ];
     final streakSummary = ActivityStreakCalculator.compute(
       activities: candidateNext,
       profileWeeklyStreak: profileWeeklyStreak,
@@ -100,7 +103,9 @@ class RecordedActivitiesNotifier extends Notifier<List<RecordedActivityModel>> {
         (t) => t.label.toLowerCase() == persisted.sportName.toLowerCase(),
         orElse: () => ActivityType.workout,
       );
-      await ref.read(activityProvider.notifier).add(
+      await ref
+          .read(activityProvider.notifier)
+          .add(
             ManualActivity(
               id: persisted.id,
               title: persisted.effectiveTitle,
@@ -114,7 +119,9 @@ class RecordedActivitiesNotifier extends Notifier<List<RecordedActivityModel>> {
     } catch (_) {}
 
     try {
-      await ref.read(weeklyActivityProvider.notifier).addRecordedActivity(
+      await ref
+          .read(weeklyActivityProvider.notifier)
+          .addRecordedActivity(
             distanceKm: persisted.distanceKm,
             calories: persisted.calories,
             steps: (persisted.distanceKm * 1300).round(),
@@ -139,7 +146,9 @@ class RecordedActivitiesNotifier extends Notifier<List<RecordedActivityModel>> {
                   : (lowerSport.contains('run') || lowerSport.contains('walk'))
                   ? 'Running'
                   : 'Workout');
-        await ref.read(feedPostsProvider.notifier).create(
+        await ref
+            .read(feedPostsProvider.notifier)
+            .create(
               FeedPost(
                 id: 'rec_${persisted.id}',
                 authorId: resolveStorageUserId(),
@@ -238,16 +247,16 @@ final recordedActivitiesProvider =
 
 final recordProfileStreakProvider =
     Provider<({int weeklyStreak, int dailyStreak})>((ref) {
-  try {
-    final profile = ref.watch(athleteProfileProvider);
-    return (
-      weeklyStreak: profile.effectiveWeeklyStreak(),
-      dailyStreak: profile.effectiveStreak(),
-    );
-  } catch (_) {
-    return (weeklyStreak: 0, dailyStreak: 0);
-  }
-});
+      try {
+        final profile = ref.watch(athleteProfileProvider);
+        return (
+          weeklyStreak: profile.effectiveWeeklyStreak(),
+          dailyStreak: profile.effectiveStreak(),
+        );
+      } catch (_) {
+        return (weeklyStreak: 0, dailyStreak: 0);
+      }
+    });
 
 final recordStreakProvider = Provider<ActivityStreakSummary>((ref) {
   final activities = ref.watch(recordedActivitiesProvider);

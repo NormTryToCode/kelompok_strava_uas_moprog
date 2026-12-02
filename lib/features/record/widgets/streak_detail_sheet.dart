@@ -10,10 +10,7 @@ Future<void> showActivityStreakSheet({
   required ActivityStreakSummary summary,
   int? activityStreakWeeks,
 }) {
-  final displayWeeks = math.max(
-    summary.weeklyStreak,
-    activityStreakWeeks ?? 0,
-  );
+  final displayWeeks = math.max(summary.weeklyStreak, activityStreakWeeks ?? 0);
   return showModalBottomSheet<void>(
     context: context,
     backgroundColor: Styles.surface,
@@ -139,7 +136,9 @@ class _StreakDetailSheetBody extends StatelessWidget {
                               ),
                             ),
                             child: Icon(
-                              active ? Icons.check_rounded : Icons.remove_rounded,
+                              active
+                                  ? Icons.check_rounded
+                                  : Icons.remove_rounded,
                               size: 18,
                               color: active
                                   ? Styles.textPrimary
@@ -197,10 +196,7 @@ class _StreakDetailSheetBody extends StatelessWidget {
 }
 
 class _StreakMetricTile extends StatelessWidget {
-  const _StreakMetricTile({
-    required this.label,
-    required this.value,
-  });
+  const _StreakMetricTile({required this.label, required this.value});
 
   final String label;
   final String value;

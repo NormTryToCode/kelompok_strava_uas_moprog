@@ -29,10 +29,8 @@ class RecordStreakBanner extends ConsumerWidget {
         child: InkWell(
           key: const Key('record_streak_banner'),
           borderRadius: BorderRadius.circular(Radii.field),
-          onTap: () => showActivityStreakSheet(
-            context: context,
-            summary: summary,
-          ),
+          onTap: () =>
+              showActivityStreakSheet(context: context, summary: summary),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
@@ -41,10 +39,11 @@ class RecordStreakBanner extends ConsumerWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: (summary.hasStreak
-                            ? Styles.warning
-                            : Styles.surfaceElevated)
-                        .withValues(alpha: summary.hasStreak ? 0.16 : 1.0),
+                    color:
+                        (summary.hasStreak
+                                ? Styles.warning
+                                : Styles.surfaceElevated)
+                            .withValues(alpha: summary.hasStreak ? 0.16 : 1.0),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(

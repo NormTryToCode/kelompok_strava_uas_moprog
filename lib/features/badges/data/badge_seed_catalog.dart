@@ -26,7 +26,8 @@ const List<BadgeDefinition> defaultBadgeCatalog = [
   BadgeDefinition(
     id: 'master_runner',
     title: 'Master Runner',
-    description: 'Reach a total distance of 100 km and maintain a 7-day streak.',
+    description:
+        'Reach a total distance of 100 km and maintain a 7-day streak.',
     imageAsset: 'asset/images/master_runner.png',
     category: 'runner',
     tier: 'Vanguard',
@@ -38,8 +39,7 @@ const List<BadgeDefinition> defaultBadgeCatalog = [
   BadgeDefinition(
     id: 'grand_master_runner',
     title: 'Grand Master Runner',
-    description:
-        'Log 250 km total running distance with an average pace under 5\'30" /km.',
+    description: 'Log 250 km total running distance with an average pace under 5\'30" /km.',
     imageAsset: 'asset/images/grand_master_runner.png',
     category: 'runner',
     tier: 'Titan',
@@ -64,8 +64,7 @@ const List<BadgeDefinition> defaultBadgeCatalog = [
   BadgeDefinition(
     id: 'm1',
     title: 'First Spark',
-    description:
-        'Completed your inaugural tracked session and ignited your Stride journey.',
+    description: 'Completed your inaugural tracked session and ignited your Stride journey.',
     imageAsset: '',
     category: 'milestone',
     tier: 'Initiate',
@@ -103,8 +102,7 @@ const List<BadgeDefinition> defaultBadgeCatalog = [
   BadgeDefinition(
     id: 'm10',
     title: 'Double Digits',
-    description:
-        'Entered double-digit territory with 10 workouts etched in your journal.',
+    description: 'Entered double-digit territory with 10 workouts etched in your journal.',
     imageAsset: '',
     category: 'milestone',
     tier: 'Initiate',
@@ -129,8 +127,7 @@ const List<BadgeDefinition> defaultBadgeCatalog = [
   BadgeDefinition(
     id: 'm30',
     title: '30-Session Flow',
-    description:
-        'Mastered a full monthly rhythm with 30 completed workouts.',
+    description: 'Mastered a full monthly rhythm with 30 completed workouts.',
     imageAsset: '',
     category: 'milestone',
     tier: 'Momentum',
@@ -179,7 +176,8 @@ const List<BadgeDefinition> defaultBadgeCatalog = [
   BadgeDefinition(
     id: 'm100',
     title: 'Centurion Crest',
-    description: 'Joined the Centurion ranks by completing 100 tracked sessions.',
+    description:
+        'Joined the Centurion ranks by completing 100 tracked sessions.',
     imageAsset: '',
     category: 'milestone',
     tier: 'Vanguard',

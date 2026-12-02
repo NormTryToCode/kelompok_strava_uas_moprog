@@ -71,7 +71,9 @@ class _ActivityListPageState extends ConsumerState<ActivityListPage> {
   }
 
   void _openEditActivity(ManualActivity activity) {
-    final recorded = ref.read(recordedActivitiesProvider.notifier).byId(activity.id);
+    final recorded = ref
+        .read(recordedActivitiesProvider.notifier)
+        .byId(activity.id);
     if (recorded != null) {
       Navigator.of(context).push(
         MaterialPageRoute<void>(

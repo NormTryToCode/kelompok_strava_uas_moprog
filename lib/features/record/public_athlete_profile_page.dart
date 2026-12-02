@@ -120,7 +120,9 @@ class _PublicAthleteProfilePageState
                             Text(
                               isSelf
                                   ? 'Your Public View'
-                                  : (isFollowing ? 'Following' : 'Stride Athlete'),
+                                  : (isFollowing
+                                        ? 'Following'
+                                        : 'Stride Athlete'),
                               style: const TextStyle(
                                 color: Styles.textSecondary,
                                 fontSize: 12.5,
@@ -312,10 +314,7 @@ class _PublicActivityCard extends StatelessWidget {
   final RecordedActivityModel activity;
   final VoidCallback onTap;
 
-  const _PublicActivityCard({
-    required this.activity,
-    required this.onTap,
-  });
+  const _PublicActivityCard({required this.activity, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

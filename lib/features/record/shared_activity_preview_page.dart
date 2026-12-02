@@ -240,7 +240,9 @@ class _SharedActivityPreviewPageState extends State<SharedActivityPreviewPage> {
                             onPressed: _openInBrowser,
                             style: OutlinedButton.styleFrom(
                               foregroundColor: Styles.textPrimary,
-                              side: const BorderSide(color: Styles.borderStrong),
+                              side: const BorderSide(
+                                color: Styles.borderStrong,
+                              ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(
                                   Radii.button,

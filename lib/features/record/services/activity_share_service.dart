@@ -126,10 +126,7 @@ class ActivityShareService {
     try {
       final savedUri = await _channel.invokeMethod<String>(
         'saveImageToGallery',
-        {
-          'imagePath': filePath,
-          'fileName': fileName,
-        },
+        {'imagePath': filePath, 'fileName': fileName},
       );
       if (savedUri != null && savedUri.isNotEmpty) {
         return savedUri;

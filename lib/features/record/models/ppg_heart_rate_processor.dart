@@ -1,11 +1,7 @@
 import 'dart:math' as math;
 
 /// Signal quality state during optical camera PPG pulse measurement.
-enum PpgSignalQuality {
-  waitingForFinger,
-  calibrating,
-  good,
-}
+enum PpgSignalQuality { waitingForFinger, calibrating, good }
 
 /// Snapshot emitted by [PpgHeartRateProcessor] for each processed camera frame.
 class PpgReading {
@@ -57,9 +53,8 @@ class PpgHeartRateProcessor {
     required double vMean,
   }) {
     final r = (yMean + 1.402 * (vMean - 128.0)).clamp(0.0, 255.0);
-    final g =
-        (yMean - 0.344136 * (uMean - 128.0) - 0.714136 * (vMean - 128.0))
-            .clamp(0.0, 255.0);
+    final g = (yMean - 0.344136 * (uMean - 128.0) - 0.714136 * (vMean - 128.0))
+        .clamp(0.0, 255.0);
     final fingerDetected = yMean >= 40.0 && vMean >= 142.0 && r > g * 1.2;
     return (redMean: r, fingerDetected: fingerDetected);
   }

@@ -257,9 +257,9 @@ class _ActivityReviewPageState extends ConsumerState<ActivityReviewPage> {
           (activity.distanceKm * ratio).toStringAsFixed(2),
         ),
       );
-      await ref.read(recordedActivitiesProvider.notifier).updateActivity(
-            updated,
-          );
+      await ref
+          .read(recordedActivitiesProvider.notifier)
+          .updateActivity(updated);
       _fitRoute(updated);
       _showMessage('Activity route cropped.');
     }
@@ -342,10 +342,7 @@ class _ActivityReviewPageState extends ConsumerState<ActivityReviewPage> {
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text(
-              'Delete',
-              style: TextStyle(color: Styles.danger),
-            ),
+            child: const Text('Delete', style: TextStyle(color: Styles.danger)),
           ),
         ],
       ),
@@ -449,90 +446,94 @@ class _ActivityReviewPageState extends ConsumerState<ActivityReviewPage> {
                             (activity.userId.isNotEmpty &&
                                 activity.userId != resolveStorageUserId())))
                           Container(
-                          decoration: BoxDecoration(
-                            color: Styles.canvas.withValues(alpha: 0.85),
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Styles.border),
-                          ),
-                          child: PopupMenuButton<_ReviewMenuAction>(
-                            icon: const Icon(
-                              Icons.more_vert,
-                              color: Styles.textPrimary,
+                            decoration: BoxDecoration(
+                              color: Styles.canvas.withValues(alpha: 0.85),
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Styles.border),
                             ),
-                            color: Styles.surfaceElevated,
-                            onSelected: (action) {
-                              switch (action) {
-                                case _ReviewMenuAction.addMedia:
-                                  _handleAddMedia(activity);
-                                case _ReviewMenuAction.editActivity:
-                                  _openEditActivity(activity);
-                                case _ReviewMenuAction.cropActivity:
-                                  _openCropSheet(activity);
-                                case _ReviewMenuAction.editMapVisibility:
-                                  _openMapVisibilitySheet(activity);
-                                case _ReviewMenuAction.saveRoute:
-                                  _toggleSaveRoute(activity);
-                                case _ReviewMenuAction.refresh:
-                                  _showMessage('Activity refreshed.');
-                                case _ReviewMenuAction.deleteActivity:
-                                  _confirmDelete(activity);
-                              }
-                            },
-                            itemBuilder: (_) => [
-                              const PopupMenuItem(
-                                value: _ReviewMenuAction.addMedia,
-                                child: Text(
-                                  'Add Media',
-                                  style: TextStyle(color: Styles.textPrimary),
-                                ),
+                            child: PopupMenuButton<_ReviewMenuAction>(
+                              icon: const Icon(
+                                Icons.more_vert,
+                                color: Styles.textPrimary,
                               ),
-                              const PopupMenuItem(
-                                value: _ReviewMenuAction.editActivity,
-                                child: Text(
-                                  'Edit Activity',
-                                  style: TextStyle(color: Styles.textPrimary),
-                                ),
-                              ),
-                              const PopupMenuItem(
-                                value: _ReviewMenuAction.cropActivity,
-                                child: Text(
-                                  'Crop Activity',
-                                  style: TextStyle(color: Styles.textPrimary),
-                                ),
-                              ),
-                              if (!isStrength) ...[
+                              color: Styles.surfaceElevated,
+                              onSelected: (action) {
+                                switch (action) {
+                                  case _ReviewMenuAction.addMedia:
+                                    _handleAddMedia(activity);
+                                  case _ReviewMenuAction.editActivity:
+                                    _openEditActivity(activity);
+                                  case _ReviewMenuAction.cropActivity:
+                                    _openCropSheet(activity);
+                                  case _ReviewMenuAction.editMapVisibility:
+                                    _openMapVisibilitySheet(activity);
+                                  case _ReviewMenuAction.saveRoute:
+                                    _toggleSaveRoute(activity);
+                                  case _ReviewMenuAction.refresh:
+                                    _showMessage('Activity refreshed.');
+                                  case _ReviewMenuAction.deleteActivity:
+                                    _confirmDelete(activity);
+                                }
+                              },
+                              itemBuilder: (_) => [
                                 const PopupMenuItem(
-                                  value: _ReviewMenuAction.editMapVisibility,
+                                  value: _ReviewMenuAction.addMedia,
                                   child: Text(
-                                    'Edit Map Visibility',
+                                    'Add Media',
                                     style: TextStyle(color: Styles.textPrimary),
                                   ),
                                 ),
                                 const PopupMenuItem(
-                                  value: _ReviewMenuAction.saveRoute,
+                                  value: _ReviewMenuAction.editActivity,
                                   child: Text(
-                                    'Save Route',
+                                    'Edit Activity',
                                     style: TextStyle(color: Styles.textPrimary),
+                                  ),
+                                ),
+                                const PopupMenuItem(
+                                  value: _ReviewMenuAction.cropActivity,
+                                  child: Text(
+                                    'Crop Activity',
+                                    style: TextStyle(color: Styles.textPrimary),
+                                  ),
+                                ),
+                                if (!isStrength) ...[
+                                  const PopupMenuItem(
+                                    value: _ReviewMenuAction.editMapVisibility,
+                                    child: Text(
+                                      'Edit Map Visibility',
+                                      style: TextStyle(
+                                        color: Styles.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                  const PopupMenuItem(
+                                    value: _ReviewMenuAction.saveRoute,
+                                    child: Text(
+                                      'Save Route',
+                                      style: TextStyle(
+                                        color: Styles.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                                const PopupMenuItem(
+                                  value: _ReviewMenuAction.refresh,
+                                  child: Text(
+                                    'Refresh',
+                                    style: TextStyle(color: Styles.textPrimary),
+                                  ),
+                                ),
+                                const PopupMenuItem(
+                                  value: _ReviewMenuAction.deleteActivity,
+                                  child: Text(
+                                    'Delete Activity',
+                                    style: TextStyle(color: Styles.danger),
                                   ),
                                 ),
                               ],
-                              const PopupMenuItem(
-                                value: _ReviewMenuAction.refresh,
-                                child: Text(
-                                  'Refresh',
-                                  style: TextStyle(color: Styles.textPrimary),
-                                ),
-                              ),
-                              const PopupMenuItem(
-                                value: _ReviewMenuAction.deleteActivity,
-                                child: Text(
-                                  'Delete Activity',
-                                  style: TextStyle(color: Styles.danger),
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
                       ],
                     ),
                   ],

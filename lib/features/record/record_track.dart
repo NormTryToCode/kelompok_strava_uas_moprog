@@ -387,10 +387,8 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
 
     final result = await Navigator.of(context).push<SaveActivityBackResult>(
       MaterialPageRoute<SaveActivityBackResult>(
-        builder: (_) => SaveActivityPage(
-          draft: draft,
-          mapOverride: widget.mapOverride,
-        ),
+        builder: (_) =>
+            SaveActivityPage(draft: draft, mapOverride: widget.mapOverride),
       ),
     );
 
@@ -643,8 +641,8 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
         _trackerSettings.splitIntervalKm <= 0) {
       return;
     }
-    final nextSplitIndex =
-        (_distanceKm / _trackerSettings.splitIntervalKm).floor();
+    final nextSplitIndex = (_distanceKm / _trackerSettings.splitIntervalKm)
+        .floor();
     if (nextSplitIndex > _lastAnnouncedSplitIndex && nextSplitIndex > 0) {
       _lastAnnouncedSplitIndex = nextSplitIndex;
       final splitKm = nextSplitIndex * _trackerSettings.splitIntervalKm;
@@ -777,25 +775,27 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
     } catch (_) {}
 
     try {
-      _positionSub = Geolocator.getPositionStream(
-        locationSettings: LocationSettings(
-          accuracy: desiredAccuracy,
-          distanceFilter:
-              _trackerSettings.gpsAccuracyMode == GpsAccuracyMode.highAccuracy
-              ? 2
-              : 8,
-        ),
-      ).listen(
-        (pos) {
-          if (!mounted) return;
-          _handlePositionUpdate(pos);
-        },
-        onError: (e) {
-          _positionSub?.cancel();
-          _positionSub = null;
-          _showMessage('Gagal ambil lokasi: $e');
-        },
-      );
+      _positionSub =
+          Geolocator.getPositionStream(
+            locationSettings: LocationSettings(
+              accuracy: desiredAccuracy,
+              distanceFilter:
+                  _trackerSettings.gpsAccuracyMode ==
+                      GpsAccuracyMode.highAccuracy
+                  ? 2
+                  : 8,
+            ),
+          ).listen(
+            (pos) {
+              if (!mounted) return;
+              _handlePositionUpdate(pos);
+            },
+            onError: (e) {
+              _positionSub?.cancel();
+              _positionSub = null;
+              _showMessage('Gagal ambil lokasi: $e');
+            },
+          );
     } catch (_) {
       _positionSub = null;
     }
@@ -829,13 +829,8 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
         var deltaMeters = 0.0;
 
         if (prev != null && prevAt != null) {
-          deltaMeters = const Distance().as(
-            LengthUnit.Meter,
-            prev,
-            latLng,
-          );
-          final deltaSeconds =
-              now.difference(prevAt).inMilliseconds / 1000.0;
+          deltaMeters = const Distance().as(LengthUnit.Meter, prev, latLng);
+          final deltaSeconds = now.difference(prevAt).inMilliseconds / 1000.0;
 
           if (deltaMeters < GpsTrackingFilter.minMoveNoiseMeters &&
               pos.accuracy > 10.0) {
@@ -920,9 +915,7 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
 
   void _fitCameraToCurrentPath() {
     if (!_isMapReady || !_follow || !mounted) return;
-    final points = <LatLng>[
-      for (final p in _routePoints) LatLng(p.lat, p.lng),
-    ];
+    final points = <LatLng>[for (final p in _routePoints) LatLng(p.lat, p.lng)];
     if (points.isEmpty && _userPosition != null) {
       points.add(_userPosition!);
     }
@@ -1273,10 +1266,26 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
           tileBuilder: _mapLayerConfig.mapType.useDarkFilter
               ? (context, tileWidget, tile) => ColorFiltered(
                   colorFilter: const ColorFilter.matrix(<double>[
-                    -0.88, 0, 0, 0, 224,
-                    0, -0.88, 0, 0, 222,
-                    0, 0, -0.82, 0, 232,
-                    0, 0, 0, 1, 0,
+                    -0.88,
+                    0,
+                    0,
+                    0,
+                    224,
+                    0,
+                    -0.88,
+                    0,
+                    0,
+                    222,
+                    0,
+                    0,
+                    -0.82,
+                    0,
+                    232,
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
                   ]),
                   child: tileWidget,
                 )
@@ -1323,9 +1332,7 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
           PolylineLayer(
             polylines: [
               Polyline(
-                points: [
-                  for (final p in _routePoints) LatLng(p.lat, p.lng),
-                ],
+                points: [for (final p in _routePoints) LatLng(p.lat, p.lng)],
                 strokeWidth: 4.5,
                 color: Styles.primaryLight,
               ),
@@ -1588,7 +1595,8 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                         key: const Key('tracker_menu_navigation'),
                         icon: Icons.navigation_outlined,
                         title: 'Navigation',
-                        subtitle: _navigationTarget?.name ??
+                        subtitle:
+                            _navigationTarget?.name ??
                             (_isPickingDestination
                                 ? 'Tap map to route'
                                 : 'Off'),
@@ -2019,10 +2027,7 @@ class _TelemetryMetricCell extends StatelessWidget {
   final String label;
   final String value;
 
-  const _TelemetryMetricCell({
-    required this.label,
-    required this.value,
-  });
+  const _TelemetryMetricCell({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
@@ -2042,10 +2047,7 @@ class _TelemetryMetricCell extends StatelessWidget {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: Styles.textSecondary,
-            fontSize: 11,
-          ),
+          style: const TextStyle(color: Styles.textSecondary, fontSize: 11),
         ),
       ],
     );

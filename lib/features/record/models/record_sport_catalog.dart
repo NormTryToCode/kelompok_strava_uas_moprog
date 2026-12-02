@@ -23,10 +23,7 @@ class RecordSportCategory {
   final String title;
   final List<RecordSportItem> sports;
 
-  const RecordSportCategory({
-    required this.title,
-    required this.sports,
-  });
+  const RecordSportCategory({required this.title, required this.sports});
 }
 
 /// Catalog of sports for RecordTrackPage, reusing icons from [ClubSport.option].

@@ -91,16 +91,12 @@ class ChatRepository {
     final me = FirebaseAuth.instance.currentUser?.uid;
     if (me == null) return;
     final now = DateTime.now();
-    final readTime =
-        minReadAt != null && minReadAt.isAfter(now) ? minReadAt : now;
-    await _db.save(
-      'chats',
-      dmChatId(me, peerUid),
-      {
-        'readAt': {me: readTime.toIso8601String()},
-      },
-      merge: true,
-    );
+    final readTime = minReadAt != null && minReadAt.isAfter(now)
+        ? minReadAt
+        : now;
+    await _db.save('chats', dmChatId(me, peerUid), {
+      'readAt': {me: readTime.toIso8601String()},
+    }, merge: true);
   }
 
   Stream<int> watchUnreadCount() {
