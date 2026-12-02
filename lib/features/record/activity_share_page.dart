@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/models/activity_share_template.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/recorded_activity_model.dart';
-import 'package:kelompok_strava_uas_moprog/features/record/widgets/activity_analysis_charts.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/services/activity_share_service.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/widgets/activity_share_template_card.dart';
 
-/// Share template selector with Copy link, Save, Sticker Copy, and 3-column Share via sheet.
+/// Share template selector with real PNG export, image clipboard copy, gallery save, and social sharing.
 class ActivitySharePage extends StatefulWidget {
   final RecordedActivityModel activity;
+  final ActivityShareService? shareService;
 
   const ActivitySharePage({
     super.key,
     required this.activity,
+    this.shareService,
   });
 
   @override
@@ -20,7 +23,16 @@ class ActivitySharePage extends StatefulWidget {
 
 class _ActivitySharePageState extends State<ActivitySharePage> {
   final PageController _pageController = PageController(viewportFraction: 0.88);
+  late final ActivityShareService _shareService =
+      widget.shareService ?? ActivityShareService();
+  late final List<GlobalKey> _templateKeys = List.generate(
+    ActivityShareTemplateType.values.length,
+    (_) => GlobalKey(),
+  );
+
   int _selectedTemplate = 0;
+  ActivityShareOptions _options = const ActivityShareOptions();
+  bool _isExporting = false;
 
   @override
   void dispose() {
@@ -28,30 +40,109 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
     super.dispose();
   }
 
-  String get _shareSummaryText {
-    final a = widget.activity;
-    if (a.isStrengthActivity) {
-      final muscles = a.trainedMuscles.isEmpty
-          ? 'Full Body'
-          : a.trainedMuscles.join(', ');
-      return 'STRIDE • ${a.effectiveTitle}\n'
-          'Avg HR: ${a.avgHeartRateBpm > 0 ? '${a.avgHeartRateBpm} bpm' : '-- bpm'}\n'
-          'Max HR: ${a.maxHeartRateBpm > 0 ? '${a.maxHeartRateBpm} bpm' : '-- bpm'}\n'
-          'Muscles: $muscles\n'
-          'Calories: ${a.calories} kcal\n'
-          'Time: ${formatDurationClock(a.movingTime)}';
+  ActivityShareTemplateType get _currentTemplateType =>
+      ActivityShareTemplateType.values[_selectedTemplate];
+
+  String get _currentTemplateLabel =>
+      _currentTemplateType.labelFor(widget.activity.isStrengthActivity);
+
+  String get _shareSummaryText =>
+      ActivityShareFormatter.buildCaption(widget.activity);
+
+  Future<Uint8List?> _captureCurrentTemplatePng() async {
+    if (_isExporting) return null;
+    setState(() => _isExporting = true);
+    try {
+      return await _shareService.captureTemplatePng(
+        _templateKeys[_selectedTemplate],
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isExporting = false);
+      }
     }
-    return 'STRIDE • ${a.effectiveTitle}\n'
-        'Distance: ${a.distanceKm.toStringAsFixed(2)} km\n'
-        'Time moved: ${a.movingTime.inSeconds}s\n'
-        'Elv gain: ${a.elevationGainM.round()} m\n'
-        'Time: ${formatDurationClock(a.elapsedTime)}';
   }
 
-  Future<void> _copyToClipboard(String text, String feedback) async {
-    await Clipboard.setData(ClipboardData(text: text));
+  Future<void> _copyLink() async {
+    await Clipboard.setData(
+      ClipboardData(
+        text: 'https://stride.app/activities/${widget.activity.id}',
+      ),
+    );
     if (!mounted) return;
-    _showMessage(feedback);
+    _showMessage('Activity link copied.');
+  }
+
+  Future<void> _saveTemplateToGallery() async {
+    final pngBytes = await _captureCurrentTemplatePng();
+    if (!mounted) return;
+    if (pngBytes == null) {
+      _showMessage('Unable to render template image. Please try again.');
+      return;
+    }
+
+    final savedPath = await _shareService.saveTemplateToGallery(
+      pngBytes: pngBytes,
+      activityId: widget.activity.id,
+      variantSlug: _currentTemplateType.slug,
+    );
+    if (!mounted) return;
+
+    if (savedPath != null) {
+      _showMessage('Saved "$_currentTemplateLabel" template image to gallery.');
+    } else {
+      _showMessage('Could not save template image.');
+    }
+  }
+
+  Future<void> _copyTemplateSticker() async {
+    final pngBytes = await _captureCurrentTemplatePng();
+    if (!mounted) return;
+    if (pngBytes == null) {
+      _showMessage('Unable to render template image. Please try again.');
+      return;
+    }
+
+    final copiedImage = await _shareService.copyTemplateImageToClipboard(
+      pngBytes: pngBytes,
+      activityId: widget.activity.id,
+      variantSlug: _currentTemplateType.slug,
+    );
+    if (!mounted) return;
+
+    if (copiedImage) {
+      _showMessage('Template image copied to clipboard — ready to paste!');
+      return;
+    }
+
+    await Clipboard.setData(ClipboardData(text: _shareSummaryText));
+    if (!mounted) return;
+    _showMessage(
+      'Image clipboard unavailable on this platform; summary copied instead.',
+    );
+  }
+
+  Future<void> _shareToChannel(_ShareChannel channel) async {
+    final pngBytes = await _captureCurrentTemplatePng();
+    if (!mounted) return;
+    if (pngBytes == null) {
+      _showMessage('Unable to render template image. Please try again.');
+      return;
+    }
+
+    final caption = _options.includeCaption ? _shareSummaryText : '';
+    final ok = await _shareService.shareTemplateImage(
+      pngBytes: pngBytes,
+      activityId: widget.activity.id,
+      variantSlug: _currentTemplateType.slug,
+      caption: caption,
+      subject: widget.activity.effectiveTitle,
+      androidPackageName: channel.androidPackageName,
+    );
+    if (!mounted) return;
+    if (!ok) {
+      _showMessage('Could not open share sheet on this device.');
+    }
   }
 
   void _showMessage(String message) {
@@ -76,15 +167,51 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
   void _showShareViaSheet() {
     const channels = <_ShareChannel>[
       _ShareChannel('Link', Icons.link_rounded),
-      _ShareChannel('Instagram\nMessages', Icons.send_rounded),
-      _ShareChannel('Instagram\nFeed', Icons.grid_on_rounded),
-      _ShareChannel('Instagram\nStories', Icons.auto_awesome_rounded),
-      _ShareChannel('Instagram\nReels', Icons.movie_creation_outlined),
-      _ShareChannel('Instagram\nEdits', Icons.tune_rounded),
-      _ShareChannel('X\nChat', Icons.chat_bubble_outline_rounded),
-      _ShareChannel('X\nPost', Icons.alternate_email_rounded),
-      _ShareChannel('Gmail', Icons.mail_outline_rounded),
-      _ShareChannel('Gmail\nChat', Icons.forum_outlined),
+      _ShareChannel(
+        'Instagram\nMessages',
+        Icons.send_rounded,
+        androidPackageName: 'com.instagram.android',
+      ),
+      _ShareChannel(
+        'Instagram\nFeed',
+        Icons.grid_on_rounded,
+        androidPackageName: 'com.instagram.android',
+      ),
+      _ShareChannel(
+        'Instagram\nStories',
+        Icons.auto_awesome_rounded,
+        androidPackageName: 'com.instagram.android',
+      ),
+      _ShareChannel(
+        'Instagram\nReels',
+        Icons.movie_creation_outlined,
+        androidPackageName: 'com.instagram.android',
+      ),
+      _ShareChannel(
+        'Instagram\nEdits',
+        Icons.tune_rounded,
+        androidPackageName: 'com.instagram.android',
+      ),
+      _ShareChannel(
+        'X\nChat',
+        Icons.chat_bubble_outline_rounded,
+        androidPackageName: 'com.twitter.android',
+      ),
+      _ShareChannel(
+        'X\nPost',
+        Icons.alternate_email_rounded,
+        androidPackageName: 'com.twitter.android',
+      ),
+      _ShareChannel(
+        'Gmail',
+        Icons.mail_outline_rounded,
+        androidPackageName: 'com.google.android.gm',
+      ),
+      _ShareChannel(
+        'Gmail\nChat',
+        Icons.forum_outlined,
+        androidPackageName: 'com.google.android.gm',
+      ),
     ];
 
     showModalBottomSheet<void>(
@@ -143,7 +270,7 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
                               crossAxisCount: 3,
                               mainAxisSpacing: 14,
                               crossAxisSpacing: 12,
-                              childAspectRatio: 0.95,
+                              mainAxisExtent: 118,
                             ),
                         itemCount: channels.length,
                         itemBuilder: (context, index) {
@@ -153,18 +280,16 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
                             onTap: () {
                               Navigator.of(sheetContext).pop();
                               if (channel.label == 'Link') {
-                                _copyToClipboard(
-                                  'https://stride.app/activities/${widget.activity.id}',
-                                  'Activity link copied.',
-                                );
+                                _copyLink();
                               } else {
-                                SharePlus.instance.share(
-                                  ShareParams(text: _shareSummaryText),
-                                );
+                                _shareToChannel(channel);
                               }
                             },
                             child: Container(
-                              padding: const EdgeInsets.all(10),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 8,
+                              ),
                               decoration: Styles.cardDecoration(
                                 radius: Radii.field,
                               ),
@@ -172,24 +297,26 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   CircleAvatar(
-                                    radius: 20,
+                                    radius: 18,
                                     backgroundColor: Styles.surfaceHighlight,
                                     child: Icon(
                                       channel.icon,
                                       color: Styles.primaryLight,
-                                      size: 20,
+                                      size: 18,
                                     ),
                                   ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    channel.label,
-                                    textAlign: TextAlign.center,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Styles.textPrimary,
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w600,
+                                  const SizedBox(height: 6),
+                                  Flexible(
+                                    child: Text(
+                                      channel.label,
+                                      textAlign: TextAlign.center,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Styles.textPrimary,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -211,12 +338,7 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
 
   @override
   Widget build(BuildContext context) {
-    final templateNames = [
-      'Neon Glow',
-      'Sticker Minimal',
-      widget.activity.isStrengthActivity ? 'Strength Card' : 'Route Banner',
-      'Obsidian Card',
-    ];
+    final types = ActivityShareTemplateType.values;
 
     return Scaffold(
       backgroundColor: Styles.canvas,
@@ -235,23 +357,24 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
       ),
       body: Column(
         children: [
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           Expanded(
             child: PageView.builder(
               controller: _pageController,
-              itemCount: templateNames.length,
+              itemCount: types.length,
               onPageChanged: (index) =>
                   setState(() => _selectedTemplate = index),
               itemBuilder: (context, index) {
                 return Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
-                    vertical: 12,
+                    vertical: 10,
                   ),
-                  child: _ShareTemplateCard(
+                  child: ActivityShareTemplateCard(
                     activity: widget.activity,
-                    variantIndex: index,
-                    variantName: templateNames[index],
+                    templateType: types[index],
+                    options: _options,
+                    repaintBoundaryKey: _templateKeys[index],
                   ),
                 );
               },
@@ -260,7 +383,7 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              for (var i = 0; i < templateNames.length; i++)
+              for (var i = 0; i < types.length; i++)
                 Container(
                   margin: const EdgeInsets.symmetric(horizontal: 4),
                   width: _selectedTemplate == i ? 20 : 8,
@@ -274,7 +397,67 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
                 ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 10),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Wrap(
+              spacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                FilterChip(
+                  key: const Key('share_toggle_visual'),
+                  label: Text(
+                    widget.activity.isStrengthActivity
+                        ? 'Show Muscles'
+                        : 'Show Route',
+                  ),
+                  selected: _options.showVisual,
+                  selectedColor: Styles.primary.withValues(alpha: 0.24),
+                  backgroundColor: Styles.surfaceElevated,
+                  checkmarkColor: Styles.primaryLight,
+                  labelStyle: TextStyle(
+                    color: _options.showVisual
+                        ? Styles.textPrimary
+                        : Styles.textSecondary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  side: BorderSide(
+                    color: _options.showVisual
+                        ? Styles.primaryLight
+                        : Styles.border,
+                  ),
+                  onSelected: (v) => setState(
+                    () => _options = _options.copyWith(showVisual: v),
+                  ),
+                ),
+                FilterChip(
+                  key: const Key('share_toggle_caption'),
+                  label: const Text('Include Caption'),
+                  selected: _options.includeCaption,
+                  selectedColor: Styles.primary.withValues(alpha: 0.24),
+                  backgroundColor: Styles.surfaceElevated,
+                  checkmarkColor: Styles.primaryLight,
+                  labelStyle: TextStyle(
+                    color: _options.includeCaption
+                        ? Styles.textPrimary
+                        : Styles.textSecondary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  side: BorderSide(
+                    color: _options.includeCaption
+                        ? Styles.primaryLight
+                        : Styles.border,
+                  ),
+                  onSelected: (v) => setState(
+                    () => _options = _options.copyWith(includeCaption: v),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
           SafeArea(
             top: false,
             child: Container(
@@ -289,29 +472,21 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
                     child: _ShareBottomButton(
                       icon: Icons.link_rounded,
                       label: 'Copy link',
-                      onTap: () => _copyToClipboard(
-                        'https://stride.app/activities/${widget.activity.id}',
-                        'Activity link copied.',
-                      ),
+                      onTap: _copyLink,
                     ),
                   ),
                   Expanded(
                     child: _ShareBottomButton(
                       icon: Icons.download_rounded,
                       label: 'Save',
-                      onTap: () => _showMessage(
-                        'Saved "${templateNames[_selectedTemplate]}" template.',
-                      ),
+                      onTap: _saveTemplateToGallery,
                     ),
                   ),
                   Expanded(
                     child: _ShareBottomButton(
                       icon: Icons.copy_all_rounded,
                       label: 'Copy sticker',
-                      onTap: () => _copyToClipboard(
-                        _shareSummaryText,
-                        'Sticker summary copied to clipboard.',
-                      ),
+                      onTap: _copyTemplateSticker,
                     ),
                   ),
                   Expanded(
@@ -327,252 +502,6 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _ShareTemplateCard extends StatelessWidget {
-  final RecordedActivityModel activity;
-  final int variantIndex;
-  final String variantName;
-
-  const _ShareTemplateCard({
-    required this.activity,
-    required this.variantIndex,
-    required this.variantName,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final gradient = switch (variantIndex) {
-      0 => Styles.surfaceGradient(
-        start: Styles.surface,
-        end: Styles.surfaceHighlight,
-      ),
-      1 => Styles.linearGradient(
-        colors: const [Styles.fieldFill, Styles.surfaceElevated],
-      ),
-      2 => Styles.linearGradient(
-        colors: const [Styles.primaryDark, Styles.surface],
-      ),
-      _ => Styles.surfaceGradient(
-        start: Styles.canvas,
-        end: Styles.surfaceElevated,
-      ),
-    };
-
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        gradient: gradient,
-        borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(
-          color: variantIndex == 0 ? Styles.borderGlow : Styles.borderStrong,
-        ),
-        boxShadow: Styles.ambientGlow(),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'STRIDE',
-                style: TextStyle(
-                  color: Styles.primaryLight,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 2.0,
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: Styles.canvas.withValues(alpha: 0.6),
-                  borderRadius: BorderRadius.circular(Radii.chip),
-                  border: Border.all(color: Styles.borderStrong),
-                ),
-                child: Text(
-                  variantName,
-                  style: const TextStyle(
-                    color: Styles.secondary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const Spacer(),
-          Text(
-            activity.effectiveTitle,
-            style: const TextStyle(
-              color: Styles.textPrimary,
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 18),
-          if (activity.isStrengthActivity) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: _TemplateStat(
-                    label: 'Avg HR',
-                    value: activity.avgHeartRateBpm > 0
-                        ? '${activity.avgHeartRateBpm} bpm'
-                        : '-- bpm',
-                  ),
-                ),
-                Expanded(
-                  child: _TemplateStat(
-                    label: 'Max HR',
-                    value: activity.maxHeartRateBpm > 0
-                        ? '${activity.maxHeartRateBpm} bpm'
-                        : '-- bpm',
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: _TemplateStat(
-                    label: 'Calories',
-                    value: '${activity.calories} kcal',
-                  ),
-                ),
-                Expanded(
-                  child: _TemplateStat(
-                    label: 'Time',
-                    value: formatDurationClock(activity.movingTime),
-                  ),
-                ),
-              ],
-            ),
-            if (activity.trainedMuscles.isNotEmpty) ...[
-              const SizedBox(height: 14),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final muscle in activity.trainedMuscles.take(4))
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Styles.surfaceHighlight,
-                        borderRadius: BorderRadius.circular(Radii.chip),
-                        border: Border.all(color: Styles.borderStrong),
-                      ),
-                      child: Text(
-                        muscle,
-                        style: const TextStyle(
-                          color: Styles.secondary,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  if (activity.trainedMuscles.length > 4)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Styles.surfaceElevated,
-                        borderRadius: BorderRadius.circular(Radii.chip),
-                        border: Border.all(color: Styles.border),
-                      ),
-                      child: Text(
-                        '+${activity.trainedMuscles.length - 4}',
-                        style: const TextStyle(
-                          color: Styles.textSecondary,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ],
-          ] else ...[
-            Row(
-              children: [
-                Expanded(
-                  child: _TemplateStat(
-                    label: 'Distance',
-                    value: '${activity.distanceKm.toStringAsFixed(2)} km',
-                  ),
-                ),
-                Expanded(
-                  child: _TemplateStat(
-                    label: 'Time moved',
-                    value: '${activity.movingTime.inSeconds} s',
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: _TemplateStat(
-                    label: 'Elv gain',
-                    value: '${activity.elevationGainM.round()} m',
-                  ),
-                ),
-                Expanded(
-                  child: _TemplateStat(
-                    label: 'Time',
-                    value: formatDurationClock(activity.elapsedTime),
-                  ),
-                ),
-              ],
-            ),
-          ],
-          const Spacer(),
-        ],
-      ),
-    );
-  }
-}
-
-class _TemplateStat extends StatelessWidget {
-  final String label;
-  final String value;
-  const _TemplateStat({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            color: Styles.textSecondary,
-            fontSize: 12,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          style: const TextStyle(
-            color: Styles.textPrimary,
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      ],
     );
   }
 }
@@ -620,5 +549,11 @@ class _ShareBottomButton extends StatelessWidget {
 class _ShareChannel {
   final String label;
   final IconData icon;
-  const _ShareChannel(this.label, this.icon);
+  final String? androidPackageName;
+
+  const _ShareChannel(
+    this.label,
+    this.icon, {
+    this.androidPackageName,
+  });
 }
