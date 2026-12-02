@@ -68,24 +68,22 @@ class FirestorePostStore implements PostStore {
   static const String collectionName = 'feed_posts';
 
   final PostStore _fallback;
-  final PostReadAll? _readAll;
-  final PostSaveDoc? _saveDoc;
-  final PostRemoveDoc? _removeDoc;
+  final PostReadAll? readAllDocs;
+  final PostSaveDoc? saveDoc;
+  final PostRemoveDoc? removeDoc;
 
   FirestorePostStore({
     PostStore? fallback,
     PostReadAll? readAll,
-    PostSaveDoc? saveDoc,
-    PostRemoveDoc? removeDoc,
-  }) : _fallback = fallback ?? PrefsPostStore(),
-       _readAll = readAll,
-       _saveDoc = saveDoc,
-       _removeDoc = removeDoc;
+    this.saveDoc,
+    this.removeDoc,
+  })  : _fallback = fallback ?? PrefsPostStore(),
+        readAllDocs = readAll;
 
   @override
   Future<List<FeedPost>> readAll() async {
     try {
-      final reader = _readAll ?? DatabaseService.instance.getAll;
+      final reader = readAllDocs ?? DatabaseService.instance.getAll;
       final docs = await reader(collectionName);
       final posts = [for (final doc in docs) FeedPost.fromJson(doc)]
         ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
@@ -104,7 +102,7 @@ class FirestorePostStore implements PostStore {
       await _fallback.save(post);
     } catch (_) {}
     try {
-      final writer = _saveDoc ?? DatabaseService.instance.save;
+      final writer = saveDoc ?? DatabaseService.instance.save;
       await writer(collectionName, post.id, post.toJson());
     } catch (_) {
       return;
@@ -117,7 +115,7 @@ class FirestorePostStore implements PostStore {
       await _fallback.remove(id);
     } catch (_) {}
     try {
-      final remover = _removeDoc ?? DatabaseService.instance.remove;
+      final remover = removeDoc ?? DatabaseService.instance.remove;
       await remover(collectionName, id);
     } catch (_) {
       return;
@@ -129,7 +127,7 @@ class MemoryPostStore implements PostStore {
   final List<FeedPost> _items;
 
   MemoryPostStore([List<FeedPost>? initial])
-    : _items = List<FeedPost>.from(initial ?? const <FeedPost>[]);
+      : _items = List<FeedPost>.from(initial ?? const <FeedPost>[]);
 
   @override
   Future<List<FeedPost>> readAll() async {

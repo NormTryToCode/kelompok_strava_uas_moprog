@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/notifications/notification_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/relationship/pages/conversation_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/search/models/club.dart';
 import 'package:kelompok_strava_uas_moprog/features/search/search_all.dart';
 import 'package:kelompok_strava_uas_moprog/features/search/widgets/club_tile.dart';
@@ -39,6 +40,14 @@ class SearchResultsView extends ConsumerWidget {
           for (final person in results.people)
             PersonTile(
               person: person,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ConversationPage(
+                    peerUid: person.id,
+                    peerName: person.name,
+                  ),
+                ),
+              ),
               trailing: FollowButton(
                 isFollowing: following.contains(person.id),
                 onPressed: () {
