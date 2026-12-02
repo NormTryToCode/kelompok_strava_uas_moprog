@@ -11,11 +11,7 @@ class RaceBibSheet extends StatelessWidget {
   final Race race;
   final String? participantName;
 
-  const RaceBibSheet({
-    super.key,
-    required this.race,
-    this.participantName,
-  });
+  const RaceBibSheet({super.key, required this.race, this.participantName});
 
   static Future<void> open(BuildContext context, Race race) {
     final user = FirebaseAuth.instance.currentUser;
@@ -52,11 +48,7 @@ class RaceBibSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const SheetHandle(margin: EdgeInsets.only(bottom: 16)),
-            RaceBibCard(
-              race: race,
-              athleteName: athlete,
-              bibNumber: bib,
-            ),
+            RaceBibCard(race: race, athleteName: athlete, bibNumber: bib),
             const SizedBox(height: 16),
             Row(
               children: [
@@ -142,9 +134,7 @@ class RaceBibCard extends StatelessWidget {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-            decoration: BoxDecoration(
-              gradient: Styles.coverFor(race.id),
-            ),
+            decoration: BoxDecoration(gradient: Styles.coverFor(race.id)),
             child: Row(
               children: [
                 const Text(

@@ -95,10 +95,7 @@ class _RecordedHistoryCard extends StatelessWidget {
   final RecordedActivityModel activity;
   final VoidCallback onTap;
 
-  const _RecordedHistoryCard({
-    required this.activity,
-    required this.onTap,
-  });
+  const _RecordedHistoryCard({required this.activity, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -125,11 +122,7 @@ class _RecordedHistoryCard extends StatelessWidget {
                   color: Styles.surfaceHighlight,
                   borderRadius: BorderRadius.circular(Radii.chip),
                 ),
-                child: Icon(
-                  sport.icon,
-                  color: Styles.primaryLight,
-                  size: 20,
-                ),
+                child: Icon(sport.icon, color: Styles.primaryLight, size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(

@@ -82,8 +82,7 @@ class TrackerSettings {
     );
     return TrackerSettings(
       autoPauseEnabled: json['autoPauseEnabled'] as bool? ?? true,
-      autoPauseSpeedKmh:
-          (json['autoPauseSpeedKmh'] as num?)?.toDouble() ?? 0.8,
+      autoPauseSpeedKmh: (json['autoPauseSpeedKmh'] as num?)?.toDouble() ?? 0.8,
       audioCuesEnabled: json['audioCuesEnabled'] as bool? ?? true,
       splitIntervalKm: (json['splitIntervalKm'] as num?)?.toDouble() ?? 1.0,
       keepScreenOn: json['keepScreenOn'] as bool? ?? true,

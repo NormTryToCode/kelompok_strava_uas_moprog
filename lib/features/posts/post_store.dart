@@ -77,8 +77,8 @@ class FirestorePostStore implements PostStore {
     PostReadAll? readAll,
     this.saveDoc,
     this.removeDoc,
-  })  : _fallback = fallback ?? PrefsPostStore(),
-        readAllDocs = readAll;
+  }) : _fallback = fallback ?? PrefsPostStore(),
+       readAllDocs = readAll;
 
   @override
   Future<List<FeedPost>> readAll() async {
@@ -127,7 +127,7 @@ class MemoryPostStore implements PostStore {
   final List<FeedPost> _items;
 
   MemoryPostStore([List<FeedPost>? initial])
-      : _items = List<FeedPost>.from(initial ?? const <FeedPost>[]);
+    : _items = List<FeedPost>.from(initial ?? const <FeedPost>[]);
 
   @override
   Future<List<FeedPost>> readAll() async {

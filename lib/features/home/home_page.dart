@@ -35,7 +35,7 @@ class HomePage extends StatelessWidget {
           Consumer(
             builder: (context, ref, _) => HeaderIconButton(
               icon: Icons.forum_outlined,
-              badgeCount: ref.watch(unreadDmCountProvider).valueOrNull ?? 0,
+              badgeCount: ref.watch(unreadDmCountProvider).value ?? 0,
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const InboxPage()),

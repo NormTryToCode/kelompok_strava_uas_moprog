@@ -75,9 +75,9 @@ Future<LiveLocationSheetAction?> showLiveLocationSheet(
                     ),
                   IconButton(
                     icon: const Icon(Icons.close, color: Styles.textSecondary),
-                    onPressed: () => Navigator.of(sheetContext).pop(
-                      LiveLocationSheetAction.none,
-                    ),
+                    onPressed: () =>
+                        Navigator.of(sheetContext)
+                            .pop(LiveLocationSheetAction.none),
                   ),
                 ],
               ),
@@ -94,9 +94,9 @@ Future<LiveLocationSheetAction?> showLiveLocationSheet(
                 const SizedBox(height: 18),
                 FilledButton.icon(
                   key: const Key('start_live_beacon_button'),
-                  onPressed: () => Navigator.of(sheetContext).pop(
-                    LiveLocationSheetAction.start,
-                  ),
+                  onPressed: () =>
+                      Navigator.of(sheetContext)
+                          .pop(LiveLocationSheetAction.start),
                   style: FilledButton.styleFrom(
                     backgroundColor: Styles.primary,
                     foregroundColor: Styles.canvas,
@@ -208,9 +208,9 @@ Future<LiveLocationSheetAction?> showLiveLocationSheet(
                 const SizedBox(height: 10),
                 FilledButton.icon(
                   key: const Key('stop_live_beacon_button'),
-                  onPressed: () => Navigator.of(sheetContext).pop(
-                    LiveLocationSheetAction.stop,
-                  ),
+                  onPressed: () =>
+                      Navigator.of(sheetContext)
+                          .pop(LiveLocationSheetAction.stop),
                   style: FilledButton.styleFrom(
                     backgroundColor: Styles.danger,
                     foregroundColor: Styles.textPrimary,

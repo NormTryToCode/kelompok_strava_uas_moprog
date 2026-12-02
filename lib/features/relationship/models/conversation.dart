@@ -46,7 +46,8 @@ class Conversation {
       participants: participants,
       lastMessage: json['lastMessage'] as String? ?? '',
       lastSenderUid: json['lastSenderUid'] as String? ?? '',
-      updatedAt: tryParseChatDate(json['updatedAt']) ??
+      updatedAt:
+          tryParseChatDate(json['updatedAt']) ??
           DateTime.fromMillisecondsSinceEpoch(0),
       readAt: parsedReadAt,
     );

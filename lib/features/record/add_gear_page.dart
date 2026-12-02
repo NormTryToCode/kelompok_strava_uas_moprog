@@ -5,7 +5,6 @@ import 'package:kelompok_strava_uas_moprog/features/record/models/recorded_activ
 import 'package:kelompok_strava_uas_moprog/features/record/providers/recorded_activity_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/sport_filter_sheet.dart';
 
-/// Page for adding Shoes or Bike gear and returning the saved [GearItem].
 class AddGearPage extends ConsumerStatefulWidget {
   const AddGearPage({super.key});
 
@@ -55,17 +54,14 @@ class _AddGearPageState extends ConsumerState<AddGearPage> {
   Set<String> _selectedSportIds = {};
   List<String> _selectedSportNames = [];
 
-  // Shoes state
   String _selectedShoeBrand = '';
   bool _notifyEnabled = false;
   int _notifyKm = 700;
 
-  // Bike state
   String _selectedBikeType = '';
   final TextEditingController _bikeBrandController = TextEditingController();
   final TextEditingController _weightKgController = TextEditingController();
 
-  // Shared text fields
   final TextEditingController _modelController = TextEditingController();
   final TextEditingController _nicknameController = TextEditingController();
   final TextEditingController _notesController = TextEditingController();

@@ -47,30 +47,20 @@ Future<BleSensorConnectionResult?> showBleSensorHubSheet(
 
 /// Opens a modal sheet to scan for and connect a BLE Heart Rate Monitor (0x180D).
 Future<
-    ({
-      String deviceId,
-      String deviceName,
-      Stream<BleHeartRatePacket> stream,
-    })?>
-showBleHrSensorSheet(
-  BuildContext context, {
-  BleHeartRateService? service,
-}) {
+  ({String deviceId, String deviceName, Stream<BleHeartRatePacket> stream})?
+>
+showBleHrSensorSheet(BuildContext context, {BleHeartRateService? service}) {
   return showModalBottomSheet<
-      ({
-        String deviceId,
-        String deviceName,
-        Stream<BleHeartRatePacket> stream,
-      })>(
+    ({String deviceId, String deviceName, Stream<BleHeartRatePacket> stream})
+  >(
     context: context,
     backgroundColor: Styles.surface,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.card)),
     ),
-    builder: (_) => _BleHrSensorSheetBody(
-      service: service ?? BleHeartRateService(),
-    ),
+    builder: (_) =>
+        _BleHrSensorSheetBody(service: service ?? BleHeartRateService()),
   );
 }
 
@@ -109,29 +99,26 @@ class _BleHrSensorSheetBodyState extends State<_BleHrSensorSheetBody> {
       _scanning = true;
       _errorText = null;
     });
-    _scanSub = widget.service
-        .scanForHeartRateMonitors()
-        .listen(
-          (list) {
-            if (!mounted) return;
-            setState(() {
-              _devices = list;
-              _scanning = false;
-            });
-          },
-          onError: (_) {
-            if (!mounted) return;
-            setState(() {
-              _scanning = false;
-              _errorText =
-                  'Bluetooth unavailable or permission denied. Use Camera PPG or Tap Pulse on your phone.';
-            });
-          },
-          onDone: () {
-            if (!mounted) return;
-            setState(() => _scanning = false);
-          },
-        );
+    _scanSub = widget.service.scanForHeartRateMonitors().listen(
+      (list) {
+        if (!mounted) return;
+        setState(() {
+          _devices = list;
+          _scanning = false;
+        });
+      },
+      onError: (_) {
+        if (!mounted) return;
+        setState(() {
+          _scanning = false;
+          _errorText = 'Bluetooth unavailable or permission denied. Use Camera PPG or Tap Pulse on your phone.';
+        });
+      },
+      onDone: () {
+        if (!mounted) return;
+        setState(() => _scanning = false);
+      },
+    );
   }
 
   Future<void> _connect(BleHrDeviceInfo device) async {
@@ -143,11 +130,8 @@ class _BleHrSensorSheetBodyState extends State<_BleHrSensorSheetBody> {
       await widget.service.stopScan();
       final stream = await widget.service.connectAndSubscribe(device.id);
       if (!mounted) return;
-      Navigator.of(context).pop((
-        deviceId: device.id,
-        deviceName: device.name,
-        stream: stream,
-      ));
+      Navigator.of(context)
+          .pop((deviceId: device.id, deviceName: device.name, stream: stream));
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -215,7 +199,9 @@ class _BleHrSensorSheetBodyState extends State<_BleHrSensorSheetBody> {
                 padding: EdgeInsets.only(bottom: 12),
                 child: LinearProgressIndicator(
                   backgroundColor: Styles.surfaceElevated,
-                  valueColor: AlwaysStoppedAnimation<Color>(Styles.primaryLight),
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    Styles.primaryLight,
+                  ),
                 ),
               ),
             if (_errorText != null)
@@ -354,8 +340,7 @@ class _BleSensorHubSheetBodyState extends State<_BleSensorHubSheetBody> {
             if (!mounted) return;
             setState(() {
               _scanning = false;
-              _errorText =
-                  'Bluetooth unavailable or permission denied.';
+              _errorText = 'Bluetooth unavailable or permission denied.';
             });
           },
           onDone: () {
@@ -504,9 +489,7 @@ class _BleSensorHubSheetBodyState extends State<_BleSensorHubSheetBody> {
                     color: selected ? Styles.borderGlow : Styles.border,
                   ),
                   labelStyle: TextStyle(
-                    color: selected
-                        ? Styles.textPrimary
-                        : Styles.textSecondary,
+                    color: selected ? Styles.textPrimary : Styles.textSecondary,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
@@ -524,7 +507,9 @@ class _BleSensorHubSheetBodyState extends State<_BleSensorHubSheetBody> {
                 padding: EdgeInsets.only(bottom: 12),
                 child: LinearProgressIndicator(
                   backgroundColor: Styles.surfaceElevated,
-                  valueColor: AlwaysStoppedAnimation<Color>(Styles.primaryLight),
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    Styles.primaryLight,
+                  ),
                 ),
               ),
             if (_errorText != null)

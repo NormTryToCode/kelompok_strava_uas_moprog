@@ -98,62 +98,62 @@ class _NewChatPageState extends State<NewChatPage> {
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
                 : _hasError
-                    ? Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Text(
-                              'Failed to load athletes',
-                              style: TextStyle(color: Colors.white70),
-                            ),
-                            const SizedBox(height: 8),
-                            TextButton(
-                              onPressed: _load,
-                              child: const Text('Try again'),
-                            ),
-                          ],
+                ? Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(
+                          'Failed to load athletes',
+                          style: TextStyle(color: Colors.white70),
                         ),
-                      )
-                    : users.isEmpty
-                        ? const Center(
-                            child: Text(
-                              'No athletes found',
-                              style: TextStyle(color: Colors.white70),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          onPressed: _load,
+                          child: const Text('Try again'),
+                        ),
+                      ],
+                    ),
+                  )
+                : users.isEmpty
+                ? const Center(
+                    child: Text(
+                      'No athletes found',
+                      style: TextStyle(color: Colors.white70),
+                    ),
+                  )
+                : ListView.builder(
+                    itemCount: users.length,
+                    itemBuilder: (context, i) {
+                      final u = users[i];
+                      return ListTile(
+                        leading: InitialAvatar(name: u.name),
+                        title: Text(
+                          u.name,
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                        subtitle: Text(
+                          '@${u.username}',
+                          style: const TextStyle(color: Colors.white70),
+                        ),
+                        onTap: () {
+                          final select = widget.onSelect;
+                          if (select != null) {
+                            select(u);
+                            return;
+                          }
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ConversationPage(
+                                peerUid: u.uid,
+                                peerName: u.name,
+                              ),
                             ),
-                          )
-                        : ListView.builder(
-                            itemCount: users.length,
-                            itemBuilder: (context, i) {
-                              final u = users[i];
-                              return ListTile(
-                                leading: InitialAvatar(name: u.name),
-                                title: Text(
-                                  u.name,
-                                  style: const TextStyle(color: Colors.white),
-                                ),
-                                subtitle: Text(
-                                  '@${u.username}',
-                                  style: const TextStyle(color: Colors.white70),
-                                ),
-                                onTap: () {
-                                  final select = widget.onSelect;
-                                  if (select != null) {
-                                    select(u);
-                                    return;
-                                  }
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => ConversationPage(
-                                        peerUid: u.uid,
-                                        peerName: u.name,
-                                      ),
-                                    ),
-                                  );
-                                },
-                              );
-                            },
-                          ),
+                          );
+                        },
+                      );
+                    },
+                  ),
           ),
         ],
       ),

@@ -68,8 +68,9 @@ enum MuscleGroup {
     return result;
   }
 
-  static List<MuscleGroup> byRegion(BodyRegion region) =>
-      MuscleGroup.values.where((m) => m.region == region).toList(growable: false);
+  static List<MuscleGroup> byRegion(BodyRegion region) => MuscleGroup.values
+      .where((m) => m.region == region)
+      .toList(growable: false);
 
   static const Map<String, List<MuscleGroup>> splitPresets = {
     'Full Body': [
@@ -93,22 +94,14 @@ enum MuscleGroup {
       MuscleGroup.glutes,
       MuscleGroup.calves,
     ],
-    'Push': [
-      MuscleGroup.chest,
-      MuscleGroup.shoulders,
-      MuscleGroup.triceps,
-    ],
+    'Push': [MuscleGroup.chest, MuscleGroup.shoulders, MuscleGroup.triceps],
     'Pull': [
       MuscleGroup.upperBack,
       MuscleGroup.biceps,
       MuscleGroup.forearms,
       MuscleGroup.lowerBack,
     ],
-    'Core': [
-      MuscleGroup.abs,
-      MuscleGroup.obliques,
-      MuscleGroup.lowerBack,
-    ],
+    'Core': [MuscleGroup.abs, MuscleGroup.obliques, MuscleGroup.lowerBack],
   };
 }
 
@@ -147,7 +140,8 @@ class StrengthSetLog {
       reps: (json['reps'] as num?)?.toInt() ?? 10,
       weightKg: (json['weightKg'] as num?)?.toDouble() ?? 0,
       loggedAt:
-          DateTime.tryParse(json['loggedAt'] as String? ?? '') ?? DateTime.now(),
+          DateTime.tryParse(json['loggedAt'] as String? ?? '') ??
+          DateTime.now(),
     );
   }
 }

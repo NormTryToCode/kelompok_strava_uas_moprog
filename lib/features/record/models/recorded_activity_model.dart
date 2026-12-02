@@ -385,7 +385,8 @@ class RecordedActivityModel {
     this.strengthSets = const [],
   });
 
-  bool get isStrengthActivity => RecordSportCatalog.isStrengthSportName(sportName);
+  bool get isStrengthActivity =>
+      RecordSportCatalog.isStrengthSportName(sportName);
 
   static String defaultTitleFor(String sportName, DateTime time) {
     final h = time.hour;
@@ -398,8 +399,9 @@ class RecordedActivityModel {
     return '$period $sportName';
   }
 
-  String get effectiveTitle =>
-      title.trim().isEmpty ? defaultTitleFor(sportName, startedAt) : title.trim();
+  String get effectiveTitle => title.trim().isEmpty
+      ? defaultTitleFor(sportName, startedAt)
+      : title.trim();
 
   double get avgPaceMinPerKm {
     if (distanceKm <= 0 || movingTime.inSeconds <= 0) return 0;
@@ -413,9 +415,7 @@ class RecordedActivityModel {
 
   double get fastestSplitMinPerKm {
     if (laps.isEmpty) return avgPaceMinPerKm;
-    return laps
-        .map((l) => l.avgPaceMinPerKm)
-        .reduce((a, b) => a < b ? a : b);
+    return laps.map((l) => l.avgPaceMinPerKm).reduce((a, b) => a < b ? a : b);
   }
 
   double get _sampledDurationSeconds {
@@ -495,7 +495,10 @@ class RecordedActivityModel {
 
   int get trainingLoad {
     if (avgPowerWatts <= 0 || movingTime.inSeconds <= 0) return 0;
-    return math.max(1, ((movingTime.inMinutes * intensityPercent) / 65).round());
+    return math.max(
+      1,
+      ((movingTime.inMinutes * intensityPercent) / 65).round(),
+    );
   }
 
   int get intensityPercent {
@@ -531,10 +534,7 @@ class RecordedActivityModel {
     return routePoints.map((p) => p.cadenceSpm).reduce((a, b) => a > b ? a : b);
   }
 
-  bool isVisibleTo({
-    required String viewerUid,
-    bool isFollowingOwner = false,
-  }) {
+  bool isVisibleTo({required String viewerUid, bool isFollowingOwner = false}) {
     if (userId.isEmpty || userId == viewerUid) return true;
     return switch (visibility) {
       ActivityVisibility.everyone => true,
@@ -802,8 +802,9 @@ class ActivityTelemetryBuilder {
       final resolvedMaxHr = maxHeartRateBpm > 0
           ? maxHeartRateBpm
           : HeartRateEngine.maxBpm(heartRateSamples);
-      final effectiveElapsed =
-          elapsedTime >= movingTime ? elapsedTime : movingTime;
+      final effectiveElapsed = elapsedTime >= movingTime
+          ? elapsedTime
+          : movingTime;
       final calories = resolvedAvgHr > 0
           ? HeartRateEngine.estimateStrengthCalories(
               avgBpm: resolvedAvgHr,
@@ -978,9 +979,7 @@ class ActivityTelemetryBuilder {
     final laps = <ActivityLap>[];
     for (var i = 0; i < lapCount; i++) {
       final isLast = i == lapCount - 1;
-      final lapDist = isLast
-          ? math.max(0.1, distanceKm - i)
-          : 1.0;
+      final lapDist = isLast ? math.max(0.1, distanceKm - i) : 1.0;
       final share = distanceKm > 0 ? lapDist / distanceKm : 1.0 / lapCount;
       final lapDur = Duration(
         seconds: math.max(30, (movingTime.inSeconds * share).round()),

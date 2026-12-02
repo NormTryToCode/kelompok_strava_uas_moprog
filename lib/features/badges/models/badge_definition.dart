@@ -4,16 +4,16 @@ enum BadgeMetricType {
   streakDays;
 
   String toFirestoreValue() => switch (this) {
-        BadgeMetricType.activities => 'activities',
-        BadgeMetricType.distanceKm => 'distance_km',
-        BadgeMetricType.streakDays => 'streak_days',
-      };
+    BadgeMetricType.activities => 'activities',
+    BadgeMetricType.distanceKm => 'distance_km',
+    BadgeMetricType.streakDays => 'streak_days',
+  };
 
   static BadgeMetricType fromFirestoreValue(String? raw) => switch (raw) {
-        'distance_km' => BadgeMetricType.distanceKm,
-        'streak_days' => BadgeMetricType.streakDays,
-        _ => BadgeMetricType.activities,
-      };
+    'distance_km' => BadgeMetricType.distanceKm,
+    'streak_days' => BadgeMetricType.streakDays,
+    _ => BadgeMetricType.activities,
+  };
 }
 
 class BadgeDefinition {
@@ -21,8 +21,8 @@ class BadgeDefinition {
   final String title;
   final String description;
   final String imageAsset;
-  final String category; 
-  final String tier; 
+  final String category;
+  final String tier;
   final BadgeMetricType metricType;
   final double targetValue;
   final int minStreakDays;

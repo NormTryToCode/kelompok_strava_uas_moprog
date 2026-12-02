@@ -8,7 +8,6 @@ import 'package:kelompok_strava_uas_moprog/features/record/services/activity_sha
 import 'package:kelompok_strava_uas_moprog/features/record/shared_activity_preview_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/activity_share_template_card.dart';
 
-/// Share template selector with real PNG export, image clipboard copy, gallery save, and social sharing.
 class ActivitySharePage extends StatefulWidget {
   final RecordedActivityModel activity;
   final ActivityShareService? shareService;
@@ -151,9 +150,7 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
   }
 
   Future<void> _shareToChannel(_ShareChannel channel) async {
-    await _shareImageWithTarget(
-      androidPackageName: channel.androidPackageName,
-    );
+    await _shareImageWithTarget(androidPackageName: channel.androidPackageName);
   }
 
   Future<void> _shareToInstalledTarget(ActivityShareTarget target) async {
@@ -356,7 +353,9 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
                                 itemBuilder: (context, index) {
                                   final target = targets[index];
                                   return InkWell(
-                                    key: Key('installed_app_${target.packageName}'),
+                                    key: Key(
+                                      'installed_app_${target.packageName}',
+                                    ),
                                     borderRadius: BorderRadius.circular(
                                       Radii.field,
                                     ),
@@ -718,9 +717,5 @@ class _ShareChannel {
   final IconData icon;
   final String? androidPackageName;
 
-  const _ShareChannel(
-    this.label,
-    this.icon, {
-    this.androidPackageName,
-  });
+  const _ShareChannel(this.label, this.icon, {this.androidPackageName});
 }

@@ -480,10 +480,7 @@ class _SaveActivityPageState extends ConsumerState<SaveActivityPage> {
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text(
-              'OK',
-              style: TextStyle(color: Styles.danger),
-            ),
+            child: const Text('OK', style: TextStyle(color: Styles.danger)),
           ),
         ],
       ),
@@ -723,8 +720,7 @@ class _SaveActivityPageState extends ConsumerState<SaveActivityPage> {
           const SizedBox(height: 12),
           _buildInputField(
             controller: _descriptionController,
-            hint:
-                "How'd it go? Share more about your activity and use the at sign to tag someone",
+            hint: "How'd it go? Share more about your activity and use the at sign to tag someone",
             maxLines: 3,
           ),
           const SizedBox(height: 16),
@@ -855,8 +851,7 @@ class _SaveActivityPageState extends ConsumerState<SaveActivityPage> {
                 if (_showExertionDetails) ...[
                   const SizedBox(height: 6),
                   Text(
-                    _currentExertion?.description ??
-                        'What is Perceived Exertion? It rates how hard your body felt the workout was on a scale from Easy to Max Effort.',
+                    _currentExertion?.description ?? 'What is Perceived Exertion? It rates how hard your body felt the workout was on a scale from Easy to Max Effort.',
                     style: const TextStyle(
                       color: Styles.textSecondary,
                       fontSize: 12.5,

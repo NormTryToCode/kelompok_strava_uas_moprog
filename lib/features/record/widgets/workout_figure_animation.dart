@@ -103,10 +103,7 @@ class _WorkoutFigurePainter extends CustomPainter {
   final WorkoutExerciseMotion motion;
   final double progress;
 
-  const _WorkoutFigurePainter({
-    required this.motion,
-    required this.progress,
-  });
+  const _WorkoutFigurePainter({required this.motion, required this.progress});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -129,12 +126,7 @@ class _WorkoutFigurePainter extends CustomPainter {
     }
   }
 
-  void _drawFloorStage(
-    Canvas canvas,
-    Offset center,
-    double unit,
-    double wave,
-  ) {
+  void _drawFloorStage(Canvas canvas, Offset center, double unit, double wave) {
     final outerRect = Rect.fromCenter(
       center: center,
       width: unit * 0.78,
@@ -306,8 +298,14 @@ class _WorkoutFigurePainter extends CustomPainter {
     final rightShoulder = Offset(cx + unit * 0.10, shoulderY);
 
     final pressOffset = unit * (0.04 + 0.24 * wave);
-    final leftHand = Offset(cx - unit * (0.16 - 0.05 * wave), shoulderY - pressOffset);
-    final rightHand = Offset(cx + unit * (0.16 - 0.05 * wave), shoulderY - pressOffset);
+    final leftHand = Offset(
+      cx - unit * (0.16 - 0.05 * wave),
+      shoulderY - pressOffset,
+    );
+    final rightHand = Offset(
+      cx + unit * (0.16 - 0.05 * wave),
+      shoulderY - pressOffset,
+    );
     final leftElbow = Offset(
       cx - unit * (0.19 - 0.04 * wave),
       shoulderY + unit * (0.03 - 0.14 * wave),

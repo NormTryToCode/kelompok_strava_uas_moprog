@@ -7,7 +7,6 @@ import 'package:kelompok_strava_uas_moprog/features/record/models/recorded_activ
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/activity_share_template_card.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// In-app preview and decoder for stateless GitHub Pages & deep-link share URLs.
 class SharedActivityPreviewPage extends StatefulWidget {
   final RecordedActivityModel? activity;
   final ActivityShareTemplateType initialTemplateType;
@@ -240,7 +239,9 @@ class _SharedActivityPreviewPageState extends State<SharedActivityPreviewPage> {
                             onPressed: _openInBrowser,
                             style: OutlinedButton.styleFrom(
                               foregroundColor: Styles.textPrimary,
-                              side: const BorderSide(color: Styles.borderStrong),
+                              side: const BorderSide(
+                                color: Styles.borderStrong,
+                              ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(
                                   Radii.button,

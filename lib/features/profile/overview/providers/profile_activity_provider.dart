@@ -99,7 +99,8 @@ final runSessionsProvider = Provider<int>((ref) {
   final weekEnd = weekStart.add(const Duration(days: 7));
   final recordedThisWeek = recorded
       .where(
-        (a) => !a.startedAt.isBefore(weekStart) && a.startedAt.isBefore(weekEnd),
+        (a) =>
+            !a.startedAt.isBefore(weekStart) && a.startedAt.isBefore(weekEnd),
       )
       .length;
   return quickRuns + recordedThisWeek;

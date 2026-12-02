@@ -132,7 +132,9 @@ class AthleteBadgesNotifier extends Notifier<AthleteBadgesState> {
 
     ref.listen<List<BadgeProgress>>(badgeProgressProvider, (_, next) {
       final newlyUnlocked = next
-          .where((entry) => entry.isUnlocked && !state.isUnlocked(entry.badge.id))
+          .where(
+            (entry) => entry.isUnlocked && !state.isUnlocked(entry.badge.id),
+          )
           .map((entry) => entry.badge.id)
           .toList();
       if (newlyUnlocked.isNotEmpty) {
@@ -179,9 +181,7 @@ class AthleteBadgesNotifier extends Notifier<AthleteBadgesState> {
     } catch (_) {}
   }
 
-  Map<String, UnlockedBadgeRecord> _parseUnlockedMap(
-    Map<String, dynamic> raw,
-  ) {
+  Map<String, UnlockedBadgeRecord> _parseUnlockedMap(Map<String, dynamic> raw) {
     final Map<String, UnlockedBadgeRecord> result = {};
     for (final entry in raw.entries) {
       if (entry.value is Map<String, dynamic>) {

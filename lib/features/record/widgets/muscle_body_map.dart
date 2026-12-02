@@ -25,24 +25,48 @@ class MuscleBodyMap extends StatelessWidget {
   });
 
   static const List<_MuscleZoneRect> _frontZones = [
-    _MuscleZoneRect(MuscleGroup.shoulders, Rect.fromLTWH(0.18, 0.17, 0.64, 0.08)),
+    _MuscleZoneRect(
+      MuscleGroup.shoulders,
+      Rect.fromLTWH(0.18, 0.17, 0.64, 0.08),
+    ),
     _MuscleZoneRect(MuscleGroup.chest, Rect.fromLTWH(0.30, 0.23, 0.40, 0.10)),
     _MuscleZoneRect(MuscleGroup.biceps, Rect.fromLTWH(0.14, 0.25, 0.14, 0.13)),
-    _MuscleZoneRect(MuscleGroup.forearms, Rect.fromLTWH(0.12, 0.38, 0.14, 0.13)),
+    _MuscleZoneRect(
+      MuscleGroup.forearms,
+      Rect.fromLTWH(0.12, 0.38, 0.14, 0.13),
+    ),
     _MuscleZoneRect(MuscleGroup.abs, Rect.fromLTWH(0.37, 0.33, 0.26, 0.15)),
-    _MuscleZoneRect(MuscleGroup.obliques, Rect.fromLTWH(0.28, 0.35, 0.09, 0.13)),
+    _MuscleZoneRect(
+      MuscleGroup.obliques,
+      Rect.fromLTWH(0.28, 0.35, 0.09, 0.13),
+    ),
     _MuscleZoneRect(MuscleGroup.quads, Rect.fromLTWH(0.28, 0.50, 0.44, 0.21)),
     _MuscleZoneRect(MuscleGroup.calves, Rect.fromLTWH(0.30, 0.72, 0.40, 0.18)),
   ];
 
   static const List<_MuscleZoneRect> _backZones = [
-    _MuscleZoneRect(MuscleGroup.shoulders, Rect.fromLTWH(0.18, 0.17, 0.64, 0.08)),
-    _MuscleZoneRect(MuscleGroup.upperBack, Rect.fromLTWH(0.29, 0.22, 0.42, 0.14)),
+    _MuscleZoneRect(
+      MuscleGroup.shoulders,
+      Rect.fromLTWH(0.18, 0.17, 0.64, 0.08),
+    ),
+    _MuscleZoneRect(
+      MuscleGroup.upperBack,
+      Rect.fromLTWH(0.29, 0.22, 0.42, 0.14),
+    ),
     _MuscleZoneRect(MuscleGroup.triceps, Rect.fromLTWH(0.72, 0.25, 0.14, 0.13)),
-    _MuscleZoneRect(MuscleGroup.forearms, Rect.fromLTWH(0.74, 0.38, 0.14, 0.13)),
-    _MuscleZoneRect(MuscleGroup.lowerBack, Rect.fromLTWH(0.34, 0.36, 0.32, 0.11)),
+    _MuscleZoneRect(
+      MuscleGroup.forearms,
+      Rect.fromLTWH(0.74, 0.38, 0.14, 0.13),
+    ),
+    _MuscleZoneRect(
+      MuscleGroup.lowerBack,
+      Rect.fromLTWH(0.34, 0.36, 0.32, 0.11),
+    ),
     _MuscleZoneRect(MuscleGroup.glutes, Rect.fromLTWH(0.29, 0.47, 0.42, 0.11)),
-    _MuscleZoneRect(MuscleGroup.hamstrings, Rect.fromLTWH(0.29, 0.58, 0.42, 0.15)),
+    _MuscleZoneRect(
+      MuscleGroup.hamstrings,
+      Rect.fromLTWH(0.29, 0.58, 0.42, 0.15),
+    ),
     _MuscleZoneRect(MuscleGroup.calves, Rect.fromLTWH(0.30, 0.73, 0.40, 0.17)),
   ];
 
@@ -169,10 +193,7 @@ class _BodySilhouettePainter extends CustomPainter {
   final bool isBack;
   final Set<MuscleGroup> selectedMuscles;
 
-  _BodySilhouettePainter({
-    required this.isBack,
-    required this.selectedMuscles,
-  });
+  _BodySilhouettePainter({required this.isBack, required this.selectedMuscles});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -220,7 +241,11 @@ class _BodySilhouettePainter extends CustomPainter {
     }
 
     // Highlight active muscle groups
-    void highlightRect(Rect rect, MuscleGroup muscle, {bool secondary = false}) {
+    void highlightRect(
+      Rect rect,
+      MuscleGroup muscle, {
+      bool secondary = false,
+    }) {
       if (!selectedMuscles.contains(muscle)) return;
       final color = secondary ? Styles.warning : Styles.primary;
       final fill = Paint()

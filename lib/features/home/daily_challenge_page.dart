@@ -31,9 +31,7 @@ class _DailyChallengePageState extends ConsumerState<DailyChallengePage> {
 
   List<double> get _milestones {
     final stepSize = widget.targetDistanceKm / 5;
-    return [
-      for (int i = 1; i <= 5; i++) stepSize * i,
-    ];
+    return [for (int i = 1; i <= 5; i++) stepSize * i];
   }
 
   @override
@@ -50,9 +48,8 @@ class _DailyChallengePageState extends ConsumerState<DailyChallengePage> {
   void _openRecordForChallenge() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => RecordTrackPage(
-          initialSportName: widget.challenge.sportName,
-        ),
+        builder: (_) =>
+            RecordTrackPage(initialSportName: widget.challenge.sportName),
       ),
     );
   }
@@ -61,13 +58,14 @@ class _DailyChallengePageState extends ConsumerState<DailyChallengePage> {
   Widget build(BuildContext context) {
     final recorded = ref.watch(recordedActivitiesProvider);
     final liveKm = widget.challenge.computeTodayProgressKm(recorded);
-    _currentKm = (liveKm > widget.initialDistanceKm
-            ? liveKm
-            : widget.initialDistanceKm)
-        .clamp(0.0, widget.targetDistanceKm);
+    _currentKm =
+        (liveKm > widget.initialDistanceKm ? liveKm : widget.initialDistanceKm)
+            .clamp(0.0, widget.targetDistanceKm);
     final percent = (_progress * 100).round();
-    final remainingKm =
-        (widget.targetDistanceKm - _currentKm).clamp(0.0, widget.targetDistanceKm);
+    final remainingKm = (widget.targetDistanceKm - _currentKm).clamp(
+      0.0,
+      widget.targetDistanceKm,
+    );
     final accentColor = _isCompleted ? Styles.success : Styles.primary;
 
     return Scaffold(
@@ -206,7 +204,7 @@ class _DailyChallengePageState extends ConsumerState<DailyChallengePage> {
                           Text(
                             _isCompleted
                                 ? 'Daily challenge completed! Streak secured.'
-                                : '${remainingKm.toStringAsFixed(1)} km left to keep your streak alive',         
+                                : '${remainingKm.toStringAsFixed(1)} km left to keep your streak alive',
                             style: const TextStyle(
                               fontSize: 14,
                               color: Styles.textSecondary,
@@ -334,8 +332,7 @@ class _DailyChallengePageState extends ConsumerState<DailyChallengePage> {
                       'Reach ${milestone.toStringAsFixed(1)} km',
                       style: TextStyle(
                         fontSize: 14,
-                        fontWeight:
-                            reached ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight: reached ? FontWeight.w700 : FontWeight.w500,
                         color: reached
                             ? Styles.textPrimary
                             : Styles.textSecondary,
@@ -436,10 +433,7 @@ class _MetricTile extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 11.5,
-              color: Styles.textSecondary,
-            ),
+            style: const TextStyle(fontSize: 11.5, color: Styles.textSecondary),
           ),
         ],
       ),

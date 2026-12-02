@@ -53,7 +53,9 @@ class StrengthHeartRatePanel extends StatelessWidget {
           Row(
             children: [
               AnimatedScale(
-                scale: hasReading && isRecording && currentBpm.isOdd ? 1.12 : 1.0,
+                scale: hasReading && isRecording && currentBpm.isOdd
+                    ? 1.12
+                    : 1.0,
                 duration: const Duration(milliseconds: 220),
                 child: Container(
                   width: 44,
@@ -186,10 +188,7 @@ class StrengthHeartRatePanel extends StatelessWidget {
                 value: maxBpm > 0 ? '$maxBpm bpm' : '-- bpm',
               ),
               const SizedBox(width: 10),
-              _MiniHrStat(
-                label: 'Readings',
-                value: '${samples.length}',
-              ),
+              _MiniHrStat(label: 'Readings', value: '${samples.length}'),
             ],
           ),
           const SizedBox(height: 12),
@@ -263,11 +262,7 @@ class _BpmAdjustButton extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
-  const _BpmAdjustButton({
-    super.key,
-    required this.label,
-    required this.onTap,
-  });
+  const _BpmAdjustButton({super.key, required this.label, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

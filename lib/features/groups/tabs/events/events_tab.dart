@@ -76,7 +76,7 @@ class _EventsTabState extends ConsumerState<EventsTab> {
             final gridCols = width >= 600 ? 3 : 2;
             final heroCardWidth = (width * 0.80).clamp(260.0, 340.0);
 
-           const double eventGridExtent = 176.0;
+            const double eventGridExtent = 176.0;
             const double gridGap = 14.0;
             const double heroContentH = 124.0;
             final hasJoined = joinedUpcoming.isNotEmpty;

@@ -28,9 +28,9 @@ class RecordWidget extends ConsumerWidget {
         actions: [
           HeaderIconButton(
             icon: Icons.search,
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const SearchPage()),
-            ),
+            onPressed: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute<void>(builder: (_) => const SearchPage())),
           ),
           HeaderIconButton(
             icon: Icons.settings_outlined,
@@ -164,10 +164,8 @@ class RecordWidget extends ConsumerWidget {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         settings: const RouteSettings(name: RecordTrackPage.routeName),
-        builder: (_) => RecordTrackPage(
-          initialSportName: action,
-          autoStart: autoStart,
-        ),
+        builder: (_) =>
+            RecordTrackPage(initialSportName: action, autoStart: autoStart),
       ),
     );
   }
@@ -183,12 +181,7 @@ class RecordWidget extends ConsumerWidget {
     );
     if (chosen == null || !context.mounted) return;
     ref.read(selectedRecordSportProvider.notifier).select(chosen);
-    _openRecordTrack(
-      context,
-      ref,
-      action: chosen.name,
-      autoStart: false,
-    );
+    _openRecordTrack(context, ref, action: chosen.name, autoStart: false);
   }
 
   void _startGuidedStrengthWorkout(
@@ -196,7 +189,9 @@ class RecordWidget extends ConsumerWidget {
     WidgetRef ref,
     WorkoutSessionModel workout,
   ) {
-    ref.read(selectedRecordSportProvider.notifier).selectByName(workout.category);
+    ref
+        .read(selectedRecordSportProvider.notifier)
+        .selectByName(workout.category);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         settings: const RouteSettings(name: RecordTrackPage.routeName),

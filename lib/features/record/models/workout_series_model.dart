@@ -1,10 +1,5 @@
 /// Supported procedural exercise animations for strength workout cards.
-enum WorkoutExerciseMotion {
-  fullBody,
-  lowerBody,
-  upperBody,
-  core,
-}
+enum WorkoutExerciseMotion { fullBody, lowerBody, upperBody, core }
 
 /// Immutable data model representing an individual guided workout session.
 class WorkoutSessionModel {
@@ -54,8 +49,7 @@ class RecordWorkoutCatalog {
   static const WorkoutSeriesModel strengthIntroSeries = WorkoutSeriesModel(
     id: 'strength-intro-series',
     title: 'Strength intro series',
-    description:
-        'Build the foundations of strength training across 4 easy-to-follow workouts, gaining confidence and momentum with every session.',
+    description: 'Build the foundations of strength training across 4 easy-to-follow workouts, gaining confidence and momentum with every session.',
     workouts: [
       WorkoutSessionModel(
         id: 'full-body',
@@ -63,8 +57,7 @@ class RecordWorkoutCatalog {
         category: 'Weight Training',
         duration: '20m',
         difficulty: 'Easy',
-        summary:
-            'Coordinate compound squat-to-press movements to wake up major muscle groups and build steady total-body control.',
+        summary: 'Coordinate compound squat-to-press movements to wake up major muscle groups and build steady total-body control.',
         targetMuscles: ['Quads', 'Glutes', 'Shoulders', 'Core'],
         motion: WorkoutExerciseMotion.fullBody,
       ),
@@ -74,8 +67,7 @@ class RecordWorkoutCatalog {
         category: 'Weight Training',
         duration: '20m',
         difficulty: 'Easy',
-        summary:
-            'Strengthen your stride and knee stability with controlled split lunges and balanced lower-body fundamentals.',
+        summary: 'Strengthen your stride and knee stability with controlled split lunges and balanced lower-body fundamentals.',
         targetMuscles: ['Quads', 'Hamstrings', 'Glutes', 'Calves'],
         motion: WorkoutExerciseMotion.lowerBody,
       ),
@@ -85,8 +77,7 @@ class RecordWorkoutCatalog {
         category: 'Weight Training',
         duration: '20m',
         difficulty: 'Easy',
-        summary:
-            'Develop confident overhead pressing mechanics and upper-back posture with light, rhythmic dumbbell sets.',
+        summary: 'Develop confident overhead pressing mechanics and upper-back posture with light, rhythmic dumbbell sets.',
         targetMuscles: ['Shoulders', 'Chest', 'Triceps', 'Upper Back'],
         motion: WorkoutExerciseMotion.upperBody,
       ),
@@ -96,8 +87,7 @@ class RecordWorkoutCatalog {
         category: 'Weight Training',
         duration: '20m',
         difficulty: 'Easy',
-        summary:
-            'Reinforce trunk stability and breathing rhythm through controlled mat tucks that support every run and ride.',
+        summary: 'Reinforce trunk stability and breathing rhythm through controlled mat tucks that support every run and ride.',
         targetMuscles: ['Abs', 'Obliques', 'Lower Back', 'Hip Flexors'],
         motion: WorkoutExerciseMotion.core,
       ),

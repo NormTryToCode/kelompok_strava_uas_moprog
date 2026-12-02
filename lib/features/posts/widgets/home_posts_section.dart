@@ -380,7 +380,9 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
 
-    ref.read(feedPostsProvider.notifier).addComment(
+    ref
+        .read(feedPostsProvider.notifier)
+        .addComment(
           postId,
           FeedComment(
             id: 'c_${DateTime.now().microsecondsSinceEpoch}',

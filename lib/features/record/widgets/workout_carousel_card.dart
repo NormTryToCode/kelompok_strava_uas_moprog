@@ -132,10 +132,7 @@ class WorkoutCarouselCard extends StatelessWidget {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               gradient: Styles.primaryGradient,
-                              boxShadow: Styles.glow(
-                                intensity: 0.42,
-                                blur: 14,
-                              ),
+                              boxShadow: Styles.glow(intensity: 0.42, blur: 14),
                             ),
                             child: Material(
                               color: Colors.transparent,

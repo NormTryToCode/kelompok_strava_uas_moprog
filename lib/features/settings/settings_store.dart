@@ -27,7 +27,7 @@ class PrefsSettingsStore implements SettingsStore {
   SharedPreferencesAsync? _cache;
 
   PrefsSettingsStore({String Function()? userId})
-      : _userId = userId ?? resolveStorageUserId;
+    : _userId = userId ?? resolveStorageUserId;
 
   SharedPreferencesAsync get _prefs => _cache ??= SharedPreferencesAsync();
 
@@ -67,8 +67,8 @@ class FirestoreSettingsStore implements SettingsStore {
     this.readAll,
     this.saveDoc,
     String Function()? userId,
-  })  : _userId = userId ?? resolveStorageUserId,
-        _fallback = fallback ?? PrefsSettingsStore(userId: userId);
+  }) : _userId = userId ?? resolveStorageUserId,
+       _fallback = fallback ?? PrefsSettingsStore(userId: userId);
 
   Future<void> _ensureFetched() async {
     final activeDocId = _userId();

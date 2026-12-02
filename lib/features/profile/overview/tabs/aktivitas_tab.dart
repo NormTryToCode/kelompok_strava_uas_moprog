@@ -73,8 +73,9 @@ class _AktivitasTabState extends ConsumerState<AktivitasTab> {
   @override
   Widget build(BuildContext context) {
     final List<ManualActivity> manualItems = ref.watch(activityProvider).items;
-    final List<RecordedActivityModel> recordedItems =
-        ref.watch(recordedActivitiesProvider);
+    final List<RecordedActivityModel> recordedItems = ref.watch(
+      recordedActivitiesProvider,
+    );
     final recordedById = {for (final r in recordedItems) r.id: r};
     final existingIds = {for (final m in manualItems) m.id};
     final List<ManualActivity> loggedActivities = [
@@ -346,8 +347,8 @@ class _AktivitasTabState extends ConsumerState<AktivitasTab> {
                                               ),
                                               borderRadius:
                                                   BorderRadius.circular(
-                                                Radii.chip,
-                                              ),
+                                                    Radii.chip,
+                                                  ),
                                             ),
                                             child: const Text(
                                               'Recorded',

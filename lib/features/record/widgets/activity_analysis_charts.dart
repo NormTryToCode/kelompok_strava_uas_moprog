@@ -30,10 +30,7 @@ class ActivityAnalysisChartsSection extends StatelessWidget {
 
   final RecordedActivityModel activity;
 
-  const ActivityAnalysisChartsSection({
-    super.key,
-    required this.activity,
-  });
+  const ActivityAnalysisChartsSection({super.key, required this.activity});
 
   @override
   Widget build(BuildContext context) {
@@ -352,7 +349,10 @@ class _WorkoutAnalysisCard extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, color: Styles.textSecondary),
+                      icon: const Icon(
+                        Icons.close,
+                        color: Styles.textSecondary,
+                      ),
                       onPressed: () => Navigator.of(sheetContext).pop(),
                     ),
                   ],
@@ -529,7 +529,10 @@ class _InteractiveTelemetryChartCardState
                   touchTooltipData: LineTouchTooltipData(
                     getTooltipColor: (_) => Styles.surfaceElevated,
                     getTooltipItems: (touchedSpots) => touchedSpots.map((s) {
-                      final idx = s.spotIndex.clamp(0, widget.points.length - 1);
+                      final idx = s.spotIndex.clamp(
+                        0,
+                        widget.points.length - 1,
+                      );
                       return LineTooltipItem(
                         widget.tooltipFormatter(widget.points[idx]),
                         const TextStyle(
