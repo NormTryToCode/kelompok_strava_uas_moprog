@@ -64,12 +64,12 @@ class ClubSettings {
   }
 
   Map<String, dynamic> toJson() => {
-        'showActivityFeed': showActivityFeed,
-        'showLeaderboardAndStats': showLeaderboardAndStats,
-        'onlyAdminsCanPost': onlyAdminsCanPost,
-        'notifications': notifications.id,
-        'homeFeedPosts': homeFeedPosts.id,
-      };
+    'showActivityFeed': showActivityFeed,
+    'showLeaderboardAndStats': showLeaderboardAndStats,
+    'onlyAdminsCanPost': onlyAdminsCanPost,
+    'notifications': notifications.id,
+    'homeFeedPosts': homeFeedPosts.id,
+  };
 
   factory ClubSettings.fromJson(Map<String, dynamic>? json) {
     if (json == null) return const ClubSettings();
@@ -186,8 +186,8 @@ class Club {
   String get locationLabel => isGlobal || location == null
       ? 'Global'
       : location!.detail.isEmpty
-          ? location!.name
-          : '${location!.name},${location!.detail}';
+      ? location!.name
+      : '${location!.name},${location!.detail}';
 
   bool get isPrivate => privacy.id == ClubPrivacy.private.id;
 
@@ -290,7 +290,7 @@ class Club {
         (json['adminIds'] as List?)?.whereType<String>().toList() ?? const [];
     final pendingRequestIds =
         (json['pendingRequestIds'] as List?)?.whereType<String>().toList() ??
-            const [];
+        const [];
 
     final hasUid = currentUid != null && currentUid.isNotEmpty;
     final isOwner = hasUid

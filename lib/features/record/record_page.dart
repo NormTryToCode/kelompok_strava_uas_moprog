@@ -23,9 +23,9 @@ class _RecordState extends State<Record> {
         actions: [
           HeaderIconButton(
             icon: Icons.search,
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const SearchPage()),
-            ),
+            onPressed: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute<void>(builder: (_) => const SearchPage())),
           ),
           HeaderIconButton(
             icon: Icons.settings_outlined,

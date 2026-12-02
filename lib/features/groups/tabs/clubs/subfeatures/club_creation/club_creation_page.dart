@@ -66,8 +66,7 @@ class _ClubCreationPageState extends ConsumerState<ClubCreationPage> {
   }
 
   Future<void> _onPickPhoto() async {
-    final hasPhoto =
-        _draft.avatarPath != null && _draft.avatarPath!.isNotEmpty;
+    final hasPhoto = _draft.avatarPath != null && _draft.avatarPath!.isNotEmpty;
 
     final action = await showModalBottomSheet<String>(
       context: context,

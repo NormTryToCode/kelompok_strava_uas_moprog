@@ -55,4 +55,3 @@ Future<bool> showConfirmDeleteDialog(
 
   return confirmed == true;
 }
-

@@ -27,14 +27,17 @@ class EventDescriptionFields extends StatelessWidget {
               textCapitalization: TextCapitalization.sentences,
               cursorColor: Colors.white,
               style: eventFieldTextStyle,
-              decoration: eventInputDecoration(hint: 'Tell people what to expect'),
+              decoration: eventInputDecoration(
+                hint: 'Tell people what to expect',
+              ),
               onChanged: (value) =>
                   controller.update(() => controller.description = value),
             ),
             const SizedBox(height: 20),
             EventToggleTile(
               title: 'Show in search',
-              subtitle: 'Let people find this event in search and recommendations',
+              subtitle:
+                  'Let people find this event in search and recommendations',
               value: controller.discoverable,
               onChanged: (value) =>
                   controller.update(() => controller.discoverable = value),

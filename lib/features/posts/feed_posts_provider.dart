@@ -37,10 +37,7 @@ class FeedPostsNotifier extends Notifier<List<FeedPost>> {
     FeedPost? updated;
     final next = [
       for (final item in state)
-        if (item.id == id)
-          updated = _toggleLikeForUser(item, uid)
-        else
-          item,
+        if (item.id == id) updated = _toggleLikeForUser(item, uid) else item,
     ];
     if (updated == null) return;
     state = List.unmodifiable(next);
@@ -108,7 +105,6 @@ class FeedPostsNotifier extends Notifier<List<FeedPost>> {
   }
 }
 
-final feedPostsProvider =
-    NotifierProvider<FeedPostsNotifier, List<FeedPost>>(
+final feedPostsProvider = NotifierProvider<FeedPostsNotifier, List<FeedPost>>(
   FeedPostsNotifier.new,
 );

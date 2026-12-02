@@ -31,9 +31,9 @@ class _HomePostsSectionState extends ConsumerState<HomePostsSection> {
   bool _refreshing = false;
 
   void _openCreatePost(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const CreateFeedPostPage()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const CreateFeedPostPage()));
   }
 
   void _openEditPost(BuildContext context, FeedPost post) {
@@ -323,7 +323,9 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
 
-    ref.read(feedPostsProvider.notifier).addComment(
+    ref
+        .read(feedPostsProvider.notifier)
+        .addComment(
           postId,
           FeedComment(
             id: 'c_${DateTime.now().microsecondsSinceEpoch}',
@@ -535,7 +537,10 @@ class _FeedPostCard extends StatelessWidget {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: Styles.surfaceHighlight,
                   borderRadius: BorderRadius.circular(20),
@@ -611,8 +616,10 @@ class _FeedPostCard extends StatelessWidget {
                 onTap: onLike,
                 borderRadius: BorderRadius.circular(8),
                 child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 4,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -639,8 +646,10 @@ class _FeedPostCard extends StatelessWidget {
                 onTap: onComment,
                 borderRadius: BorderRadius.circular(8),
                 child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 4,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [

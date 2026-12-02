@@ -95,10 +95,7 @@ class _ClubChannelsPageState extends ConsumerState<ClubChannelsPage> {
                 const SizedBox(height: 12),
                 const Text(
                   'Could not load channels.',
-                  style: TextStyle(
-                    fontSize: 15,
-                    color: Styles.textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 15, color: Styles.textSecondary),
                 ),
                 const SizedBox(height: 8),
                 TextButton(
@@ -199,4 +196,3 @@ class _EmptyFilterState extends StatelessWidget {
     );
   }
 }
-

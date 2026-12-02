@@ -85,10 +85,7 @@ class _FriendsPageState extends ConsumerState<FriendsPage> {
         backgroundColor: Styles.canvas,
         foregroundColor: Colors.white,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.person_add),
-            onPressed: _addFriend,
-          ),
+          IconButton(icon: const Icon(Icons.person_add), onPressed: _addFriend),
           IconButton(
             icon: const Icon(Icons.chat_bubble_outline),
             onPressed: () => Navigator.push(
@@ -142,6 +139,8 @@ class _FriendsPageState extends ConsumerState<FriendsPage> {
                     ),
                   ),
                 ),
+              ),
+            ),
     );
   }
 }

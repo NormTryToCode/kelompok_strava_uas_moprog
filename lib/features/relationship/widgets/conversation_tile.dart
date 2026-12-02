@@ -43,7 +43,10 @@ class ConversationTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(time, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+          Text(
+            time,
+            style: const TextStyle(color: Colors.white54, fontSize: 12),
+          ),
           if (unread) ...[
             const SizedBox(height: 4),
             Container(

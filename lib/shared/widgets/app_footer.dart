@@ -73,4 +73,3 @@ class AppFooter extends StatelessWidget {
     );
   }
 }
-

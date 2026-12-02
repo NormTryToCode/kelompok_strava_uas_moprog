@@ -28,7 +28,7 @@ class PrefsNotificationStore implements NotificationStore {
   SharedPreferencesAsync? _cache;
 
   PrefsNotificationStore({String Function()? userId})
-      : _userId = userId ?? resolveStorageUserId;
+    : _userId = userId ?? resolveStorageUserId;
 
   SharedPreferencesAsync get _prefs => _cache ??= SharedPreferencesAsync();
 
@@ -65,8 +65,8 @@ class FirestoreNotificationStore implements NotificationStore {
     this.readAll,
     this.saveDoc,
     String Function()? userId,
-  })  : _userId = userId ?? resolveStorageUserId,
-        _fallback = fallback ?? PrefsNotificationStore(userId: userId);
+  }) : _userId = userId ?? resolveStorageUserId,
+       _fallback = fallback ?? PrefsNotificationStore(userId: userId);
 
   @override
   Future<List<NotificationItem>?> read() async {
@@ -79,9 +79,7 @@ class FirestoreNotificationStore implements NotificationStore {
           return [
             for (final entry in doc['items'] as List)
               if (entry is Map)
-                NotificationItem.fromJson(
-                  NotificationJsonMap.from(entry),
-                ),
+                NotificationItem.fromJson(NotificationJsonMap.from(entry)),
           ];
         }
       }
@@ -116,7 +114,7 @@ class MemoryNotificationStore implements NotificationStore {
   List<NotificationItem>? _items;
 
   MemoryNotificationStore([List<NotificationItem>? initial])
-      : _items = initial == null ? null : List<NotificationItem>.from(initial);
+    : _items = initial == null ? null : List<NotificationItem>.from(initial);
 
   @override
   Future<List<NotificationItem>?> read() async {

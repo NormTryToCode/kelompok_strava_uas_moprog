@@ -19,14 +19,11 @@ class AuthPrimaryButton extends StatelessWidget {
       style: ElevatedButton.styleFrom(
         backgroundColor: const Color(0xFF191136),
         foregroundColor: Colors.white,
-        disabledBackgroundColor:
-            const Color(0xFF191136).withValues(alpha: 0.6),
+        disabledBackgroundColor: const Color(0xFF191136).withValues(alpha: 0.6),
         disabledForegroundColor: Colors.white70,
         elevation: 0,
         minimumSize: const Size(double.infinity, 50),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       child: isLoading
           ? const SizedBox(
@@ -39,10 +36,7 @@ class AuthPrimaryButton extends StatelessWidget {
             )
           : Text(
               label,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
     );
   }

@@ -15,26 +15,28 @@ FeedPost _post(String id, DateTime createdAt) {
 }
 
 void main() {
-  test('create, toggleLike, dan remove tersimpan di postStoreProvider',
-      () async {
-    final store = MemoryPostStore();
-    final container = ProviderContainer(
-      overrides: [postStoreProvider.overrideWithValue(store)],
-    );
-    addTearDown(container.dispose);
+  test(
+    'create, toggleLike, dan remove tersimpan di postStoreProvider',
+    () async {
+      final store = MemoryPostStore();
+      final container = ProviderContainer(
+        overrides: [postStoreProvider.overrideWithValue(store)],
+      );
+      addTearDown(container.dispose);
 
-    final notifier = container.read(feedPostsProvider.notifier);
-    await notifier.create(_post('p1', DateTime(2026, 11, 27, 8)));
-    await notifier.create(_post('p2', DateTime(2026, 11, 27, 9)));
+      final notifier = container.read(feedPostsProvider.notifier);
+      await notifier.create(_post('p1', DateTime(2026, 11, 27, 8)));
+      await notifier.create(_post('p2', DateTime(2026, 11, 27, 9)));
 
-    expect(container.read(feedPostsProvider).map((p) => p.id), ['p2', 'p1']);
+      expect(container.read(feedPostsProvider).map((p) => p.id), ['p2', 'p1']);
 
-    await notifier.toggleLike('p2');
-    expect(container.read(feedPostsProvider).first.likes, 1);
-    expect(container.read(feedPostsProvider).first.isLiked, isTrue);
+      await notifier.toggleLike('p2');
+      expect(container.read(feedPostsProvider).first.likes, 1);
+      expect(container.read(feedPostsProvider).first.isLiked, isTrue);
 
-    await notifier.remove('p1');
-    expect(container.read(feedPostsProvider).length, 1);
-    expect((await store.readAll()).length, 1);
-  });
+      await notifier.remove('p1');
+      expect(container.read(feedPostsProvider).length, 1);
+      expect((await store.readAll()).length, 1);
+    },
+  );
 }

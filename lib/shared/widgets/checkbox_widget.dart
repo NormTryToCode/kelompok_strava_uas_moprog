@@ -103,9 +103,7 @@ class _CheckBoxWidgetState extends State<CheckBoxWidget> {
           }),
           checkColor: Styles.primaryDark,
           side: const BorderSide(color: Colors.white, width: 1.5),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(4),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         ),
         Expanded(
           child: widget.linkText == null

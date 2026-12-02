@@ -281,4 +281,3 @@ class _ShareClubPageState extends ConsumerState<ShareClubPage> {
     );
   }
 }
-

@@ -5,8 +5,7 @@ import 'package:kelompok_strava_uas_moprog/features/notifications/notification_p
 import 'package:kelompok_strava_uas_moprog/features/notifications/notification_store.dart';
 
 void main() {
-  test('FirestoreNotificationStore membaca dan mem-parsing notifikasi dari Firestore',
-      () async {
+  test('FirestoreNotificationStore membaca dan mem-parsing notifikasi dari Firestore', () async {
     final store = FirestoreNotificationStore(
       fallback: MemoryNotificationStore(),
       userId: () => 'uid_1',
@@ -33,8 +32,7 @@ void main() {
     expect(loaded.single.isRead, isTrue);
   });
 
-  test('notificationsProvider memuat dari store dan menyimpan perubahan status baca',
-      () async {
+  test('notificationsProvider memuat dari store dan menyimpan perubahan status baca', () async {
     final store = MemoryNotificationStore([
       NotificationItem(
         id: 'n1',

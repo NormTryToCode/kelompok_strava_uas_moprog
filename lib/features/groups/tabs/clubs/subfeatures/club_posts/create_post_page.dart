@@ -199,10 +199,7 @@ class _CreatePostPageState extends ConsumerState<CreatePostPage> {
       hintStyle: const TextStyle(color: Styles.textSecondary),
       filled: true,
       fillColor: Styles.fieldFill,
-      counterStyle: const TextStyle(
-        color: Styles.textSecondary,
-        fontSize: 12,
-      ),
+      counterStyle: const TextStyle(color: Styles.textSecondary, fontSize: 12),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       enabledBorder: border(Styles.cardBorder, 1.2),
       focusedBorder: border(Styles.teal, 1.8),
@@ -539,4 +536,3 @@ class _Header extends StatelessWidget {
     );
   }
 }
-

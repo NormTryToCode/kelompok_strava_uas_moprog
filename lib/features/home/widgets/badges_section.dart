@@ -17,14 +17,16 @@ class BadgesSection extends StatelessWidget {
     {
       'title': 'Rookie Runner',
       'image': 'asset/images/rookie_runner.png',
-      'description': 'Reach a total distance of 25 km across all recorded runs.',
+      'description':
+          'Reach a total distance of 25 km across all recorded runs.',
       'progressText': '18.5 / 25 km',
       'progress': '0.74',
     },
     {
       'title': 'Master Runner',
       'image': 'asset/images/master_runner.png',
-      'description': 'Reach a total distance of 100 km and maintain a 7-day streak.',
+      'description':
+          'Reach a total distance of 100 km and maintain a 7-day streak.',
       'progressText': '42.0 / 100 km',
       'progress': '0.42',
     },
@@ -38,7 +40,8 @@ class BadgesSection extends StatelessWidget {
     {
       'title': 'Elite Global Runner',
       'image': 'asset/images/elite_global_runner.png',
-      'description': 'Complete 500 km total distance to join the top global runners.',
+      'description':
+          'Complete 500 km total distance to join the top global runners.',
       'progressText': '42.0 / 500 km',
       'progress': '0.08',
     },
@@ -62,8 +65,10 @@ class BadgesSection extends StatelessWidget {
           cardBuilder: (context, badge) => _BadgeCard(
             title: badge['title']!,
             image: badge['image']!,
-            progress: (double.tryParse(badge['progress'] ?? '0') ?? 0.0)
-                .clamp(0.0, 1.0),
+            progress: (double.tryParse(badge['progress'] ?? '0') ?? 0.0).clamp(
+              0.0,
+              1.0,
+            ),
             onTap: () => _showBadgeDetailModal(context, badge),
           ),
         ),
@@ -72,7 +77,10 @@ class BadgesSection extends StatelessWidget {
   }
 
   void _showBadgeDetailModal(BuildContext context, Map<String, String> badge) {
-    final progress = (double.tryParse(badge['progress'] ?? '0') ?? 0.0).clamp(0.0, 1.0);
+    final progress = (double.tryParse(badge['progress'] ?? '0') ?? 0.0).clamp(
+      0.0,
+      1.0,
+    );
     final isUnlocked = progress >= 1.0;
     final percent = (progress * 100).round();
 
@@ -178,7 +186,9 @@ class BadgesSection extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: isUnlocked ? Styles.success : Styles.primaryLight,
+                          color: isUnlocked
+                              ? Styles.success
+                              : Styles.primaryLight,
                         ),
                       ),
                     ],
@@ -245,7 +255,9 @@ class _BadgeCard extends StatelessWidget {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             gradient: Styles.radialGlow(
-                              color: isUnlocked ? Styles.success : Styles.primary,
+                              color: isUnlocked
+                                  ? Styles.success
+                                  : Styles.primary,
                               intensity: 0.24,
                             ),
                           ),

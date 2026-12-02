@@ -10,59 +10,61 @@ class RandomSportWidget extends StatefulWidget {
 }
 
 class _RandomSportWidgetState extends State<RandomSportWidget> {
-
   late Map<String, dynamic> currentSport;
 
   @override
   void initState() {
     super.initState();
-    currentSport = getRandomSport(); 
+    currentSport = getRandomSport();
   }
 
   @override
   Widget build(BuildContext context) {
     return Center(
-    child : Container(
-      width: 300,
-      height: 300,
-      decoration: Styles.cardDecoration(
-        withGlow: true,
-        borderColor: Styles.borderStrong,
-      ),
-      child: Center(
-        child: Column( 
-          mainAxisSize: MainAxisSize.min,
-          children:[
-            Text("Random Sport to do today", 
-              style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
-            SizedBox(height: 18),
-            Icon(
-              currentSport['icon'], 
-              size: 64,             
-              color: Styles.primary,  
-            ),
-            SizedBox(height: 2,),
-            Text(currentSport['name']),
-            SizedBox(height: 4,),
-            ElevatedButton(onPressed: (){
-                setState(() {
-                  currentSport = getRandomSport();
-                });
-              }, 
-              style: ElevatedButton.styleFrom(
+      child: Container(
+        width: 300,
+        height: 300,
+        decoration: Styles.cardDecoration(
+          withGlow: true,
+          borderColor: Styles.borderStrong,
+        ),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                "Random Sport to do today",
+                style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
+              ),
+              SizedBox(height: 18),
+              Icon(currentSport['icon'], size: 64, color: Styles.primary),
+              SizedBox(height: 2),
+              Text(currentSport['name']),
+              SizedBox(height: 4),
+              ElevatedButton(
+                onPressed: () {
+                  setState(() {
+                    currentSport = getRandomSport();
+                  });
+                },
+                style: ElevatedButton.styleFrom(
                   backgroundColor: Styles.canvas,
                   foregroundColor: Colors.white,
-                  shape: const StadiumBorder(),                   
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  shape: const StadiumBorder(),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 12,
+                  ),
                 ),
-              child: Text("Choose For Me", 
-                  style: TextStyle(fontWeight: FontWeight.bold)
-                  )
-              )
-            ]
-          )
+                child: Text(
+                  "Choose For Me",
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
         ),
-      )
+      ),
     );
   }
 }

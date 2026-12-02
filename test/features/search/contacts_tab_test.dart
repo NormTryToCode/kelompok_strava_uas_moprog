@@ -10,17 +10,22 @@ void main() {
 
   testWidgets('menampilkan ajakan izin sebelum daftar kontak', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: ContactsTab(contacts: contacts))),
+      const MaterialApp(
+        home: Scaffold(body: ContactsTab(contacts: contacts)),
+      ),
     );
 
     expect(find.text('Find friends in your contacts'), findsOneWidget);
     expect(find.text('Aulia Rahma'), findsNothing);
   });
 
-  testWidgets('setelah diizinkan, kontak tampil dan Invite menjadi Invited',
-      (tester) async {
+  testWidgets('setelah diizinkan, kontak tampil dan Invite menjadi Invited', (
+    tester,
+  ) async {
     await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: ContactsTab(contacts: contacts))),
+      const MaterialApp(
+        home: Scaffold(body: ContactsTab(contacts: contacts)),
+      ),
     );
 
     await tester.tap(find.text('Allow access'));

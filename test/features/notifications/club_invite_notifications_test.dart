@@ -33,18 +33,19 @@ class _StubInvitesNotifier extends MyPendingInvitesNotifier {
 }
 
 ClubInvite _invite() => ClubInvite(
-      clubId: 'club1',
-      clubName: 'Stride Runners',
-      friendId: 'u1',
-      friendName: 'Angga',
-      username: 'angga',
-      invitedByName: 'Louis',
-      invitedAt: DateTime(2026, 11, 28),
-    );
+  clubId: 'club1',
+  clubName: 'Stride Runners',
+  friendId: 'u1',
+  friendName: 'Angga',
+  username: 'angga',
+  invitedByName: 'Louis',
+  invitedAt: DateTime(2026, 11, 28),
+);
 
 void main() {
-  testWidgets('Accept undangan klub memanggil accept dan menambah notifikasi',
-      (tester) async {
+  testWidgets('Accept undangan klub memanggil accept dan menambah notifikasi', (
+    tester,
+  ) async {
     final stub = _StubInvitesNotifier([_invite()]);
     final container = ProviderContainer(
       overrides: [
@@ -78,8 +79,9 @@ void main() {
     );
   });
 
-  testWidgets('Decline undangan klub menghapus kartu tanpa notifikasi gabung',
-      (tester) async {
+  testWidgets('Decline undangan klub menghapus kartu tanpa notifikasi gabung', (
+    tester,
+  ) async {
     final stub = _StubInvitesNotifier([_invite()]);
     final container = ProviderContainer(
       overrides: [

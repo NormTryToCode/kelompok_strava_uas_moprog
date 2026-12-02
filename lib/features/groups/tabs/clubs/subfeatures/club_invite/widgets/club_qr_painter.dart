@@ -19,8 +19,10 @@ class ClubQrPainter extends CustomPainter {
     final fg = Paint()..color = foregroundColor;
     final bg = Paint()..color = backgroundColor;
 
-    var state =
-        seed.codeUnits.fold<int>(17, (h, c) => (h * 31 + c) & 0x7fffffff);
+    var state = seed.codeUnits.fold<int>(
+      17,
+      (h, c) => (h * 31 + c) & 0x7fffffff,
+    );
 
     final centerMin = (modules ~/ 2) - 3;
     final centerMax = (modules ~/ 2) + 3;

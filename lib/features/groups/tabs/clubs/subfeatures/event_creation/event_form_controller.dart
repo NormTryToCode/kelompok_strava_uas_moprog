@@ -109,11 +109,13 @@ class EventFormController extends ChangeNotifier {
 
   void _addPaceRange() {
     final start = paceRanges.isEmpty ? 0.0 : (paceRanges.last.maxValue ?? 0.0);
-    paceRanges.add(PaceRangeDraft(
-      id: _nextPaceId++,
-      min: _formatPace(start),
-      max: _formatPace(start + 10),
-    ));
+    paceRanges.add(
+      PaceRangeDraft(
+        id: _nextPaceId++,
+        min: _formatPace(start),
+        max: _formatPace(start + 10),
+      ),
+    );
   }
 
   void removePaceRange(int id) {
@@ -182,15 +184,15 @@ class EventFormController extends ChangeNotifier {
   }
 
   bool get isValid => [
-        nameError,
-        sportError,
-        dateError,
-        locationError,
-        kindError,
-        paceError,
-        distanceError,
-        capacityError,
-      ].every((error) => error == null);
+    nameError,
+    sportError,
+    dateError,
+    locationError,
+    kindError,
+    paceError,
+    distanceError,
+    capacityError,
+  ].every((error) => error == null);
 
   Event buildEvent(Club club) {
     final now = DateTime.now();

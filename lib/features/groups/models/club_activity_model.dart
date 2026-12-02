@@ -29,11 +29,7 @@ class ClubActivity {
     required this.recordedAt,
   });
 
-  ClubActivity copyWith({
-    String? title,
-    int? kudosCount,
-    bool? hasKudos,
-  }) {
+  ClubActivity copyWith({String? title, int? kudosCount, bool? hasKudos}) {
     return ClubActivity(
       id: id,
       clubId: clubId,
@@ -51,19 +47,19 @@ class ClubActivity {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'clubId': clubId,
-        'userId': userId,
-        'athleteName': athleteName,
-        'title': title,
-        'sportId': sport.id,
-        'distanceKm': distanceKm,
-        'movingTimeSeconds': movingTimeSeconds,
-        'elevationGainMeters': elevationGainMeters,
-        'kudosCount': kudosCount,
-        'hasKudos': hasKudos,
-        'recordedAt': recordedAt.toIso8601String(),
-      };
+    'id': id,
+    'clubId': clubId,
+    'userId': userId,
+    'athleteName': athleteName,
+    'title': title,
+    'sportId': sport.id,
+    'distanceKm': distanceKm,
+    'movingTimeSeconds': movingTimeSeconds,
+    'elevationGainMeters': elevationGainMeters,
+    'kudosCount': kudosCount,
+    'hasKudos': hasKudos,
+    'recordedAt': recordedAt.toIso8601String(),
+  };
 
   factory ClubActivity.fromJson(Map<String, dynamic> json) {
     return ClubActivity(
@@ -78,7 +74,8 @@ class ClubActivity {
       elevationGainMeters: (json['elevationGainMeters'] as num?)?.toInt() ?? 0,
       kudosCount: (json['kudosCount'] as num?)?.toInt() ?? 0,
       hasKudos: json['hasKudos'] as bool? ?? false,
-      recordedAt: DateTime.tryParse(json['recordedAt'] as String? ?? '') ??
+      recordedAt:
+          DateTime.tryParse(json['recordedAt'] as String? ?? '') ??
           DateTime.now(),
     );
   }

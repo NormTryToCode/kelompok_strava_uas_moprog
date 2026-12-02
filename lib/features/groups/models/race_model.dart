@@ -22,13 +22,13 @@ class RaceDistanceTier {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'label': label,
-        'distanceKm': distanceKm,
-        'priceIdr': priceIdr,
-        'elevationGainMeters': elevationGainMeters,
-        'description': description,
-      };
+    'id': id,
+    'label': label,
+    'distanceKm': distanceKm,
+    'priceIdr': priceIdr,
+    'elevationGainMeters': elevationGainMeters,
+    'description': description,
+  };
 
   factory RaceDistanceTier.fromJson(Map<String, dynamic> json) {
     return RaceDistanceTier(
@@ -177,49 +177,50 @@ class Race {
       maxParticipants: maxParticipants,
       isFeatured: isFeatured ?? this.isFeatured,
       isRegistered: isRegistered ?? this.isRegistered,
-      selectedTierId:
-          clearSelectedTier ? null : (selectedTierId ?? this.selectedTierId),
+      selectedTierId: clearSelectedTier
+          ? null
+          : (selectedTierId ?? this.selectedTierId),
       registrations: registrations ?? this.registrations,
       createdAt: createdAt,
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'subtitle': subtitle,
-        'description': description,
-        'sportId': sport.id,
-        'organizerClubId': organizerClubId,
-        'organizerName': organizerName,
-        'startDate': startDate.toIso8601String(),
-        'endDate': endDate?.toIso8601String(),
-        'city': city,
-        'region': region,
-        'country': country,
-        'latitude': latitude,
-        'longitude': longitude,
-        'coverImageUrl': coverImageUrl,
-        'landmarkQuery': landmarkQuery,
-        'registrationUrl': registrationUrl,
-        'distanceTiers': [for (final tier in distanceTiers) tier.toJson()],
-        'terrain': terrain,
-        'elevationProfile': elevationProfile.name,
-        'elevationGainMeters': elevationGainMeters,
-        'avgTemperatureCelsius': avgTemperatureCelsius,
-        'humidityLabel': humidityLabel,
-        'windLabel': windLabel,
-        'priceTier': priceTier.name,
-        'minPriceIdr': minPriceIdr,
-        'tags': tags,
-        'registeredCount': registeredCount,
-        'maxParticipants': maxParticipants,
-        'isFeatured': isFeatured,
-        'isRegistered': isRegistered,
-        'selectedTierId': selectedTierId,
-        'registrations': registrations,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'subtitle': subtitle,
+    'description': description,
+    'sportId': sport.id,
+    'organizerClubId': organizerClubId,
+    'organizerName': organizerName,
+    'startDate': startDate.toIso8601String(),
+    'endDate': endDate?.toIso8601String(),
+    'city': city,
+    'region': region,
+    'country': country,
+    'latitude': latitude,
+    'longitude': longitude,
+    'coverImageUrl': coverImageUrl,
+    'landmarkQuery': landmarkQuery,
+    'registrationUrl': registrationUrl,
+    'distanceTiers': [for (final tier in distanceTiers) tier.toJson()],
+    'terrain': terrain,
+    'elevationProfile': elevationProfile.name,
+    'elevationGainMeters': elevationGainMeters,
+    'avgTemperatureCelsius': avgTemperatureCelsius,
+    'humidityLabel': humidityLabel,
+    'windLabel': windLabel,
+    'priceTier': priceTier.name,
+    'minPriceIdr': minPriceIdr,
+    'tags': tags,
+    'registeredCount': registeredCount,
+    'maxParticipants': maxParticipants,
+    'isFeatured': isFeatured,
+    'isRegistered': isRegistered,
+    'selectedTierId': selectedTierId,
+    'registrations': registrations,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory Race.fromJson(Map<String, dynamic> json, {String? currentUid}) {
     final tiersRaw = json['distanceTiers'] as List? ?? const [];
@@ -243,7 +244,8 @@ class Race {
       sport: ClubSport.byId(json['sportId'] as String? ?? 'running'),
       organizerClubId: json['organizerClubId'] as String? ?? '',
       organizerName: json['organizerName'] as String? ?? '',
-      startDate: DateTime.tryParse(json['startDate'] as String? ?? '') ??
+      startDate:
+          DateTime.tryParse(json['startDate'] as String? ?? '') ??
           DateTime(2027, 1, 1),
       endDate: json['endDate'] != null
           ? DateTime.tryParse(json['endDate'] as String)
@@ -282,7 +284,8 @@ class Race {
       isRegistered: isRegistered,
       selectedTierId: selectedTierId,
       registrations: registrations,
-      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+      createdAt:
+          DateTime.tryParse(json['createdAt'] as String? ?? '') ??
           DateTime.now(),
     );
   }

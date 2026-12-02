@@ -66,4 +66,3 @@ class RecentSearchesList extends StatelessWidget {
     );
   }
 }
-

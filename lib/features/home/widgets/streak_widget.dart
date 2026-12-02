@@ -19,10 +19,40 @@ class StreakWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(athleteProfileProvider);
+
     final int resolvedWeekly =
         (weeklyProgress?.round() ?? profile.effectiveWeeklyStreak()).clamp(0, 7);
-    final int resolvedOverall =
-        math.max(0, overallProgress?.round() ?? profile.effectiveStreak());
+
+    final int resolvedOverall = math.max(
+      0,
+      overallProgress?.round() ?? profile.effectiveStreak(),
+    );
+
+    String tier;
+    int nextMilestone;
+
+    if (resolvedOverall <= 30) {
+      tier = 'BEGINNER';
+      nextMilestone = 30;
+    } else if (resolvedOverall <= 60) {
+      tier = 'DEDICATED';
+      nextMilestone = 60;
+    } else if (resolvedOverall <= 100) {
+      tier = 'ELITE';
+      nextMilestone = 100;
+    } else if (resolvedOverall <= 180) {
+      tier = 'CHAMPION';
+      nextMilestone = 180;
+    } else {
+      tier = 'LEGENDARY';
+      nextMilestone = 180;
+    }
+
+    final bool isLegendary = resolvedOverall > 180;
+
+    final double overallRingProgress = isLegendary
+        ? 1.0
+        : (resolvedOverall / nextMilestone).clamp(0.0, 1.0);
 
     return Row(
       children: [
@@ -61,9 +91,7 @@ class StreakWidget extends ConsumerWidget {
             ),
           ),
         ),
-
         const SizedBox(width: 12),
-
         Expanded(
           child: Container(
             height: 200,
@@ -75,10 +103,10 @@ class StreakWidget extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 CircularProgressIconWidget(
-                  progress: (resolvedOverall / 30).clamp(0.0, 1.0),
+                  progress: overallRingProgress,
                   icon: Icons.local_fire_department_rounded,
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 const Text(
                   'Overall Streak',
                   style: TextStyle(
@@ -87,11 +115,23 @@ class StreakWidget extends ConsumerWidget {
                     color: Styles.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 5),
                 Text(
-                  '$resolvedOverall / 30 Days',
+                  tier,
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.2,
+                    color: Styles.warning,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  isLegendary
+                      ? '$resolvedOverall Days • MAX TIER'
+                      : '$resolvedOverall / $nextMilestone Days',
+                  style: const TextStyle(
+                    fontSize: 12,
                     color: Styles.textSecondary,
                   ),
                 ),

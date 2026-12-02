@@ -19,14 +19,13 @@ class NotificationsPage extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(myPendingInvitesProvider.notifier).accept(invite);
-      final clubLabel =
-          invite.clubName.isNotEmpty ? invite.clubName : 'the club';
+      final clubLabel = invite.clubName.isNotEmpty
+          ? invite.clubName
+          : 'the club';
       ref
           .read(notificationsProvider.notifier)
           .notifyClubJoined(clubName: clubLabel);
-      messenger.showSnackBar(
-        SnackBar(content: Text('Joined $clubLabel')),
-      );
+      messenger.showSnackBar(SnackBar(content: Text('Joined $clubLabel')));
     } catch (_) {
       messenger.showSnackBar(
         const SnackBar(content: Text('Failed to accept club invite.')),
@@ -136,8 +135,10 @@ class NotificationsPage extends ConsumerWidget {
                   Center(
                     child: Text(
                       'No notifications yet',
-                      style:
-                          TextStyle(color: Styles.textSecondary, fontSize: 18),
+                      style: TextStyle(
+                        color: Styles.textSecondary,
+                        fontSize: 18,
+                      ),
                     ),
                   ),
                 ],
@@ -220,8 +221,9 @@ class _ClubInviteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final clubName =
-        invite.clubName.isNotEmpty ? invite.clubName : 'a Stride club';
+    final clubName = invite.clubName.isNotEmpty
+        ? invite.clubName
+        : 'a Stride club';
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       padding: const EdgeInsets.all(14),

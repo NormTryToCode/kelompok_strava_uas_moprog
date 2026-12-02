@@ -449,4 +449,3 @@ class _InvitableFriendTile extends StatelessWidget {
     );
   }
 }
-

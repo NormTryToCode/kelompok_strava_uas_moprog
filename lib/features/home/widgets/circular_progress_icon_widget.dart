@@ -6,7 +6,6 @@ class CircularProgressIconWidget extends StatelessWidget {
   final IconData icon;
   final double size;
   final double strokeWidth;
-  
 
   const CircularProgressIconWidget({
     super.key,
@@ -31,17 +30,11 @@ class CircularProgressIconWidget extends StatelessWidget {
               value: progress,
               strokeWidth: strokeWidth,
               backgroundColor: Styles.border,
-              valueColor: const AlwaysStoppedAnimation(
-                Styles.primaryLight,
-              ),
+              valueColor: const AlwaysStoppedAnimation(Styles.primaryLight),
               strokeCap: StrokeCap.round,
             ),
           ),
-          Icon(
-            icon,
-            size: size * 0.60,
-            color: getStatusColor(progress),
-          ),
+          Icon(icon, size: size * 0.60, color: getStatusColor(progress)),
         ],
       ),
     );

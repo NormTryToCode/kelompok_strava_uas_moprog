@@ -44,32 +44,35 @@ void main() {
   });
 
   testWidgets(
-      'Join Club menambah anggota, berubah Joined, dan memicu notifikasi',
-      (tester) async {
-    final container = ProviderContainer(
-      overrides: [
-        joinedClubsStoreProvider.overrideWithValue(MemoryJoinedClubsStore()),
-        settingsStoreProvider.overrideWithValue(MemorySettingsStore()),
-        notificationStoreProvider.overrideWithValue(MemoryNotificationStore()),
-        pendingClubInvitesProvider.overrideWithValue(const []),
-      ],
-    );
-    addTearDown(container.dispose);
-    final unreadBefore = container.read(unreadCountProvider);
+    'Join Club menambah anggota, berubah Joined, dan memicu notifikasi',
+    (tester) async {
+      final container = ProviderContainer(
+        overrides: [
+          joinedClubsStoreProvider.overrideWithValue(MemoryJoinedClubsStore()),
+          settingsStoreProvider.overrideWithValue(MemorySettingsStore()),
+          notificationStoreProvider.overrideWithValue(
+            MemoryNotificationStore(),
+          ),
+          pendingClubInvitesProvider.overrideWithValue(const []),
+        ],
+      );
+      addTearDown(container.dispose);
+      final unreadBefore = container.read(unreadCountProvider);
 
-    await tester.pumpWidget(_page(container: container));
+      await tester.pumpWidget(_page(container: container));
 
-    await tester.tap(find.text('Join Club'));
-    await tester.pump();
+      await tester.tap(find.text('Join Club'));
+      await tester.pump();
 
-    expect(find.text('Joined'), findsOneWidget);
-    expect(find.text('1,001 runners • Jakarta'), findsOneWidget);
-    expect(container.read(unreadCountProvider), unreadBefore + 1);
-    expect(
-      container.read(notificationsProvider).first.title,
-      'Joined Jakarta Sunrise Runners',
-    );
-  });
+      expect(find.text('Joined'), findsOneWidget);
+      expect(find.text('1,001 runners • Jakarta'), findsOneWidget);
+      expect(container.read(unreadCountProvider), unreadBefore + 1);
+      expect(
+        container.read(notificationsProvider).first.title,
+        'Joined Jakarta Sunrise Runners',
+      );
+    },
+  );
 
   testWidgets('mengetuk Joined membatalkan keanggotaan', (tester) async {
     await tester.pumpWidget(_page());

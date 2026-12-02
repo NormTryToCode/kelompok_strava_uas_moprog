@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/auth/auth_providers.dart';
+import 'package:kelompok_strava_uas_moprog/features/creators/page.dart';
 import 'package:kelompok_strava_uas_moprog/features/profile/edit_profile/models/athlete_profile_data.dart';
 import 'package:kelompok_strava_uas_moprog/features/profile/edit_profile/providers/athlete_profile_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/profile/shared/widgets/athlete_avatar_widget.dart';
@@ -118,28 +119,44 @@ class WelcomeBannerWidget extends ConsumerWidget {
                 ? Styles.glow(color: Styles.warning, intensity: 0.22, blur: 12)
                 : null,
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                isDonator
-                    ? Icons.workspace_premium_rounded
-                    : Icons.bolt_rounded,
-                size: 14,
-                color: isDonator ? Styles.warning : Styles.primaryLight,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                isDonator ? 'DONATOR' : 'READY',
-                style: TextStyle(
-                  color: isDonator ? Styles.warning : Styles.primaryLight,
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.8,
+          child: ElevatedButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const CreatorPage(),
                 ),
-              ),
-            ],
-          ),
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: isDonator
+                  ? Styles.warning.withValues(alpha: 0.16)
+                  : Styles.surfaceHighlight,
+              foregroundColor: isDonator ? Styles.warning : Styles.primaryLight,
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  isDonator
+            ? Icons.workspace_premium_rounded
+            : Icons.bolt_rounded,
+        size: 14,
+      ),
+      const SizedBox(width: 4),
+      Text(
+        isDonator ? 'DONATOR' : 'READY',
+        style: const TextStyle(
+          fontSize: 10.5,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.8,
+        ),
+      ),
+    ],
+  ),
+),
         ),
       ],
     );

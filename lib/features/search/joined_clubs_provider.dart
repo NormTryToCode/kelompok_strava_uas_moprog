@@ -28,7 +28,7 @@ class PrefsJoinedClubsStore implements JoinedClubsStore {
   SharedPreferencesAsync? _cache;
 
   PrefsJoinedClubsStore({String Function()? userId})
-      : _userId = userId ?? resolveStorageUserId;
+    : _userId = userId ?? resolveStorageUserId;
 
   SharedPreferencesAsync get _prefs => _cache ??= SharedPreferencesAsync();
 
@@ -59,8 +59,8 @@ class FirestoreJoinedClubsStore implements JoinedClubsStore {
     this.readAll,
     this.saveDoc,
     String Function()? userId,
-  })  : _userId = userId ?? resolveStorageUserId,
-        _fallback = fallback ?? PrefsJoinedClubsStore(userId: userId);
+  }) : _userId = userId ?? resolveStorageUserId,
+       _fallback = fallback ?? PrefsJoinedClubsStore(userId: userId);
 
   @override
   Future<Set<String>> read() async {
@@ -152,7 +152,6 @@ class JoinedClubsNotifier extends Notifier<Set<String>> {
   }
 }
 
-final joinedClubsProvider =
-    NotifierProvider<JoinedClubsNotifier, Set<String>>(
+final joinedClubsProvider = NotifierProvider<JoinedClubsNotifier, Set<String>>(
   JoinedClubsNotifier.new,
 );

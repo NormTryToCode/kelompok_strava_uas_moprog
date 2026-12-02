@@ -92,9 +92,7 @@ class EventRecurrence {
   String summary(DateTime start) {
     if (!isMonthly) {
       final day = weekdayName(start.weekday);
-      return interval == 1
-          ? 'Every $day'
-          : 'Every $interval weeks on $day';
+      return interval == 1 ? 'Every $day' : 'Every $interval weeks on $day';
     }
 
     final rule = monthlyByWeekday
@@ -135,10 +133,10 @@ class EventRecurrence {
   }
 
   Map<String, dynamic> toJson() => {
-        'isMonthly': isMonthly,
-        'interval': interval,
-        'monthlyByWeekday': monthlyByWeekday,
-      };
+    'isMonthly': isMonthly,
+    'interval': interval,
+    'monthlyByWeekday': monthlyByWeekday,
+  };
 
   factory EventRecurrence.fromJson(Map<String, dynamic> json) {
     return EventRecurrence(
@@ -317,7 +315,7 @@ class Event {
     final ranges = json['paceRanges'];
     final participantIds =
         (json['participantIds'] as List?)?.whereType<String>().toList() ??
-            const [];
+        const [];
     final hasUid = currentUid != null && currentUid.isNotEmpty;
     final isAttending = hasUid
         ? participantIds.contains(currentUid)
@@ -334,7 +332,8 @@ class Event {
               orElse: () => ClubSport.allSports,
             )
           : null,
-      startsAt: DateTime.tryParse(json['startsAt'] as String? ?? '') ??
+      startsAt:
+          DateTime.tryParse(json['startsAt'] as String? ?? '') ??
           DateTime.now(),
       recurrence: recurrence is Map<String, dynamic>
           ? EventRecurrence.fromJson(recurrence)
@@ -362,14 +361,14 @@ class Event {
           : null,
       paceRanges: ranges is List
           ? ranges
-              .whereType()
-              .map(
-                (r) => PaceRange(
-                  min: (r['min'] as num?)?.toDouble() ?? 0,
-                  max: (r['max'] as num?)?.toDouble() ?? 0,
-                ),
-              )
-              .toList()
+                .whereType()
+                .map(
+                  (r) => PaceRange(
+                    min: (r['min'] as num?)?.toDouble() ?? 0,
+                    max: (r['max'] as num?)?.toDouble() ?? 0,
+                  ),
+                )
+                .toList()
           : const [],
       distance: (json['distance'] as num?)?.toDouble(),
       distanceUnit: DistanceUnit.values.firstWhere(
@@ -386,7 +385,8 @@ class Event {
       clubMembersOnly: json['clubMembersOnly'] as bool? ?? true,
       capacity: (json['capacity'] as num?)?.toInt(),
       attendeeCount: participantIds.length,
-      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+      createdAt:
+          DateTime.tryParse(json['createdAt'] as String? ?? '') ??
           DateTime.now(),
       isAttending: isAttending,
       clubMemberCount: (json['clubMemberCount'] as num?)?.toInt(),

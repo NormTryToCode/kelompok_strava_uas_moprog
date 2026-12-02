@@ -79,10 +79,7 @@ class _EventSportSearchSheetBodyState
                 onChanged: (value) => setState(() => _query = value),
                 textInputAction: TextInputAction.search,
                 cursorColor: Styles.primaryLight,
-                style: const TextStyle(
-                  fontSize: 15,
-                  color: Styles.textPrimary,
-                ),
+                style: const TextStyle(fontSize: 15, color: Styles.textPrimary),
                 decoration: InputDecoration(
                   hintText: 'Search sport (e.g. Running, Cycling, Yoga)',
                   hintStyle: const TextStyle(color: Styles.textSecondary),

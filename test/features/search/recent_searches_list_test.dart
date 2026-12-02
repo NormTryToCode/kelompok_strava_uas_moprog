@@ -7,8 +7,9 @@ Widget _wrap(RecentSearchesList list) {
 }
 
 void main() {
-  testWidgets('menampilkan judul, tombol Clear all, dan item riwayat',
-      (tester) async {
+  testWidgets('menampilkan judul, tombol Clear all, dan item riwayat', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _wrap(
         RecentSearchesList(
@@ -61,8 +62,9 @@ void main() {
     expect(selected, 'swim');
   });
 
-  testWidgets('ikon tutup memanggil onRemove dengan kueri yang benar',
-      (tester) async {
+  testWidgets('ikon tutup memanggil onRemove dengan kueri yang benar', (
+    tester,
+  ) async {
     String? removed;
 
     await tester.pumpWidget(

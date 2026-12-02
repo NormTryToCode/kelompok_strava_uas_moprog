@@ -7,16 +7,15 @@ import 'package:kelompok_strava_uas_moprog/features/settings/settings_store.dart
 
 Widget _wrap() {
   return ProviderScope(
-    overrides: [
-      settingsStoreProvider.overrideWithValue(MemorySettingsStore()),
-    ],
+    overrides: [settingsStoreProvider.overrideWithValue(MemorySettingsStore())],
     child: const MaterialApp(home: GroupsPage()),
   );
 }
 
 void main() {
-  testWidgets('menampilkan judul Groups dan tiga ikon aksi di header',
-      (tester) async {
+  testWidgets('menampilkan judul Groups dan tiga ikon aksi di header', (
+    tester,
+  ) async {
     await tester.pumpWidget(_wrap());
     await tester.pump();
 

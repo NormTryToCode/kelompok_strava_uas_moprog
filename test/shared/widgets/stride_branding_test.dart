@@ -5,8 +5,9 @@ import 'package:kelompok_strava_uas_moprog/shared/widgets/app_footer.dart';
 import 'package:kelompok_strava_uas_moprog/shared/widgets/stride_wordmark.dart';
 
 void main() {
-  testWidgets('StrideWordmark menampilkan logo dan teks STRIDE',
-      (tester) async {
+  testWidgets('StrideWordmark menampilkan logo dan teks STRIDE', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       const MaterialApp(home: Scaffold(body: StrideWordmark())),
     );
@@ -15,8 +16,9 @@ void main() {
     expect(find.byType(Image), findsOneWidget);
   });
 
-  testWidgets('AppFooter menampilkan 5 tab dan memanggil onTap saat diketuk',
-      (tester) async {
+  testWidgets('AppFooter menampilkan 5 tab dan memanggil onTap saat diketuk', (
+    tester,
+  ) async {
     int? tappedIndex;
 
     await tester.pumpWidget(

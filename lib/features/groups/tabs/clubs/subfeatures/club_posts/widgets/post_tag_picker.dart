@@ -66,4 +66,3 @@ class PostTagPicker extends StatelessWidget {
     );
   }
 }
-

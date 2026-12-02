@@ -38,14 +38,18 @@ class DailyStatsSection extends ConsumerWidget {
   ) {
     final today = week.entryForWeekday(refDate.weekday);
     final avgCalories = (week.totalCalories / 7).round();
-    final bestCalories =
-        week.days.fold<int>(0, (m, d) => math.max(m, d.calories));
+    final bestCalories = week.days.fold<int>(
+      0,
+      (m, d) => math.max(m, d.calories),
+    );
     final avgSteps = (week.totalSteps / 7).round();
     final bestSteps = week.days.fold<int>(0, (m, d) => math.max(m, d.steps));
     final todayMinutes = (today.distanceKm * 5.4).round();
     final avgMinutes = ((week.totalDistanceKm / 7) * 5.4).round();
-    final bestDistanceKm =
-        week.days.fold<double>(0.0, (m, d) => math.max(m, d.distanceKm));
+    final bestDistanceKm = week.days.fold<double>(
+      0.0,
+      (m, d) => math.max(m, d.distanceKm),
+    );
     final bestMinutes = (bestDistanceKm * 5.4).round();
 
     return [
@@ -319,10 +323,7 @@ class _DetailRow extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
-              fontSize: 14,
-              color: Styles.textSecondary,
-            ),
+            style: const TextStyle(fontSize: 14, color: Styles.textSecondary),
           ),
           Text(
             value,

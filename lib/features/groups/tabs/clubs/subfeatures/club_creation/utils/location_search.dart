@@ -14,8 +14,7 @@ class LocationSearchException implements Exception {
 }
 
 class LocationSearch {
-  LocationSearch({http.Client? client})
-      : _client = client ?? http.Client();
+  LocationSearch({http.Client? client}) : _client = client ?? http.Client();
 
   final http.Client _client;
 

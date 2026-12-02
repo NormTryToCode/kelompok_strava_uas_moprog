@@ -160,11 +160,7 @@ class _CreateRacePageState extends ConsumerState<CreateRacePage> {
         avgTemperatureCelsius: 26,
         priceTier: _resolvePriceTier(priceIdr),
         minPriceIdr: priceIdr,
-        tags: [
-          _terrain,
-          _sport.name,
-          if (priceIdr <= 0) 'Free',
-        ],
+        tags: [_terrain, _sport.name, if (priceIdr <= 0) 'Free'],
         registeredCount: 1,
         isRegistered: true,
         createdAt: now,
@@ -234,7 +230,9 @@ class _CreateRacePageState extends ConsumerState<CreateRacePage> {
                       duration: const Duration(milliseconds: 220),
                       height: 4,
                       decoration: BoxDecoration(
-                        color: i <= _step ? Styles.primary : Styles.borderStrong,
+                        color: i <= _step
+                            ? Styles.primary
+                            : Styles.borderStrong,
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),

@@ -3,10 +3,7 @@ import 'package:flutter/material.dart';
 class RegisterSecondaryActions extends StatelessWidget {
   final VoidCallback? onLoginTap;
 
-  const RegisterSecondaryActions({
-    super.key,
-    this.onLoginTap,
-  });
+  const RegisterSecondaryActions({super.key, this.onLoginTap});
 
   @override
   Widget build(BuildContext context) {
@@ -20,16 +17,11 @@ class RegisterSecondaryActions extends StatelessWidget {
           width: 1.2,
         ),
         minimumSize: const Size(double.infinity, 44),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       child: const Text(
         'Already have an account? Login',
-        style: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-        ),
+        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
       ),
     );
   }

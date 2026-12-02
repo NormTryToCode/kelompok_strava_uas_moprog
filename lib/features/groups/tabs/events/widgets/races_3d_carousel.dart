@@ -190,10 +190,7 @@ class _Races3DCarouselState extends State<Races3DCarousel> {
           child: SizedBox(
             width: cardWidth,
             height: 292,
-            child: RaceShowcaseCard(
-              race: race,
-              onTap: () {},
-            ),
+            child: RaceShowcaseCard(race: race, onTap: () {}),
           ),
         ),
       ),

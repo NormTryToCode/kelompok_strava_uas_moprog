@@ -42,8 +42,9 @@ void main() {
     expect(find.text('Dewi Anggraini'), findsOneWidget);
   });
 
-  testWidgets('mengetuk Follow mengubah tombol menjadi Following',
-      (tester) async {
+  testWidgets('mengetuk Follow mengubah tombol menjadi Following', (
+    tester,
+  ) async {
     final container = ProviderContainer(
       overrides: [followStoreProvider.overrideWithValue(MemoryFollowStore())],
     );

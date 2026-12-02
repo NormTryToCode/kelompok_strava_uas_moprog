@@ -36,9 +36,8 @@ class _EventsTabState extends ConsumerState<EventsTab> {
     final now = DateTime.now();
 
     return eventsAsync.when(
-      loading: () => const Center(
-        child: CircularProgressIndicator(color: Styles.primary),
-      ),
+      loading: () =>
+          const Center(child: CircularProgressIndicator(color: Styles.primary)),
       error: (_, _) => Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -481,7 +480,8 @@ class _CompactEventGridCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final d = event.startsAt;
-    final dateTag = '${d.day} ${monthShort(d.month)} \u00b7 ${formatClock24(d)}';
+    final dateTag =
+        '${d.day} ${monthShort(d.month)} \u00b7 ${formatClock24(d)}';
     final query = event.isVirtual
         ? null
         : LocationPhotoQuery(
@@ -768,11 +768,7 @@ class _CompactRaceTile extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(
-                      race.sport.icon,
-                      size: 16,
-                      color: Styles.primaryLight,
-                    ),
+                    Icon(race.sport.icon, size: 16, color: Styles.primaryLight),
                     const Spacer(),
                     Text(
                       formatDate(race.startDate).split(',').first,
@@ -888,10 +884,7 @@ class _EmptyJoinedEventsCard extends StatelessWidget {
                 SizedBox(height: 2),
                 Text(
                   'RSVP to a club session to track it here.',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Styles.textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 12, color: Styles.textSecondary),
                 ),
               ],
             ),

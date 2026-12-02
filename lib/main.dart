@@ -11,9 +11,7 @@ import 'package:media_kit/media_kit.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   MediaKit.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await AuthService.initializeGoogleSignIn();
   runApp(
     ProviderScope(
@@ -77,10 +75,7 @@ class _DarkCanvasPageTransitionsBuilder extends PageTransitionsBuilder {
           begin: const Offset(0.06, 0),
           end: Offset.zero,
         ).animate(curved),
-        child: FadeTransition(
-          opacity: curved,
-          child: child,
-        ),
+        child: FadeTransition(opacity: curved, child: child),
       ),
     );
   }

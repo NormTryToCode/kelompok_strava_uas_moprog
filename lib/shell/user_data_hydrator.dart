@@ -9,12 +9,12 @@ import 'package:kelompok_strava_uas_moprog/shared/providers/follow_provider.dart
 
 final userDataHydratorProvider = Provider<Future<void> Function()>((ref) {
   return () => Future.wait([
-        ref.read(followProvider.notifier).load(),
-        ref.read(searchHistoryProvider.notifier).load(),
-        ref.read(notificationsProvider.notifier).load(),
-        ref.read(settingsProvider.notifier).load(),
-        ref.read(activityProvider.notifier).load(),
-        ref.read(joinedClubsProvider.notifier).load(),
-        ref.read(feedPostsProvider.notifier).load(),
-      ]);
+    ref.read(followProvider.notifier).load(),
+    ref.read(searchHistoryProvider.notifier).load(),
+    ref.read(notificationsProvider.notifier).load(),
+    ref.read(settingsProvider.notifier).load(),
+    ref.read(activityProvider.notifier).load(),
+    ref.read(joinedClubsProvider.notifier).load(),
+    ref.read(feedPostsProvider.notifier).load(),
+  ]);
 });

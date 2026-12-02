@@ -19,7 +19,7 @@ ProviderContainer _container() {
   final container = ProviderContainer(
     overrides: [
       activityStoreProvider.overrideWithValue(MemoryActivityStore()),
-      settingsStoreProvider.overrideWithValue(MemorySettingsStore())
+      settingsStoreProvider.overrideWithValue(MemorySettingsStore()),
     ],
   );
   addTearDown(container.dispose);
@@ -30,9 +30,7 @@ Widget _page(ProviderContainer container) {
   return UncontrolledProviderScope(
     container: container,
     child: MaterialApp(
-      home: ManualActivityPage(
-        initialDate: DateTime(2026, 11, 10),
-      ),
+      home: ManualActivityPage(initialDate: DateTime(2026, 11, 10)),
     ),
   );
 }
@@ -50,8 +48,9 @@ Future<void> _fill(
 }
 
 void main() {
-  testWidgets('menampilkan judul, kolom, jenis aktivitas, dan tanggal',
-      (tester) async {
+  testWidgets('menampilkan judul, kolom, jenis aktivitas, dan tanggal', (
+    tester,
+  ) async {
     _tallScreen(tester);
     await tester.pumpWidget(_page(_container()));
 
@@ -64,8 +63,9 @@ void main() {
     expect(find.text('10 Nov 2026'), findsOneWidget);
   });
 
-  testWidgets('menyimpan dengan form kosong menampilkan pesan error',
-      (tester) async {
+  testWidgets('menyimpan dengan form kosong menampilkan pesan error', (
+    tester,
+  ) async {
     _tallScreen(tester);
     final container = _container();
 
@@ -92,8 +92,9 @@ void main() {
     expect(container.read(activityProvider).count, 0);
   });
 
-  testWidgets('form valid menyimpan aktivitas dengan data yang benar',
-      (tester) async {
+  testWidgets('form valid menyimpan aktivitas dengan data yang benar', (
+    tester,
+  ) async {
     _tallScreen(tester);
     final container = _container();
 
@@ -118,26 +119,23 @@ void main() {
     expect(saved.date, DateTime(2026, 11, 10));
     expect(find.text('Activity saved'), findsOneWidget);
   });
-  testWidgets('menyimpan aktivitas valid juga menambah notifikasi belum dibaca',
-      (tester) async {
-    _tallScreen(tester);
-    final container = _container();
-    final unreadBefore = container.read(unreadCountProvider);
+  testWidgets(
+    'menyimpan aktivitas valid juga menambah notifikasi belum dibaca',
+    (tester) async {
+      _tallScreen(tester);
+      final container = _container();
+      final unreadBefore = container.read(unreadCountProvider);
 
-    await tester.pumpWidget(_page(container));
-    await _fill(
-      tester,
-      title: 'Evening Run',
-      duration: '30',
-      distance: '5',
-    );
-    await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(_page(container));
+      await _fill(tester, title: 'Evening Run', duration: '30', distance: '5');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
 
-    expect(container.read(unreadCountProvider), unreadBefore + 1);
-    expect(
-      container.read(notificationsProvider).first.title,
-      'Activity logged: Evening Run',
-    );
-  });
+      expect(container.read(unreadCountProvider), unreadBefore + 1);
+      expect(
+        container.read(notificationsProvider).first.title,
+        'Activity logged: Evening Run',
+      );
+    },
+  );
 }

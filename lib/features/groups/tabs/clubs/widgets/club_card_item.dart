@@ -101,4 +101,3 @@ class ClubCardItem extends StatelessWidget {
     );
   }
 }
-

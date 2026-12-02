@@ -148,10 +148,7 @@ class _EmptyState extends StatelessWidget {
   final bool isFiltered;
   final VoidCallback onReset;
 
-  const _EmptyState({
-    required this.isFiltered,
-    required this.onReset,
-  });
+  const _EmptyState({required this.isFiltered, required this.onReset});
 
   @override
   Widget build(BuildContext context) {

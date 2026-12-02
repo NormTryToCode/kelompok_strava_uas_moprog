@@ -8,10 +8,8 @@ final searchHistoryStoreProvider = Provider<SearchHistoryStore>((ref) {
 });
 
 class SearchHistoryNotifier extends Notifier<List<String>> {
-  SearchHistoryNotifier({
-    List<String>? initial,
-    this.maxItems = 8,
-  }) : _initial = List.unmodifiable(initial ?? const <String>[]);
+  SearchHistoryNotifier({List<String>? initial, this.maxItems = 8})
+    : _initial = List.unmodifiable(initial ?? const <String>[]);
 
   final List<String> _initial;
   final int maxItems;
@@ -24,8 +22,9 @@ class SearchHistoryNotifier extends Notifier<List<String>> {
   Future<void> load() async {
     try {
       final stored = await _store.read();
-      final trimmed =
-          stored.length > maxItems ? stored.sublist(0, maxItems) : stored;
+      final trimmed = stored.length > maxItems
+          ? stored.sublist(0, maxItems)
+          : stored;
       state = List.unmodifiable(trimmed);
     } catch (_) {
       return;
@@ -69,5 +68,5 @@ class SearchHistoryNotifier extends Notifier<List<String>> {
 
 final searchHistoryProvider =
     NotifierProvider<SearchHistoryNotifier, List<String>>(
-  SearchHistoryNotifier.new,
-);
+      SearchHistoryNotifier.new,
+    );

@@ -45,4 +45,3 @@ class SettingsTile extends StatelessWidget {
     );
   }
 }
-

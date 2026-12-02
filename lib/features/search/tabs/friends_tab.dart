@@ -21,11 +21,7 @@ class FriendsTab extends ConsumerStatefulWidget {
   final List<Person>? people;
   final List<SearchClub>? clubs;
 
-  const FriendsTab({
-    super.key,
-    this.people,
-    this.clubs,
-  });
+  const FriendsTab({super.key, this.people, this.clubs});
 
   @override
   ConsumerState<FriendsTab> createState() => _FriendsTabState();
@@ -62,9 +58,9 @@ class _FriendsTabState extends ConsumerState<FriendsTab> {
   }
 
   void _openClub(SearchClub club) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => SearchClubDetailPage(club: club)),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => SearchClubDetailPage(club: club)));
   }
 
   Widget _suggestions(List<Person> people) {

@@ -1,12 +1,6 @@
 import 'dart:math';
 
-final List<double> distance = [
-  1.0,
-  2.5,
-  5.0,
-  10.0,
-];
-
+final List<double> distance = [1.0, 2.5, 5.0, 10.0];
 
 double getTodayDistance() {
   double currentDistance = getRandomDistance();
@@ -18,5 +12,3 @@ double getRandomDistance() {
   int randomIndex = random.nextInt(distance.length);
   return distance[randomIndex];
 }
-
-

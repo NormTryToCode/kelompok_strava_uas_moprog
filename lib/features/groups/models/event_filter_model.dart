@@ -67,8 +67,9 @@ class EventFilter {
       dateFilter: clearDate ? null : (dateFilter ?? this.dateFilter),
       customStart: clearDate ? null : (customStart ?? this.customStart),
       customEnd: clearDate ? null : (customEnd ?? this.customEnd),
-      locationFilter:
-          clearLocation ? null : (locationFilter ?? this.locationFilter),
+      locationFilter: clearLocation
+          ? null
+          : (locationFilter ?? this.locationFilter),
       pickedCity: clearLocation || clearPickedCity
           ? null
           : (pickedCity ?? this.pickedCity),
@@ -95,8 +96,7 @@ class EventFilter {
         return false;
       }
 
-      if (locationFilter != null &&
-          !_matchesLocation(event, distanceCalc)) {
+      if (locationFilter != null && !_matchesLocation(event, distanceCalc)) {
         return false;
       }
 

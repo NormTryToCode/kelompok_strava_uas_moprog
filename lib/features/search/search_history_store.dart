@@ -25,7 +25,7 @@ class PrefsSearchHistoryStore implements SearchHistoryStore {
   SharedPreferencesAsync? _cache;
 
   PrefsSearchHistoryStore({String Function()? userId})
-      : _userId = userId ?? resolveStorageUserId;
+    : _userId = userId ?? resolveStorageUserId;
 
   SharedPreferencesAsync get _prefs => _cache ??= SharedPreferencesAsync();
 
@@ -54,8 +54,8 @@ class FirestoreSearchHistoryStore implements SearchHistoryStore {
     this.readAll,
     this.saveDoc,
     String Function()? userId,
-  })  : _userId = userId ?? resolveStorageUserId,
-        _fallback = fallback ?? PrefsSearchHistoryStore(userId: userId);
+  }) : _userId = userId ?? resolveStorageUserId,
+       _fallback = fallback ?? PrefsSearchHistoryStore(userId: userId);
 
   @override
   Future<List<String>> read() async {
@@ -99,7 +99,7 @@ class MemorySearchHistoryStore implements SearchHistoryStore {
   List<String> _items;
 
   MemorySearchHistoryStore([List<String>? initial])
-      : _items = List<String>.from(initial ?? const <String>[]);
+    : _items = List<String>.from(initial ?? const <String>[]);
 
   @override
   Future<List<String>> read() async => List<String>.from(_items);

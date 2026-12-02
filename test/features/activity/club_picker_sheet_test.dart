@@ -20,8 +20,9 @@ Club _club(String id, String name) {
 }
 
 void main() {
-  testWidgets('menampilkan pesan kosong saat daftar klub kosong',
-      (tester) async {
+  testWidgets('menampilkan pesan kosong saat daftar klub kosong', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -39,8 +40,9 @@ void main() {
     );
   });
 
-  testWidgets('mengetuk klub memanggil callback dengan klub yang dipilih',
-      (tester) async {
+  testWidgets('mengetuk klub memanggil callback dengan klub yang dipilih', (
+    tester,
+  ) async {
     Club? picked;
     final clubs = [_club('c1', 'Stride Runners'), _club('c2', 'Stride Riders')];
 

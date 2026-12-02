@@ -38,10 +38,7 @@ class AuthValidators {
     return null;
   }
 
-  static String? confirmPassword(
-    String? value, {
-    required String password,
-  }) {
+  static String? confirmPassword(String? value, {required String password}) {
     final raw = value ?? '';
     if (raw.isEmpty) {
       return 'Please confirm your password';

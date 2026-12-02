@@ -51,14 +51,9 @@ class ForgetPasswordController
     final trimmedEmail = email.trim();
     state = state.copyWith(isLoading: true);
     try {
-      await ref
-          .read(authServiceProvider)
-          .sendPasswordResetEmail(trimmedEmail);
+      await ref.read(authServiceProvider).sendPasswordResetEmail(trimmedEmail);
       if (!_disposed) {
-        state = state.copyWith(
-          isSent: true,
-          submittedEmail: trimmedEmail,
-        );
+        state = state.copyWith(isSent: true, submittedEmail: trimmedEmail);
       }
       return (didSend: true, errorMessage: null);
     } on AuthException catch (e) {
@@ -71,7 +66,7 @@ class ForgetPasswordController
   }
 }
 
-final forgetPasswordControllerProvider = NotifierProvider.autoDispose<
-  ForgetPasswordController,
-  ForgetPasswordState
->(ForgetPasswordController.new);
+final forgetPasswordControllerProvider =
+    NotifierProvider.autoDispose<ForgetPasswordController, ForgetPasswordState>(
+      ForgetPasswordController.new,
+    );

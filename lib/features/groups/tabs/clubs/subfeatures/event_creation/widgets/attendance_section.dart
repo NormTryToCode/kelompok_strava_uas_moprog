@@ -15,8 +15,9 @@ class AttendanceSection extends StatelessWidget {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
-        final capacityError =
-            controller.showErrors ? controller.capacityError : null;
+        final capacityError = controller.showErrors
+            ? controller.capacityError
+            : null;
 
         return EventFormSection(
           title: 'Who can join',

@@ -67,4 +67,3 @@ class ClubChannelsSection extends ConsumerWidget {
     );
   }
 }
-

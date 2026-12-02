@@ -7,25 +7,25 @@ import 'package:kelompok_strava_uas_moprog/features/settings/settings_provider.d
 import 'package:kelompok_strava_uas_moprog/features/settings/settings_store.dart';
 
 List<NotificationItem> _fixtures() => [
-      NotificationItem(
-        id: 'n1',
-        title: 'First alert',
-        body: 'Body 1',
-        createdAt: DateTime(2026, 11, 20),
-      ),
-      NotificationItem(
-        id: 'n2',
-        title: 'Second alert',
-        body: 'Body 2',
-        createdAt: DateTime(2026, 11, 21),
-      ),
-      NotificationItem(
-        id: 'n3',
-        title: 'Third alert',
-        body: 'Body 3',
-        createdAt: DateTime(2026, 11, 22),
-      ),
-    ];
+  NotificationItem(
+    id: 'n1',
+    title: 'First alert',
+    body: 'Body 1',
+    createdAt: DateTime(2026, 11, 20),
+  ),
+  NotificationItem(
+    id: 'n2',
+    title: 'Second alert',
+    body: 'Body 2',
+    createdAt: DateTime(2026, 11, 21),
+  ),
+  NotificationItem(
+    id: 'n3',
+    title: 'Third alert',
+    body: 'Body 3',
+    createdAt: DateTime(2026, 11, 22),
+  ),
+];
 
 ProviderContainer _container({List<NotificationItem>? initial}) {
   final container = ProviderContainer(
@@ -125,7 +125,10 @@ void main() {
     notifier.remove(removed.id);
     notifier.restore(removed, 1);
 
-    expect(container.read(notificationsProvider).map((e) => e.id).toList(), ids);
+    expect(
+      container.read(notificationsProvider).map((e) => e.id).toList(),
+      ids,
+    );
   });
 
   test('restore dengan indeks di luar batas menaruhnya di ujung', () async {
@@ -154,42 +157,50 @@ void main() {
     expect(container.read(notificationsProvider).length, before);
   });
 
-  test('notifyActivityLogged menambahkan notifikasi belum dibaca di paling atas', () {
-    final container = _container();
+  test(
+    'notifyActivityLogged menambahkan notifikasi belum dibaca di paling atas',
+    () {
+      final container = _container();
 
-    container.read(notificationsProvider.notifier).notifyActivityLogged(
-          title: 'Morning Run',
-          distanceLabel: '5 km',
-        );
+      container
+          .read(notificationsProvider.notifier)
+          .notifyActivityLogged(title: 'Morning Run', distanceLabel: '5 km');
 
-    expect(container.read(unreadCountProvider), 1);
-    expect(
-      container.read(notificationsProvider).first.title,
-      'Activity logged: Morning Run',
-    );
-  });
+      expect(container.read(unreadCountProvider), 1);
+      expect(
+        container.read(notificationsProvider).first.title,
+        'Activity logged: Morning Run',
+      );
+    },
+  );
 
-  test('notifyFollowing menambah notifikasi saat preferensi followers aktif', () {
-    final container = _container();
+  test(
+    'notifyFollowing menambah notifikasi saat preferensi followers aktif',
+    () {
+      final container = _container();
 
-    container
-        .read(notificationsProvider.notifier)
-        .notifyFollowing(personName: 'Dewi Anggraini');
+      container
+          .read(notificationsProvider.notifier)
+          .notifyFollowing(personName: 'Dewi Anggraini');
 
-    expect(container.read(unreadCountProvider), 1);
-  });
+      expect(container.read(unreadCountProvider), 1);
+    },
+  );
 
-  test('notifyFollowing dilewati saat preferensi followers dimatikan', () async {
-    final container = _container();
+  test(
+    'notifyFollowing dilewati saat preferensi followers dimatikan',
+    () async {
+      final container = _container();
 
-    await container
-        .read(settingsProvider.notifier)
-        .setNotification(NotificationPref.followers, false);
+      await container
+          .read(settingsProvider.notifier)
+          .setNotification(NotificationPref.followers, false);
 
-    container
-        .read(notificationsProvider.notifier)
-        .notifyFollowing(personName: 'Dewi Anggraini');
+      container
+          .read(notificationsProvider.notifier)
+          .notifyFollowing(personName: 'Dewi Anggraini');
 
-    expect(container.read(unreadCountProvider), 0);
-  });
+      expect(container.read(unreadCountProvider), 0);
+    },
+  );
 }

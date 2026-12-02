@@ -28,10 +28,7 @@ class GroupsTabBar extends StatelessWidget {
         ),
         labelColor: Styles.textPrimary,
         unselectedLabelColor: Styles.textSecondary,
-        labelStyle: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w700,
-        ),
+        labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
         unselectedLabelStyle: const TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w500,

@@ -40,4 +40,3 @@ class InviteButton extends StatelessWidget {
     );
   }
 }
-

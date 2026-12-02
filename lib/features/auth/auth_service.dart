@@ -12,12 +12,10 @@ class AuthException implements Exception {
 }
 
 class AuthService {
-  AuthService({
-    FirebaseAuth? firebaseAuth,
-    GoogleSignIn? googleSignIn,
-  })  : _auth = firebaseAuth ?? FirebaseAuth.instance,
-        _googleSignIn = googleSignIn ?? GoogleSignIn.instance,
-        _hasCustomGoogleSignIn = googleSignIn != null;
+  AuthService({FirebaseAuth? firebaseAuth, GoogleSignIn? googleSignIn})
+    : _auth = firebaseAuth ?? FirebaseAuth.instance,
+      _googleSignIn = googleSignIn ?? GoogleSignIn.instance,
+      _hasCustomGoogleSignIn = googleSignIn != null;
 
   static const String googleServerClientId =
       '971947737969-p78743s232el6tea5r25u6i4a16jiu3l.apps.googleusercontent.com';
@@ -158,10 +156,8 @@ class AuthService {
           await initializeGoogleSignIn();
         }
         try {
-          final GoogleSignInAccount googleUser =
-              await _googleSignIn.authenticate(
-            scopeHint: const ['email', 'profile'],
-          );
+          final GoogleSignInAccount googleUser = await _googleSignIn
+              .authenticate(scopeHint: const ['email', 'profile']);
           final String? idToken = googleUser.authentication.idToken;
           if (idToken != null) {
             final credential = await _auth.signInWithCredential(
@@ -196,7 +192,9 @@ class AuthService {
       if (_isCancellationCode(e.code)) {
         return null;
       }
-      debugPrint('AuthService: FirebaseAuthException (${e.code}): ${e.message}');
+      debugPrint(
+        'AuthService: FirebaseAuthException (${e.code}): ${e.message}',
+      );
       throw AuthException(_mapFirebaseError(e));
     } catch (e) {
       debugPrint('AuthService: signInWithGoogle error: $e');

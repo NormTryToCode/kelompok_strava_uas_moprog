@@ -6,8 +6,9 @@ import 'package:kelompok_strava_uas_moprog/features/settings/settings_store.dart
 import 'package:kelompok_strava_uas_moprog/features/settings/widgets/unit_picker_sheet.dart';
 
 void main() {
-  testWidgets('menampilkan semua satuan dan menandai yang terpilih',
-      (tester) async {
+  testWidgets('menampilkan semua satuan dan menandai yang terpilih', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -31,8 +32,9 @@ void main() {
     expect(find.byIcon(Icons.check), findsOneWidget);
   });
 
-  testWidgets('showUnitPicker mengubah satuan dan menutup lembar',
-      (tester) async {
+  testWidgets('showUnitPicker mengubah satuan dan menutup lembar', (
+    tester,
+  ) async {
     final container = ProviderContainer(
       overrides: [
         settingsStoreProvider.overrideWithValue(MemorySettingsStore()),

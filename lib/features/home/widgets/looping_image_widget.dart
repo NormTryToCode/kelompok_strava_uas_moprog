@@ -1,12 +1,12 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 class LoopingImageWidget extends StatefulWidget {
   const LoopingImageWidget({super.key});
 
   @override
-  State<LoopingImageWidget> createState() =>
-      _LoopingImageWidgetState();
+  State<LoopingImageWidget> createState() => _LoopingImageWidgetState();
 }
 
 class _LoopingImageWidgetState extends State<LoopingImageWidget> {
@@ -50,4 +50,3 @@ class _LoopingImageWidgetState extends State<LoopingImageWidget> {
     );
   }
 }
-

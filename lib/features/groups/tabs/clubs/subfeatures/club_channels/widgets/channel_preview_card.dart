@@ -94,4 +94,3 @@ class ChannelPreviewCard extends StatelessWidget {
     );
   }
 }
-
