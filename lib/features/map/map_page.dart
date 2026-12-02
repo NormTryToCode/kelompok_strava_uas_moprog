@@ -46,7 +46,10 @@ class _MapPageState extends State<MapPage> {
   bool _showClubs = true;
   bool _showEvents = true;
   final _spotService = OverpassSpotService();
-  bool _nearbyRequested = false;
+  bool _isFetchingNearby = false;
+  LatLng? _lastNearbyCenter;
+  DateTime? _lastNearbyFailureAt;
+  static const _retryCooldown = Duration(seconds: 30);
 
 
   void _showPlaceSheet({
@@ -166,34 +169,53 @@ class _MapPageState extends State<MapPage> {
   }
 
   Future<void> _loadNearby(LatLng center) async {
-    if (_nearbyRequested) return;
-    _nearbyRequested = true;
-
-    final cached = await _cache.load();
-    final cacheUsable = cached != null &&
-        DateTime.now().difference(cached.savedAt) < _cacheMaxAge &&
-        const Distance().as(LengthUnit.Meter, cached.center, center) <
-            _refreshDistanceMeters;
-
-    if (cacheUsable) {
-      debugPrint('Overpass: using cache (${cached.spots.length} spots)');
-      if (!mounted) return;
-      setState(() => _remote = cached.spots);
-      return; // area masih tercakup, tidak memanggil API
+    if (_isFetchingNearby) return;
+    if (_lastNearbyCenter != null &&
+        const Distance().as(LengthUnit.Meter, _lastNearbyCenter!, center) <
+            _refreshDistanceMeters) {
+      return;
     }
+    if (_lastNearbyFailureAt != null &&
+        DateTime.now().difference(_lastNearbyFailureAt!) < _retryCooldown) {
+      return;
+    }
+    _isFetchingNearby = true;
 
     try {
-      debugPrint('Overpass: fetching near $center');
-      final nearby = await _spotService.fetchNearby(center);
-      debugPrint('Overpass: got ${nearby.length} spots');
-      if (nearby.isEmpty) return;
-      await _cache.save(center, nearby);
-      if (!mounted) return;
-      setState(() => _remote = nearby);
-    } catch (e) {
-      debugPrint('Overpass FAILED: $e');
-      // cache lama yang basi tetap lebih baik daripada kosong
-      if (cached != null && mounted) setState(() => _remote = cached.spots);
+      final cached = await _cache.load();
+      final cacheUsable = cached != null &&
+          DateTime.now().difference(cached.savedAt) < _cacheMaxAge &&
+          const Distance().as(LengthUnit.Meter, cached.center, center) <
+              _refreshDistanceMeters;
+
+      if (cacheUsable) {
+        debugPrint('Overpass: using cache (${cached.spots.length} spots)');
+        _lastNearbyCenter = cached.center;
+        if (!mounted) return;
+        setState(() => _remote = cached.spots);
+        return; // area masih tercakup, tidak memanggil API
+      }
+
+      try {
+        debugPrint('Overpass: fetching near $center');
+        final nearby = await _spotService.fetchNearby(center);
+        debugPrint('Overpass: got ${nearby.length} spots');
+        _lastNearbyCenter = center;
+        _lastNearbyFailureAt = null;
+        if (nearby.isEmpty) return;
+        await _cache.save(center, nearby);
+        if (!mounted) return;
+        setState(() => _remote = nearby);
+      } catch (e) {
+        debugPrint('Overpass FAILED: $e');
+        _lastNearbyFailureAt = DateTime.now();
+        // cache lama yang basi tetap lebih baik daripada kosong
+        if (cached != null && mounted && _remote.isEmpty) {
+          setState(() => _remote = cached.spots);
+        }
+      }
+    } finally {
+      _isFetchingNearby = false;
     }
   }
 
@@ -284,6 +306,7 @@ class _MapPageState extends State<MapPage> {
   @override
   void dispose() {
     _positionSub?.cancel();
+    _mapController.dispose();
     super.dispose();
   }
   @override
@@ -314,7 +337,15 @@ class _MapPageState extends State<MapPage> {
                     point: s.position,
                     width: 36,
                     height: 36,
-                    child: SpotMarker(type: s.type),
+                    child: GestureDetector(
+                      onTap: () => _showPlaceSheet(
+                        kind: s.type == SpotType.run ? 'Spot Lari' : 'Spot Sepeda',
+                        title: s.name,
+                        subtitle: '',
+                        point: s.position,
+                      ),
+                      child: SpotMarker(type: s.type),
+                    ),
                   ),
               ],
             ),

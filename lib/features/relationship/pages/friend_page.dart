@@ -19,6 +19,7 @@ class FriendsPage extends ConsumerStatefulWidget {
 class _FriendsPageState extends ConsumerState<FriendsPage> {
   Map<String, UserProfile> _profiles = {};
   bool _loading = true;
+  bool _hasError = false;
 
   @override
   void initState() {
@@ -27,12 +28,25 @@ class _FriendsPageState extends ConsumerState<FriendsPage> {
   }
 
   Future<void> _load() async {
-    final users = await UserRepository.instance.getAll();
-    if (!mounted) return;
     setState(() {
-      _profiles = {for (final u in users) u.uid: u};
-      _loading = false;
+      _loading = true;
+      _hasError = false;
     });
+    try {
+      final users = await UserRepository.instance.getAll();
+      if (!mounted) return;
+      setState(() {
+        _profiles = {for (final u in users) u.uid: u};
+        _loading = false;
+      });
+    } catch (e) {
+      debugPrint('Failed to load friends profiles: $e');
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _hasError = true;
+      });
+    }
   }
 
   Future<void> _addFriend() async {
@@ -86,7 +100,24 @@ class _FriendsPageState extends ConsumerState<FriendsPage> {
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : friends.isEmpty
+          : _hasError
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'Gagal memuat daftar teman',
+                        style: TextStyle(color: Colors.white70),
+                      ),
+                      const SizedBox(height: 8),
+                      TextButton(
+                        onPressed: _load,
+                        child: const Text('Coba lagi'),
+                      ),
+                    ],
+                  ),
+                )
+              : friends.isEmpty
               ? const Center(
                   child: Text(
                     'Belum mengikuti siapa pun',

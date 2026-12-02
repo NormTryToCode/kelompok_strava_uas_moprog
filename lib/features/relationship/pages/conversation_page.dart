@@ -38,9 +38,9 @@ class _ConversationPageState extends State<ConversationPage> {
         : _repo.watchMessages(ChatRepository.dmChatId(_myUid, widget.peerUid));
   }
 
-  Future<void> _markReadSafely(String messageId) async {
+  Future<void> _markReadSafely(String messageId, DateTime sentAt) async {
     try {
-      await _repo.markRead(widget.peerUid);
+      await _repo.markRead(widget.peerUid, minReadAt: sentAt);
 
       if (mounted) {
         _lastMarked = messageId;
@@ -105,7 +105,7 @@ class _ConversationPageState extends State<ConversationPage> {
                         _markingMessageId = last.id;
 
                         WidgetsBinding.instance.addPostFrameCallback((_) {
-                          _markReadSafely(last.id);
+                          _markReadSafely(last.id, last.sentAt);
                         });
                       }
                       return ListView.builder(
