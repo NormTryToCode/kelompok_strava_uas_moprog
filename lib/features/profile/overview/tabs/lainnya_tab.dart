@@ -199,7 +199,7 @@ class _LainnyaTabState extends ConsumerState<LainnyaTab> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'November Velocity Quest',
+                            'December Velocity Quest',
                             style: TextStyle(
                               fontSize: 15.5,
                               fontWeight: FontWeight.w800,

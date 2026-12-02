@@ -132,8 +132,9 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
     }
 
     final String rawWeight = _weightController.text.trim().replaceAll(',', '.');
+    double? parsedWeight;
     if (rawWeight.isNotEmpty) {
-      final double? parsedWeight = double.tryParse(rawWeight);
+      parsedWeight = double.tryParse(rawWeight);
       if (parsedWeight == null || parsedWeight <= 0 || parsedWeight > 300) {
         ProfileSnackbarHelper.showError(
           context,
@@ -152,7 +153,12 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
       },
     );
 
-    final updatedData = AthleteProfileData(
+    final currentProfile = ref.read(athleteProfileProvider);
+    final String cleanedWeight = parsedWeight == null
+        ? currentProfile.weightKg
+        : parsedWeight.toStringAsFixed(1);
+
+    final updatedData = currentProfile.copyWith(
       firstName: _firstNameController.text.trim(),
       lastName: _lastNameController.text.trim(),
       city: _cityController.text.trim(),
@@ -161,7 +167,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
       bio: _bioController.text.trim(),
       birthDate: _formatDate(_selectedBirthDate),
       gender: _selectedGender,
-      weightKg: _weightController.text.trim(),
+      weightKg: cleanedWeight,
       avatarPath: _avatarPath,
     );
 
