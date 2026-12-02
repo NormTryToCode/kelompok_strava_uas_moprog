@@ -16,7 +16,20 @@ class _SpyActivityShareService extends ActivityShareService {
   Uint8List? savedPng;
   Uint8List? sharedPng;
   String? sharedPackage;
+  String? sharedActivityName;
   String? sharedCaption;
+
+  @override
+  Future<List<ActivityShareTarget>> getInstalledImageTargets() async {
+    return [
+      ActivityShareTarget(
+        label: 'Signal',
+        packageName: 'org.thoughtcrime.securesms',
+        activityName: 'org.thoughtcrime.securesms.ShareActivity',
+        iconBytes: Uint8List(0),
+      ),
+    ];
+  }
 
   @override
   Future<Uint8List?> captureTemplatePng(
@@ -55,9 +68,11 @@ class _SpyActivityShareService extends ActivityShareService {
     required String caption,
     required String subject,
     String? androidPackageName,
+    String? androidActivityName,
   }) async {
     sharedPng = pngBytes;
     sharedPackage = androidPackageName;
+    sharedActivityName = androidActivityName;
     sharedCaption = caption;
     return true;
   }
@@ -236,8 +251,27 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Share via'), findsOneWidget);
+        expect(find.text('INSTALLED APPS'), findsOneWidget);
+        expect(find.text('Signal'), findsOneWidget);
+        expect(find.text('WhatsApp'), findsOneWidget);
+        expect(find.text('Telegram'), findsOneWidget);
         expect(find.text('Instagram\nStories'), findsOneWidget);
         expect(tester.takeException(), isNull);
+
+        await tester.tap(find.text('WhatsApp'));
+        await tester.pumpAndSettle();
+        expect(spy.sharedPackage, 'com.whatsapp');
+        expect(spy.sharedPng, spy.fakePng);
+
+        await tester.tap(find.text('More'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('installed_app_org.thoughtcrime.securesms')));
+        await tester.pumpAndSettle();
+        expect(spy.sharedPackage, 'org.thoughtcrime.securesms');
+        expect(
+          spy.sharedActivityName,
+          'org.thoughtcrime.securesms.ShareActivity',
+        );
       },
     );
   });

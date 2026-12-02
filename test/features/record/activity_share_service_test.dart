@@ -35,6 +35,16 @@ void main() {
           if (call.method == 'saveImageToGallery') {
             return 'content://media/external/images/media/42';
           }
+          if (call.method == 'getImageShareTargets') {
+            return [
+              {
+                'label': 'WhatsApp',
+                'packageName': 'com.whatsapp',
+                'activityName': 'com.whatsapp.ContactPicker',
+                'icon': Uint8List(0),
+              },
+            ];
+          }
           return false;
         });
   });
@@ -114,6 +124,12 @@ void main() {
         (methodCalls.last.arguments as Map)['fileName'],
         'stride_act-1_neon_glow.png',
       );
+
+      final targets = await service.getInstalledImageTargets();
+      expect(targets.length, 1);
+      expect(targets.first.label, 'WhatsApp');
+      expect(targets.first.packageName, 'com.whatsapp');
+      expect(targets.first.activityName, 'com.whatsapp.ContactPicker');
     });
   });
 }
