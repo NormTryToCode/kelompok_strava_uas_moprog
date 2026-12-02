@@ -786,11 +786,16 @@ class ActivityTelemetryBuilder {
           : HeartRateEngine.maxBpm(heartRateSamples);
       final effectiveElapsed =
           elapsedTime >= movingTime ? elapsedTime : movingTime;
-      final calories = HeartRateEngine.estimateStrengthCalories(
-        avgBpm: resolvedAvgHr > 0 ? resolvedAvgHr : 118,
-        duration: movingTime,
-        weightKg: athleteWeightKg,
-      );
+      final calories = resolvedAvgHr > 0
+          ? HeartRateEngine.estimateStrengthCalories(
+              avgBpm: resolvedAvgHr,
+              duration: movingTime,
+              weightKg: athleteWeightKg,
+            )
+          : HeartRateEngine.estimateStrengthCaloriesFallback(
+              duration: movingTime,
+              weightKg: athleteWeightKg,
+            );
       return RecordedActivityModel(
         id: id,
         sportName: sportName,
@@ -829,37 +834,12 @@ class ActivityTelemetryBuilder {
       );
     }
 
-    final hasGpsFix = rawRoutePoints.isNotEmpty || rawDistanceKm > 0;
-
     final isWalk = sportName.toLowerCase().contains('walk');
-    final List<TrackPoint> routePoints;
-    final double distanceKm;
-    final double elevationGainM;
+    final List<TrackPoint> routePoints = rawRoutePoints;
+    final double distanceKm = rawDistanceKm;
+    final double elevationGainM = rawElevationGainM;
 
-    if (hasGpsFix) {
-      routePoints = rawRoutePoints;
-      distanceKm = rawDistanceKm;
-      elevationGainM = rawElevationGainM;
-    } else {
-      final baseLat = anchorLat ?? -6.2088;
-      final baseLng = anchorLng ?? 106.8456;
-      distanceKm = isWalk ? 1.42 : 2.35;
-      elevationGainM = isWalk ? 18.0 : 34.0;
-      routePoints = _generateLoopTelemetry(
-        baseLat: baseLat,
-        baseLng: baseLng,
-        totalDistanceKm: distanceKm,
-        startedAt: startedAt,
-        movingSeconds: math.max(movingTime.inSeconds, isWalk ? 780 : 690),
-        isWalk: isWalk,
-      );
-    }
-
-    final effectiveMoving = hasGpsFix
-        ? movingTime
-        : (movingTime.inSeconds > 0
-              ? movingTime
-              : Duration(seconds: isWalk ? 780 : 690));
+    final effectiveMoving = movingTime;
     final effectiveElapsed = elapsedTime >= effectiveMoving
         ? elapsedTime
         : effectiveMoving;
@@ -880,54 +860,8 @@ class ActivityTelemetryBuilder {
           )
         : const <ActivityLap>[];
 
-    final segments = !hasGpsFix || distanceKm >= 0.3
-        ? [
-            ActivitySegmentResult(
-              name: 'Park Loop West',
-              distanceKm: double.parse((distanceKm * 0.34).toStringAsFixed(2)),
-              time: Duration(
-                seconds: math.max(1, (effectiveMoving.inSeconds * 0.33).round()),
-              ),
-              badge: 'PR',
-            ),
-            ActivitySegmentResult(
-              name: 'Riverside Straight',
-              distanceKm: double.parse((distanceKm * 0.28).toStringAsFixed(2)),
-              time: Duration(
-                seconds: math.max(1, (effectiveMoving.inSeconds * 0.27).round()),
-              ),
-              badge: '2nd',
-            ),
-            ActivitySegmentResult(
-              name: 'Stadium Climb',
-              distanceKm: double.parse((distanceKm * 0.22).toStringAsFixed(2)),
-              time: Duration(
-                seconds: math.max(1, (effectiveMoving.inSeconds * 0.24).round()),
-              ),
-              badge: '3rd',
-            ),
-          ]
-        : const <ActivitySegmentResult>[];
-
-    final bestEfforts = !hasGpsFix || distanceKm >= 0.4
-        ? [
-            ActivityBestEffort(
-              distanceLabel: '400m',
-              time: Duration(seconds: isWalk ? 195 : 108),
-              achievement: 'PR',
-            ),
-            ActivityBestEffort(
-              distanceLabel: '1/2 Mile',
-              time: Duration(seconds: isWalk ? 405 : 228),
-              achievement: '2nd',
-            ),
-            ActivityBestEffort(
-              distanceLabel: '1K',
-              time: Duration(seconds: isWalk ? 510 : 284),
-              achievement: 'PR',
-            ),
-          ]
-        : const <ActivityBestEffort>[];
+    const segments = <ActivitySegmentResult>[];
+    final bestEfforts = _computeBestEfforts(routePoints);
 
     return RecordedActivityModel(
       id: id,
@@ -957,53 +891,64 @@ class ActivityTelemetryBuilder {
       laps: laps,
       segments: segments,
       bestEfforts: bestEfforts,
-      achievementsCount: segments.isNotEmpty ? 3 : 0,
+      achievementsCount: bestEfforts.length,
       streakWeeks: streakWeeks,
     );
   }
 
-  static List<TrackPoint> _generateLoopTelemetry({
-    required double baseLat,
-    required double baseLng,
-    required double totalDistanceKm,
-    required DateTime startedAt,
-    required int movingSeconds,
-    required bool isWalk,
-  }) {
-    const count = 24;
-    final points = <TrackPoint>[];
-    for (var i = 0; i < count; i++) {
-      final t = i / (count - 1);
-      final angle = t * 2 * math.pi;
-      final radiusLat = 0.0022;
-      final radiusLng = 0.0026;
-      final lat = baseLat + math.sin(angle) * radiusLat;
-      final lng = baseLng + (1 - math.cos(angle)) * radiusLng;
-      final dist = totalDistanceKm * t;
-      final wave = math.sin(t * 3 * math.pi);
-      final pace = (isWalk ? 9.2 : 5.1) + wave * (isWalk ? 0.8 : 0.45);
-      final speed = 60.0 / pace;
-      final elevation = 24.0 + math.sin(t * 2 * math.pi) * 9.0 + t * 8.0;
-      final power = (isWalk ? 118.0 : 215.0) + wave * 24.0;
-      final cadence = ((isWalk ? 118 : 168) + wave * 8).round();
+  static List<ActivityBestEffort> _computeBestEfforts(
+    List<TrackPoint> routePoints,
+  ) {
+    if (routePoints.length < 2) return const <ActivityBestEffort>[];
 
-      points.add(
-        TrackPoint(
-          lat: lat,
-          lng: lng,
-          elevationM: elevation,
-          timestamp: startedAt.add(
-            Duration(seconds: (movingSeconds * t).round()),
+    const targets = <({String label, double km})>[
+      (label: '400m', km: 0.4),
+      (label: '1/2 Mile', km: 0.804672),
+      (label: '1K', km: 1.0),
+      (label: '5K', km: 5.0),
+    ];
+
+    final totalKm = routePoints.last.distanceKm;
+    final results = <ActivityBestEffort>[];
+
+    for (final target in targets) {
+      if (totalKm < target.km) continue;
+      int? bestSeconds;
+      var right = 0;
+
+      for (var left = 0; left < routePoints.length; left++) {
+        while (right < routePoints.length &&
+            (routePoints[right].distanceKm - routePoints[left].distanceKm) <
+                target.km) {
+          right++;
+        }
+        if (right >= routePoints.length) break;
+
+        final segDist =
+            routePoints[right].distanceKm - routePoints[left].distanceKm;
+        final segSec = routePoints[right].timestamp
+            .difference(routePoints[left].timestamp)
+            .inSeconds;
+        if (segDist <= 0 || segSec <= 0) continue;
+
+        final scaledSec = math.max(1, (segSec * (target.km / segDist)).round());
+        if (bestSeconds == null || scaledSec < bestSeconds) {
+          bestSeconds = scaledSec;
+        }
+      }
+
+      if (bestSeconds != null) {
+        results.add(
+          ActivityBestEffort(
+            distanceLabel: target.label,
+            time: Duration(seconds: bestSeconds),
+            achievement: '',
           ),
-          distanceKm: dist,
-          speedKmh: speed,
-          paceMinPerKm: pace,
-          powerWatts: power,
-          cadenceSpm: cadence,
-        ),
-      );
+        );
+      }
     }
-    return points;
+
+    return results;
   }
 
   static List<ActivityLap> _buildLaps({
