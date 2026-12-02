@@ -10,7 +10,7 @@ class NewChatPage extends StatefulWidget {
   final String title;
   final void Function(UserProfile user)? onSelect;
 
-  const NewChatPage({super.key, this.title = 'Pesan baru', this.onSelect});
+  const NewChatPage({super.key, this.title = 'New Message', this.onSelect});
 
   @override
   State<NewChatPage> createState() => _NewChatPageState();
@@ -82,7 +82,7 @@ class _NewChatPageState extends State<NewChatPage> {
               style: const TextStyle(color: Colors.white),
               onChanged: (v) => setState(() => _query = v),
               decoration: InputDecoration(
-                hintText: 'Cari nama atau username',
+                hintText: 'Search name or username',
                 hintStyle: const TextStyle(color: Colors.white54),
                 prefixIcon: const Icon(Icons.search, color: Colors.white54),
                 filled: true,
@@ -103,13 +103,13 @@ class _NewChatPageState extends State<NewChatPage> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             const Text(
-                              'Gagal memuat daftar pengguna',
+                              'Failed to load athletes',
                               style: TextStyle(color: Colors.white70),
                             ),
                             const SizedBox(height: 8),
                             TextButton(
                               onPressed: _load,
-                              child: const Text('Coba lagi'),
+                              child: const Text('Try again'),
                             ),
                           ],
                         ),
@@ -117,7 +117,7 @@ class _NewChatPageState extends State<NewChatPage> {
                     : users.isEmpty
                         ? const Center(
                             child: Text(
-                              'Tidak ada pengguna',
+                              'No athletes found',
                               style: TextStyle(color: Colors.white70),
                             ),
                           )
