@@ -59,8 +59,12 @@ void main() {
         await tester.tap(doneBtn);
         await tester.pumpAndSettle();
 
-        // Start recording & advance 3 seconds to capture HR samples
+        // Start recording, record real manual HR readings, and advance 3 seconds
         await tester.tap(find.byIcon(Icons.play_arrow_rounded));
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.tap(find.byKey(const Key('hr_bpm_plus')));
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.tap(find.byKey(const Key('hr_bpm_plus')));
         await tester.pump(const Duration(seconds: 3));
 
         // Pause & Finish

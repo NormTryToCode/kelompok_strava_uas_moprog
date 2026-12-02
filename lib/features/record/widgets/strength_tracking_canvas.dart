@@ -13,15 +13,17 @@ class StrengthTrackingCanvas extends StatelessWidget {
   final int avgBpm;
   final int maxBpm;
   final List<HeartRateSample> samples;
-  final StrengthEffortLevel effortLevel;
+  final HeartRateSource heartRateSource;
   final bool isRecording;
   final Set<MuscleGroup> selectedMuscles;
   final List<StrengthSetLog> loggedSets;
   final double bottomReservedHeight;
-  final ValueChanged<StrengthEffortLevel> onEffortChanged;
+  final VoidCallback onMeasurePulse;
   final ValueChanged<int> onManualBpmAdjusted;
   final ValueChanged<MuscleGroup> onToggleMuscle;
   final VoidCallback onOpenMuscleSelector;
+  final String? connectedSensorName;
+  final VoidCallback? onConnectBleSensor;
 
   const StrengthTrackingCanvas({
     super.key,
@@ -30,15 +32,17 @@ class StrengthTrackingCanvas extends StatelessWidget {
     required this.avgBpm,
     required this.maxBpm,
     required this.samples,
-    required this.effortLevel,
+    required this.heartRateSource,
     required this.isRecording,
     required this.selectedMuscles,
     required this.loggedSets,
     required this.bottomReservedHeight,
-    required this.onEffortChanged,
+    required this.onMeasurePulse,
     required this.onManualBpmAdjusted,
     required this.onToggleMuscle,
     required this.onOpenMuscleSelector,
+    this.connectedSensorName,
+    this.onConnectBleSensor,
   });
 
   @override
@@ -105,10 +109,12 @@ class StrengthTrackingCanvas extends StatelessWidget {
             avgBpm: avgBpm,
             maxBpm: maxBpm,
             samples: samples,
-            effortLevel: effortLevel,
+            source: heartRateSource,
             isRecording: isRecording,
-            onEffortChanged: onEffortChanged,
+            onMeasurePulse: onMeasurePulse,
             onManualBpmAdjusted: onManualBpmAdjusted,
+            connectedSensorName: connectedSensorName,
+            onConnectBleSensor: onConnectBleSensor,
           ),
           const SizedBox(height: 14),
           Row(
