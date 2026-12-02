@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +11,7 @@ import 'package:kelompok_strava_uas_moprog/features/record/activity_review_page.
 import 'package:kelompok_strava_uas_moprog/features/record/providers/recorded_activity_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/public_athlete_profile_page.dart';
 import 'package:kelompok_strava_uas_moprog/shared/providers/follow_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/posts/widgets/feed_post_image.dart';
 
 const List<String> _feedFilterTags = [
   'All',
@@ -381,9 +380,7 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
 
-    ref
-        .read(feedPostsProvider.notifier)
-        .addComment(
+    ref.read(feedPostsProvider.notifier).addComment(
           postId,
           FeedComment(
             id: 'c_${DateTime.now().microsecondsSinceEpoch}',
@@ -672,13 +669,7 @@ class _FeedPostCard extends StatelessWidget {
             const SizedBox(height: 12),
             ClipRRect(
               borderRadius: BorderRadius.circular(14),
-              child: Image.file(
-                File(imagePath),
-                height: 190,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
-              ),
+              child: FeedPostImage(imageSource: imagePath, height: 190),
             ),
           ],
           const SizedBox(height: 12),

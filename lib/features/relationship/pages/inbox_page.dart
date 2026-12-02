@@ -33,13 +33,9 @@ class _InboxPageState extends State<InboxPage> {
   }
 
   Future<void> _loadProfiles() async {
-    try {
-      final users = await UserRepository.instance.getAll();
-      if (!mounted) return;
-      setState(() => _profiles = {for (final u in users) u.uid: u});
-    } catch (e) {
-      debugPrint('Failed to load user profiles: $e');
-    }
+    final users = await UserRepository.instance.getAll();
+    if (!mounted) return;
+    setState(() => _profiles = {for (final u in users) u.uid: u});
   }
 
   String _timeLabel(DateTime t) {
@@ -47,9 +43,7 @@ class _InboxPageState extends State<InboxPage> {
     String two(int n) => n.toString().padLeft(2, '0');
     final sameDay =
         t.year == now.year && t.month == now.month && t.day == now.day;
-    return sameDay
-        ? '${two(t.hour)}:${two(t.minute)}'
-        : '${two(t.day)}/${two(t.month)}';
+    return sameDay ? '${two(t.hour)}:${two(t.minute)}' : '${two(t.day)}/${two(t.month)}';
   }
 
   @override
@@ -58,36 +52,32 @@ class _InboxPageState extends State<InboxPage> {
     return Scaffold(
       backgroundColor: Styles.canvas,
       appBar: AppBar(
-        title: const Text('Pesan'),
+        title: const Text('Messages'),
         backgroundColor: Styles.canvas,
         foregroundColor: Colors.white,
         actions: [
           IconButton(
+            tooltip: 'Friends',
             icon: const Icon(Icons.people_outline),
-            onPressed: () async {
-              await Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const FriendsPage()),
-              );
-              if (mounted) _loadProfiles();
-            },
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const FriendsPage()),
+            ),
           ),
           IconButton(
+            tooltip: 'New message',
             icon: const Icon(Icons.edit_outlined),
-            onPressed: () async {
-              await Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const NewChatPage()),
-              );
-              if (mounted) _loadProfiles();
-            },
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const NewChatPage()),
+            ),
           ),
         ],
       ),
       body: myUid == null
           ? const Center(
               child: Text(
-                'Silakan login untuk melihat pesan.',
+                'Please sign in to view messages.',
                 style: TextStyle(color: Colors.white70),
               ),
             )
@@ -97,7 +87,7 @@ class _InboxPageState extends State<InboxPage> {
                 if (snapshot.hasError) {
                   return const Center(
                     child: Text(
-                      'Gagal memuat pesan',
+                      'Failed to load messages',
                       style: TextStyle(color: Colors.white70),
                     ),
                   );
@@ -109,7 +99,7 @@ class _InboxPageState extends State<InboxPage> {
                 if (conversations.isEmpty) {
                   return const Center(
                     child: Text(
-                      'Belum ada percakapan.\nTekan ikon pensil untuk memulai.',
+                      'No conversations yet.\nTap the compose icon to start chatting.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.white70),
                     ),
@@ -120,8 +110,8 @@ class _InboxPageState extends State<InboxPage> {
                   itemBuilder: (context, i) {
                     final c = conversations[i];
                     final peerUid = c.peerUid(myUid);
-                    final name = _profiles[peerUid]?.name ?? 'Pengguna';
-                    final prefix = c.lastSenderUid == myUid ? 'Kamu: ' : '';
+                    final name = _profiles[peerUid]?.name ?? 'Athlete';
+                    final prefix = c.lastSenderUid == myUid ? 'You: ' : '';
                     return ConversationTile(
                       unread: c.isUnread(myUid),
                       name: name,
@@ -130,10 +120,8 @@ class _InboxPageState extends State<InboxPage> {
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => ConversationPage(
-                            peerUid: peerUid,
-                            peerName: name,
-                          ),
+                          builder: (_) =>
+                              ConversationPage(peerUid: peerUid, peerName: name),
                         ),
                       ),
                     );

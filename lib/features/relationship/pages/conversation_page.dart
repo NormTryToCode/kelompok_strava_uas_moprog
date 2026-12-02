@@ -27,7 +27,6 @@ class _ConversationPageState extends State<ConversationPage> {
   final _repo = ChatRepository.instance;
   late final String? _myUid;
   late final Stream<List<ChatMessage>> _stream;
-  String? _markingMessageId;
   String? _lastMarked;
 
   @override
@@ -37,23 +36,6 @@ class _ConversationPageState extends State<ConversationPage> {
     _stream = _myUid == null
         ? Stream.value(const <ChatMessage>[])
         : _repo.watchMessages(ChatRepository.dmChatId(_myUid, widget.peerUid));
-  }
-
-  Future<void> _markReadSafely(String messageId, DateTime sentAt) async {
-    try {
-      await _repo.markRead(widget.peerUid, minReadAt: sentAt);
-
-      if (mounted) {
-        _lastMarked = messageId;
-      }
-    } catch (error, stackTrace) {
-      debugPrint('Failed to mark conversation as read: $error');
-      debugPrintStack(stackTrace: stackTrace);
-    } finally {
-      if (mounted) {
-        _markingMessageId = null;
-      }
-    }
   }
 
   @override
@@ -84,7 +66,7 @@ class _ConversationPageState extends State<ConversationPage> {
       body: myUid == null
           ? const Center(
               child: Text(
-                'Sesi login berakhir. Silakan login kembali.',
+                'Session expired. Please sign in again.',
                 style: TextStyle(color: Colors.white70),
               ),
             )
@@ -97,7 +79,7 @@ class _ConversationPageState extends State<ConversationPage> {
                       if (snapshot.hasError) {
                         return const Center(
                           child: Text(
-                            'Gagal memuat pesan',
+                            'Failed to load messages',
                             style: TextStyle(color: Colors.white70),
                           ),
                         );
@@ -109,20 +91,17 @@ class _ConversationPageState extends State<ConversationPage> {
                       if (messages.isEmpty) {
                         return const Center(
                           child: Text(
-                            'Belum ada pesan',
+                            'No messages yet',
                             style: TextStyle(color: Colors.white70),
                           ),
                         );
                       }
                       final last = messages.last;
-                      if (last.senderUid != _myUid &&
-                          _lastMarked != last.id &&
-                          _markingMessageId != last.id) {
-                        _markingMessageId = last.id;
-
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          _markReadSafely(last.id, last.sentAt);
-                        });
+                      if (last.senderUid != myUid && _lastMarked != last.id) {
+                        _lastMarked = last.id;
+                        WidgetsBinding.instance.addPostFrameCallback(
+                          (_) => _repo.markRead(widget.peerUid),
+                        );
                       }
                       return ListView.builder(
                         reverse: true,
@@ -141,7 +120,6 @@ class _ConversationPageState extends State<ConversationPage> {
                                 text: m.text,
                                 isMine: m.isMine(myUid),
                                 time: formatClock(m.sentAt),
-                                pending: m.pending,
                               ),
                             ],
                           );

@@ -1,10 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 
-import 'dart:async';
-
 class MessageInput extends StatefulWidget {
   final Future<void> Function(String) onSend;
+
   const MessageInput({super.key, required this.onSend});
 
   @override
@@ -17,7 +18,6 @@ class _MessageInputState extends State<MessageInput> {
 
   Future<void> _submit() async {
     final text = _controller.text.trim();
-
     if (text.isEmpty || _sending) return;
 
     setState(() => _sending = true);
@@ -31,14 +31,14 @@ class _MessageInputState extends State<MessageInput> {
       _controller.clear();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Tidak ada koneksi. Pesan akan terkirim saat online.'),
+          content: Text('Offline. Message will be delivered once connected.'),
         ),
       );
     } catch (error) {
       if (!mounted) return;
       debugPrint('Message send failed: $error');
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pesan gagal dikirim. Coba lagi.')),
+        const SnackBar(content: Text('Failed to send message. Try again.')),
       );
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -66,7 +66,7 @@ class _MessageInputState extends State<MessageInput> {
                 textInputAction: TextInputAction.send,
                 onSubmitted: (_) => _submit(),
                 decoration: InputDecoration(
-                  hintText: 'Tulis pesan...',
+                  hintText: 'Type a message...',
                   hintStyle: const TextStyle(color: Colors.white54),
                   filled: true,
                   fillColor: Styles.surface,

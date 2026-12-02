@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +7,7 @@ import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/notifications/notification_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/posts/feed_posts_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/posts/models/feed_post.dart';
+import 'package:kelompok_strava_uas_moprog/features/posts/widgets/feed_post_image.dart';
 import 'package:kelompok_strava_uas_moprog/shared/widgets/app_header.dart';
 
 const List<String> _postTags = [
@@ -23,7 +22,11 @@ class CreateFeedPostPage extends ConsumerStatefulWidget {
   final String? initialImagePath;
   final FeedPost? existing;
 
-  const CreateFeedPostPage({super.key, this.initialImagePath, this.existing});
+  const CreateFeedPostPage({
+    super.key,
+    this.initialImagePath,
+    this.existing,
+  });
 
   @override
   ConsumerState<CreateFeedPostPage> createState() => _CreateFeedPostPageState();
@@ -31,18 +34,15 @@ class CreateFeedPostPage extends ConsumerStatefulWidget {
 
 class _CreateFeedPostPageState extends ConsumerState<CreateFeedPostPage> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _title = TextEditingController(
-    text: widget.existing?.title ?? '',
-  );
-  late final TextEditingController _caption = TextEditingController(
-    text: widget.existing?.caption ?? '',
-  );
+  late final TextEditingController _title =
+      TextEditingController(text: widget.existing?.title ?? '');
+  late final TextEditingController _caption =
+      TextEditingController(text: widget.existing?.caption ?? '');
   final _picker = ImagePicker();
   late String? _imagePath =
       widget.existing?.imagePath ?? widget.initialImagePath;
-  late String _selectedTag = _postTags.contains(widget.existing?.tag)
-      ? widget.existing!.tag
-      : _postTags.first;
+  late String _selectedTag =
+      _postTags.contains(widget.existing?.tag) ? widget.existing!.tag : _postTags.first;
   bool _saving = false;
 
   bool get _isEditing => widget.existing != null;
@@ -77,9 +77,15 @@ class _CreateFeedPostPageState extends ConsumerState<CreateFeedPostPage> {
 
   Future<void> _pickPhoto(ImageSource source) async {
     try {
-      final picked = await _picker.pickImage(source: source);
-      if (picked != null && mounted) {
-        setState(() => _imagePath = picked.path);
+      final picked = await _picker.pickImage(
+        source: source,
+        maxWidth: 900,
+        imageQuality: 45,
+      );
+      if (picked == null) return;
+      final encoded = await encodeFeedPhoto(picked);
+      if (mounted) {
+        setState(() => _imagePath = encoded);
       }
     } catch (_) {
       return;
@@ -144,9 +150,10 @@ class _CreateFeedPostPageState extends ConsumerState<CreateFeedPostPage> {
 
     await ref.read(feedPostsProvider.notifier).create(post);
     if (!_isEditing) {
-      ref
-          .read(notificationsProvider.notifier)
-          .addNotification(title: 'New post published', body: post.title);
+      ref.read(notificationsProvider.notifier).addNotification(
+            title: 'New post published',
+            body: post.title,
+          );
     }
 
     if (!mounted) return;
@@ -293,12 +300,10 @@ class _CreateFeedPostPageState extends ConsumerState<CreateFeedPostPage> {
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(16),
-                    child: Image.file(
-                      File(_imagePath!),
+                    child: FeedPostImage(
+                      imageSource: _imagePath!,
                       height: 200,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Container(
+                      fallback: Container(
                         height: 120,
                         width: double.infinity,
                         color: Styles.surfaceElevated,
@@ -360,9 +365,7 @@ class _CreateFeedPostPageState extends ConsumerState<CreateFeedPostPage> {
                             onPressed: () => _pickPhoto(ImageSource.gallery),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: Styles.primaryLight,
-                              side: const BorderSide(
-                                color: Styles.borderStrong,
-                              ),
+                              side: const BorderSide(color: Styles.borderStrong),
                             ),
                             icon: const Icon(
                               Icons.photo_library_outlined,
@@ -377,9 +380,7 @@ class _CreateFeedPostPageState extends ConsumerState<CreateFeedPostPage> {
                             onPressed: () => _pickPhoto(ImageSource.camera),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: Styles.primaryLight,
-                              side: const BorderSide(
-                                color: Styles.borderStrong,
-                              ),
+                              side: const BorderSide(color: Styles.borderStrong),
                             ),
                             icon: const Icon(
                               Icons.camera_alt_outlined,

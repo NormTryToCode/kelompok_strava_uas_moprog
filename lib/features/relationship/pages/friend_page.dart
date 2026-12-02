@@ -54,7 +54,7 @@ class _FriendsPageState extends ConsumerState<FriendsPage> {
       context,
       MaterialPageRoute(
         builder: (pageContext) => NewChatPage(
-          title: 'Ikuti pengguna',
+          title: 'Follow Athlete',
           onSelect: (user) {
             final notifier = ref.read(followProvider.notifier);
             if (!notifier.isFollowing(user.uid)) notifier.toggle(user.uid);
@@ -81,12 +81,17 @@ class _FriendsPageState extends ConsumerState<FriendsPage> {
     return Scaffold(
       backgroundColor: Styles.canvas,
       appBar: AppBar(
-        title: const Text('Teman'),
+        title: const Text('Friends'),
         backgroundColor: Styles.canvas,
         foregroundColor: Colors.white,
         actions: [
-          IconButton(icon: const Icon(Icons.person_add), onPressed: _addFriend),
           IconButton(
+            tooltip: 'Follow athlete',
+            icon: const Icon(Icons.person_add),
+            onPressed: _addFriend,
+          ),
+          IconButton(
+            tooltip: 'New message',
             icon: const Icon(Icons.chat_bubble_outline),
             onPressed: () => Navigator.push(
               context,
@@ -103,13 +108,13 @@ class _FriendsPageState extends ConsumerState<FriendsPage> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Text(
-                        'Gagal memuat daftar teman',
+                        'Failed to load friends list',
                         style: TextStyle(color: Colors.white70),
                       ),
                       const SizedBox(height: 8),
                       TextButton(
                         onPressed: _load,
-                        child: const Text('Coba lagi'),
+                        child: const Text('Try again'),
                       ),
                     ],
                   ),
@@ -117,7 +122,7 @@ class _FriendsPageState extends ConsumerState<FriendsPage> {
               : friends.isEmpty
                   ? const Center(
                       child: Text(
-                        'Belum mengikuti siapa pun',
+                        'Not following anyone yet',
                         style: TextStyle(color: Colors.white70),
                       ),
                     )
