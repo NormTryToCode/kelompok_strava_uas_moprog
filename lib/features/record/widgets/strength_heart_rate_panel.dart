@@ -5,15 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/heart_rate_telemetry.dart';
 
-/// Live Strength heart-rate readout, zone indicator, effort toggles, and sparkline.
+/// Live Strength heart-rate readout with honest provenance, Measure Pulse CTA, and sparkline.
 class StrengthHeartRatePanel extends StatelessWidget {
   final int currentBpm;
   final int avgBpm;
   final int maxBpm;
   final List<HeartRateSample> samples;
-  final StrengthEffortLevel effortLevel;
+  final HeartRateSource source;
   final bool isRecording;
-  final ValueChanged<StrengthEffortLevel> onEffortChanged;
+  final VoidCallback onMeasurePulse;
   final ValueChanged<int> onManualBpmAdjusted;
 
   const StrengthHeartRatePanel({
@@ -22,15 +22,17 @@ class StrengthHeartRatePanel extends StatelessWidget {
     required this.avgBpm,
     required this.maxBpm,
     required this.samples,
-    required this.effortLevel,
+    required this.source,
     required this.isRecording,
-    required this.onEffortChanged,
+    required this.onMeasurePulse,
     required this.onManualBpmAdjusted,
   });
 
   @override
   Widget build(BuildContext context) {
-    final zone = HeartRateEngine.zoneForBpm(currentBpm);
+    final hasReading = currentBpm > 0;
+    final zone = hasReading ? HeartRateEngine.zoneForBpm(currentBpm) : null;
+    final badgeColor = zone?.color ?? Styles.textMuted;
     final recent = samples.length > 30
         ? samples.sublist(samples.length - 30)
         : samples;
@@ -39,7 +41,7 @@ class StrengthHeartRatePanel extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: Styles.cardDecoration(
         radius: Radii.card,
-        highlighted: isRecording,
+        highlighted: isRecording && hasReading,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -47,18 +49,18 @@ class StrengthHeartRatePanel extends StatelessWidget {
           Row(
             children: [
               AnimatedScale(
-                scale: isRecording && currentBpm.isOdd ? 1.12 : 1.0,
+                scale: hasReading && isRecording && currentBpm.isOdd ? 1.12 : 1.0,
                 duration: const Duration(milliseconds: 220),
                 child: Container(
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: zone.color.withValues(alpha: 0.16),
+                    color: badgeColor.withValues(alpha: 0.16),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     Icons.favorite_rounded,
-                    color: zone.color,
+                    color: badgeColor,
                     size: 24,
                   ),
                 ),
@@ -73,7 +75,7 @@ class StrengthHeartRatePanel extends StatelessWidget {
                       textBaseline: TextBaseline.alphabetic,
                       children: [
                         Text(
-                          '$currentBpm',
+                          hasReading ? '$currentBpm' : '--',
                           key: const Key('strength_current_bpm_text'),
                           style: const TextStyle(
                             color: Styles.textPrimary,
@@ -92,40 +94,76 @@ class StrengthHeartRatePanel extends StatelessWidget {
                         ),
                       ],
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: zone.color.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(Radii.chip),
-                      ),
-                      child: Text(
-                        zone.label,
-                        style: TextStyle(
-                          color: zone.color,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: badgeColor.withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(Radii.chip),
+                          ),
+                          child: Text(
+                            zone?.label ?? 'Tap Measure Pulse to read real BPM',
+                            style: TextStyle(
+                              color: badgeColor,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
-                      ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Styles.surface,
+                            borderRadius: BorderRadius.circular(Radii.chip),
+                            border: Border.all(color: Styles.border),
+                          ),
+                          child: Text(
+                            source.label,
+                            key: const Key('hr_source_label'),
+                            style: const TextStyle(
+                              color: Styles.textSecondary,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  _BpmAdjustButton(
-                    key: const Key('hr_bpm_minus'),
-                    label: '-5',
-                    onTap: () => onManualBpmAdjusted(-5),
+                  const Text(
+                    'Manual',
+                    style: TextStyle(color: Styles.textMuted, fontSize: 10),
                   ),
-                  const SizedBox(width: 6),
-                  _BpmAdjustButton(
-                    key: const Key('hr_bpm_plus'),
-                    label: '+5',
-                    onTap: () => onManualBpmAdjusted(5),
+                  const SizedBox(height: 4),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _BpmAdjustButton(
+                        key: const Key('hr_bpm_minus'),
+                        label: '-5',
+                        onTap: () => onManualBpmAdjusted(-5),
+                      ),
+                      const SizedBox(width: 6),
+                      _BpmAdjustButton(
+                        key: const Key('hr_bpm_plus'),
+                        label: '+5',
+                        onTap: () => onManualBpmAdjusted(5),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -145,57 +183,34 @@ class StrengthHeartRatePanel extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               _MiniHrStat(
-                label: 'Samples',
+                label: 'Readings',
                 value: '${samples.length}',
               ),
             ],
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              for (final level in StrengthEffortLevel.values) ...[
-                Expanded(
-                  child: InkWell(
-                    key: Key('hr_effort_${level.name}'),
-                    borderRadius: BorderRadius.circular(Radii.chip),
-                    onTap: () => onEffortChanged(level),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      decoration: BoxDecoration(
-                        color: effortLevel == level
-                            ? Styles.primary.withValues(alpha: 0.24)
-                            : Styles.surface,
-                        borderRadius: BorderRadius.circular(Radii.chip),
-                        border: Border.all(
-                          color: effortLevel == level
-                              ? Styles.primaryLight
-                              : Styles.border,
-                        ),
-                      ),
-                      child: Text(
-                        level.label,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: effortLevel == level
-                              ? Styles.textPrimary
-                              : Styles.textSecondary,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                if (level != StrengthEffortLevel.values.last)
-                  const SizedBox(width: 8),
-              ],
-            ],
+          ElevatedButton.icon(
+            key: const Key('measure_pulse_button'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Styles.primary,
+              foregroundColor: Styles.textPrimary,
+              minimumSize: const Size.fromHeight(42),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(Radii.button),
+              ),
+            ),
+            onPressed: onMeasurePulse,
+            icon: const Icon(Icons.favorite_border_rounded, size: 18),
+            label: const Text(
+              'Measure Pulse (Camera / Tap)',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
           ),
           if (recent.length >= 2) ...[
             const SizedBox(height: 12),
             SizedBox(
               height: 68,
-              child: _HeartRateSparkline(samples: recent, color: zone.color),
+              child: _HeartRateSparkline(samples: recent, color: badgeColor),
             ),
           ],
         ],
