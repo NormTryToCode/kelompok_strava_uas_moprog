@@ -4,8 +4,12 @@ import 'package:image_picker/image_picker.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/activity_review_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/add_gear_page.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/models/heart_rate_telemetry.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/models/muscle_group_model.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/models/record_sport_catalog.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/recorded_activity_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/providers/recorded_activity_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/widgets/muscle_selector_sheet.dart';
 
 /// Result returned when navigating back from SaveActivityPage without saving.
 enum SaveActivityBackResult { resume, discarded }
@@ -21,6 +25,11 @@ class RecordedActivityDraft {
   final List<TrackPoint> routePoints;
   final double? anchorLat;
   final double? anchorLng;
+  final List<HeartRateSample> heartRateSamples;
+  final int avgHeartRateBpm;
+  final int maxHeartRateBpm;
+  final List<String> trainedMuscles;
+  final List<StrengthSetLog> strengthSets;
 
   const RecordedActivityDraft({
     required this.sportName,
@@ -32,6 +41,11 @@ class RecordedActivityDraft {
     required this.routePoints,
     this.anchorLat,
     this.anchorLng,
+    this.heartRateSamples = const [],
+    this.avgHeartRateBpm = 0,
+    this.maxHeartRateBpm = 0,
+    this.trainedMuscles = const [],
+    this.strengthSets = const [],
   });
 }
 
@@ -85,13 +99,19 @@ class _SaveActivityPageState extends ConsumerState<SaveActivityPage> {
   bool _hideCalories = false;
   bool _muteFromFeeds = false;
 
+  final Set<MuscleGroup> _trainedMuscles = {};
+  final List<StrengthSetLog> _strengthSets = [];
+
   String get _sportName =>
       widget.existingActivity?.sportName ?? widget.draft!.sportName;
+
+  bool get _isStrength => RecordSportCatalog.isStrengthSportName(_sportName);
 
   @override
   void initState() {
     super.initState();
     final existing = widget.existingActivity;
+    final draft = widget.draft;
     _titleController = TextEditingController(text: existing?.title ?? '');
     _descriptionController = TextEditingController(
       text: existing?.description ?? '',
@@ -112,6 +132,11 @@ class _SaveActivityPageState extends ConsumerState<SaveActivityPage> {
       _hidePace = existing.hidePace;
       _hideCalories = existing.hideCalories;
       _muteFromFeeds = existing.muteFromFeeds;
+      _trainedMuscles.addAll(MuscleGroup.fromLabels(existing.trainedMuscles));
+      _strengthSets.addAll(existing.strengthSets);
+    } else if (draft != null) {
+      _trainedMuscles.addAll(MuscleGroup.fromLabels(draft.trainedMuscles));
+      _strengthSets.addAll(draft.strengthSets);
     }
     for (final path in widget.preAddedMediaPaths) {
       if (!_mediaPaths.contains(path)) {
@@ -485,6 +510,8 @@ class _SaveActivityPageState extends ConsumerState<SaveActivityPage> {
         hidePace: _hidePace,
         hideCalories: _hideCalories,
         muteFromFeeds: _muteFromFeeds,
+        trainedMuscles: _trainedMuscles.map((m) => m.label).toList(),
+        strengthSets: List<StrengthSetLog>.from(_strengthSets),
       );
       await ref
           .read(recordedActivitiesProvider.notifier)
@@ -519,6 +546,11 @@ class _SaveActivityPageState extends ConsumerState<SaveActivityPage> {
       muteFromFeeds: _muteFromFeeds,
       anchorLat: draft.anchorLat,
       anchorLng: draft.anchorLng,
+      heartRateSamples: draft.heartRateSamples,
+      avgHeartRateBpm: draft.avgHeartRateBpm,
+      maxHeartRateBpm: draft.maxHeartRateBpm,
+      trainedMuscles: _trainedMuscles.map((m) => m.label).toList(),
+      strengthSets: List<StrengthSetLog>.from(_strengthSets),
     );
 
     final persisted = await ref
@@ -724,6 +756,10 @@ class _SaveActivityPageState extends ConsumerState<SaveActivityPage> {
             ),
           ),
           const SizedBox(height: 22),
+          if (_isStrength) ...[
+            _buildStrengthSummaryCard(),
+            const SizedBox(height: 22),
+          ],
           const Text(
             'Details',
             style: TextStyle(
@@ -1020,6 +1056,126 @@ class _SaveActivityPageState extends ConsumerState<SaveActivityPage> {
         }
       },
       child: scaffold,
+    );
+  }
+
+  Future<void> _editStrengthMuscles() async {
+    final result = await showMuscleSelectorSheet(
+      context: context,
+      initialMuscles: _trainedMuscles,
+      initialSets: _strengthSets,
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      _trainedMuscles
+        ..clear()
+        ..addAll(result.muscles);
+      _strengthSets
+        ..clear()
+        ..addAll(result.sets);
+    });
+  }
+
+  Widget _buildStrengthSummaryCard() {
+    final avgHr =
+        widget.existingActivity?.avgHeartRateBpm ??
+        widget.draft?.avgHeartRateBpm ??
+        0;
+    final maxHr =
+        widget.existingActivity?.maxHeartRateBpm ??
+        widget.draft?.maxHeartRateBpm ??
+        0;
+    return Container(
+      key: const Key('save_strength_summary_card'),
+      padding: const EdgeInsets.all(14),
+      decoration: Styles.cardDecoration(radius: Radii.field, highlighted: true),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Strength & Heart Rate',
+                style: TextStyle(
+                  color: Styles.primaryLight,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              TextButton(
+                onPressed: _editStrengthMuscles,
+                child: const Text(
+                  'Edit Muscles',
+                  style: TextStyle(
+                    color: Styles.primaryLight,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Avg HR: ${avgHr > 0 ? '$avgHr bpm' : '-- bpm'}',
+                  style: const TextStyle(
+                    color: Styles.textPrimary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  'Max HR: ${maxHr > 0 ? '$maxHr bpm' : '-- bpm'}',
+                  style: const TextStyle(
+                    color: Styles.textPrimary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Text(
+                '${_strengthSets.length} sets',
+                style: const TextStyle(
+                  color: Styles.textSecondary,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          if (_trainedMuscles.isEmpty)
+            const Text(
+              'No muscles selected yet. Tap Edit Muscles to tag trained groups.',
+              style: TextStyle(color: Styles.textSecondary, fontSize: 12.5),
+            )
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final muscle in _trainedMuscles)
+                  Chip(
+                    label: Text(
+                      muscle.label,
+                      style: const TextStyle(
+                        color: Styles.secondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    backgroundColor: Styles.surfaceHighlight,
+                    side: const BorderSide(color: Styles.borderStrong),
+                    visualDensity: VisualDensity.compact,
+                  ),
+              ],
+            ),
+        ],
+      ),
     );
   }
 
