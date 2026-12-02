@@ -7,6 +7,7 @@ import 'package:kelompok_strava_uas_moprog/features/record/providers/record_spor
 import 'package:kelompok_strava_uas_moprog/features/record/record_track.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/record_action_card_button.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/record_streak_banner.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/widgets/recorded_history_section.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/sport_filter_sheet.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/workout_figure_animation.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/workout_series_section.dart';
@@ -129,6 +130,8 @@ class RecordWidget extends ConsumerWidget {
                   ),
                   const SizedBox(height: 14),
                   const RecordStreakBanner(),
+                  const SizedBox(height: 16),
+                  const RecordedHistorySection(),
                 ],
               ),
             ),
