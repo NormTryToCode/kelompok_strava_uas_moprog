@@ -4,6 +4,7 @@ import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/auth/auth_providers.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/models/club_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/providers/club_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/groups/providers/invite_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/widgets/confirm_delete_dialog.dart';
 import 'package:kelompok_strava_uas_moprog/features/relationship/models/user_profile.dart';
 import 'package:kelompok_strava_uas_moprog/features/relationship/repositories/user_repository.dart';
@@ -66,6 +67,11 @@ class ClubMembersPage extends ConsumerWidget {
     if (!confirmed || !context.mounted) return;
 
     await ref.read(clubsProvider.notifier).removeMember(club.id, member.id);
+    // Hapus sisa dokumen invite lama agar orang ini bisa di-invite lagi.
+    await ref
+        .read(clubInviteRepositoryProvider)
+        .removeInvite(club.id, member.id);
+    ref.invalidate(clubInvitesProvider(club.id));
     if (!context.mounted) return;
 
     ScaffoldMessenger.of(context)

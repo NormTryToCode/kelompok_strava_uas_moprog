@@ -23,7 +23,7 @@ final invitableFriendsProvider = FutureProvider.autoDispose<List<Friend>>((
 });
 
 class ClubInvitesNotifier
-    extends FamilyAsyncNotifier<List<ClubInvite>, String> {
+    extends AutoDisposeFamilyAsyncNotifier<List<ClubInvite>, String> {
   ClubInviteRepository get _repository =>
       ref.read(clubInviteRepositoryProvider);
 
@@ -66,8 +66,10 @@ class ClubInvitesNotifier
   }
 }
 
-final clubInvitesProvider =
-    AsyncNotifierProvider.family<ClubInvitesNotifier, List<ClubInvite>, String>(
+// autoDispose: daftar invite selalu diambil ulang saat halaman Invite dibuka,
+// sehingga tidak menampilkan data basi (mis. invite yang sudah diterima/dihapus).
+final clubInvitesProvider = AsyncNotifierProvider.autoDispose
+    .family<ClubInvitesNotifier, List<ClubInvite>, String>(
       ClubInvitesNotifier.new,
     );
 
