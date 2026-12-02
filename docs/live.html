@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STRIDE — Live Beacon</title>
+  <style>
+    :root {
+      --canvas: #07060c;
+      --surface: #110e1b;
+      --surface-elevated: #1a152b;
+      --surface-highlight: #281e46;
+      --primary: #8b6bff;
+      --primary-light: #b59cff;
+      --success: #4ade80;
+      --danger: #fb7185;
+      --border: #261f3d;
+      --border-strong: #3e3166;
+      --text: #f8f7fc;
+      --text-secondary: #a69eb8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top center, #281e46 0%, #07060c 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px 48px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      font-size: 16px;
+      color: var(--primary-light);
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(74, 222, 128, 0.15);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      color: var(--success);
+    }
+
+    .live-pill.ended {
+      background: rgba(251, 113, 133, 0.15);
+      border-color: rgba(251, 113, 133, 0.45);
+      color: var(--danger);
+    }
+
+    .card {
+      background: linear-gradient(135deg, #110e1b 0%, #281e46 100%);
+      border: 1px solid var(--primary);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 18px 48px rgba(7, 6, 12, 0.7), 0 0 30px rgba(139, 107, 255, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .visual-box {
+      min-height: 185px;
+      border-radius: 16px;
+      background: rgba(7, 6, 12, 0.65);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .metric {
+      background: rgba(17, 14, 27, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .metric-val {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #b59cff 0%, #8b6bff 100%);
+      color: #07060c;
+    }
+
+    .btn-secondary {
+      background: var(--surface-elevated);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .status {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">STRIDE BEACON</div>
+      <span class="live-pill" id="live-pill">LIVE</span>
+    </div>
+
+    <div class="card">
+      <div>
+        <div class="title" id="sport-title">Live Workout</div>
+        <div class="subtitle" id="coords-label">Waiting for GPS fix...</div>
+      </div>
+
+      <div class="visual-box" id="trail-box">
+        <span style="color:#a69eb8;font-size:13px;">Tracking live coordinates...</span>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="metric-label">Distance</div>
+          <div class="metric-val" id="m-dist">0.00 km</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Elapsed</div>
+          <div class="metric-val" id="m-time">0m 00s</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Speed</div>
+          <div class="metric-val" id="m-speed">0.0 km/h</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <a class="btn btn-primary" id="gmaps-btn" href="https://www.google.com/maps" target="_blank" rel="noopener">Open in Google Maps</a>
+      <button class="btn btn-secondary" id="refresh-btn" type="button">Refresh Now</button>
+    </div>
+
+    <div class="status" id="sync-status">Auto-refreshing every 5 seconds</div>
+  </div>
+
+  <script>
+    (function () {
+      const hashParams = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
+      const queryParams = new URLSearchParams(window.location.search || "");
+      const token = hashParams.get("b") || queryParams.get("b") || "";
+      const fallbackSport = hashParams.get("s") || queryParams.get("s") || "Run";
+      const fallbackLat = parseFloat(hashParams.get("lat") || queryParams.get("lat") || "");
+      const fallbackLng = parseFloat(hashParams.get("lng") || queryParams.get("lng") || "");
+
+      function fmtDur(sec) {
+        const total = Math.max(0, Math.round(sec || 0));
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        if (h > 0) return `${h}h ${String(m).padStart(2, "0")}m`;
+        return `${m}m ${String(s).padStart(2, "0")}s`;
+      }
+
+      function renderTrail(coords) {
+        if (!coords || coords.length < 2) {
+          return `<span style="color:#a69eb8;font-size:13px;">Live GPS pin active • Trail grows as athlete moves</span>`;
+        }
+        const w = 360, h = 165, pad = 18;
+        const lats = coords.map(c => c[0]);
+        const lngs = coords.map(c => c[1]);
+        const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+        const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+        const latSpan = Math.max(maxLat - minLat, 0.0001);
+        const lngSpan = Math.max(maxLng - minLng, 0.0001);
+        const scale = Math.min((w - pad * 2) / lngSpan, (h - pad * 2) / latSpan);
+        const ox = (w - lngSpan * scale) / 2;
+        const oy = (h - latSpan * scale) / 2;
+        const pts = coords.map(([lat, lng]) => [
+          Number((ox + (lng - minLng) * scale).toFixed(1)),
+          Number((h - (oy + (lat - minLat) * scale)).toFixed(1))
+        ]);
+        const poly = pts.map(p => `${p[0]},${p[1]}`).join(" ");
+        const last = pts[pts.length - 1];
+        return `
+          <svg viewBox="0 0 ${w} ${h}" width="100%" height="165" xmlns="http://www.w3.org/2000/svg">
+            <polyline fill="none" stroke="rgba(139,107,255,0.28)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />
+            <polyline fill="none" stroke="#b59cff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />
+            <circle cx="${last[0]}" cy="${last[1]}" r="6.5" fill="#4ade80" />
+          </svg>
+        `;
+      }
+
+      function applyState(state) {
+        const pill = document.getElementById("live-pill");
+        pill.textContent = state.active ? "LIVE" : "ENDED";
+        pill.className = state.active ? "live-pill" : "live-pill ended";
+
+        document.getElementById("sport-title").textContent = `${state.sportName || "Run"} Beacon`;
+        if (!isNaN(state.lat) && !isNaN(state.lng)) {
+          const latStr = Number(state.lat).toFixed(5);
+          const lngStr = Number(state.lng).toFixed(5);
+          document.getElementById("coords-label").textContent = `Lat ${latStr}, Lng ${lngStr}`;
+          document.getElementById("gmaps-btn").href = `https://www.google.com/maps?q=${latStr},${lngStr}`;
+        }
+        document.getElementById("m-dist").textContent = `${Number(state.distanceKm || 0).toFixed(2)} km`;
+        document.getElementById("m-time").textContent = fmtDur(state.elapsedSeconds || 0);
+        document.getElementById("m-speed").textContent = `${Number(state.speedKmh || 0).toFixed(1)} km/h`;
+        document.getElementById("trail-box").innerHTML = renderTrail(state.trail || []);
+      }
+
+      async function pollFirestore() {
+        if (!token) {
+          applyState({
+            active: false,
+            sportName: fallbackSport,
+            lat: fallbackLat,
+            lng: fallbackLng,
+            distanceKm: 0,
+            elapsedSeconds: 0,
+            speedKmh: 0,
+            trail: []
+          });
+          document.getElementById("sync-status").textContent = "Open a #b=... link from STRIDE to track live.";
+          return;
+        }
+
+        const url = `https://firestore.googleapis.com/v1/projects/stride-mobprog/databases/(default)/documents/live_beacons/${encodeURIComponent(token)}`;
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error("offline");
+          const doc = await res.json();
+          const f = doc.fields || {};
+          const num = (k) => f[k] ? parseFloat(f[k].doubleValue ?? f[k].integerValue ?? 0) : 0;
+          const rawTrail = ((f.trail && f.trail.arrayValue && f.trail.arrayValue.values) || [])
+            .map(v => {
+              const mv = (v.mapValue && v.mapValue.fields) || {};
+              const lat = mv.lat ? parseFloat(mv.lat.doubleValue ?? mv.lat.integerValue ?? 0) : NaN;
+              const lng = mv.lng ? parseFloat(mv.lng.doubleValue ?? mv.lng.integerValue ?? 0) : NaN;
+              return (!isNaN(lat) && !isNaN(lng)) ? [lat, lng] : null;
+            })
+            .filter(Boolean);
+
+          applyState({
+            active: f.active ? Boolean(f.active.booleanValue) : true,
+            sportName: (f.sportName && f.sportName.stringValue) || fallbackSport,
+            lat: f.lat ? num("lat") : fallbackLat,
+            lng: f.lng ? num("lng") : fallbackLng,
+            distanceKm: num("distanceKm"),
+            elapsedSeconds: num("elapsedSeconds"),
+            speedKmh: num("speedKmh"),
+            trail: rawTrail
+          });
+          document.getElementById("sync-status").textContent = `Updated ${new Date().toLocaleTimeString()}`;
+        } catch (_) {
+          applyState({
+            active: true,
+            sportName: fallbackSport,
+            lat: fallbackLat,
+            lng: fallbackLng,
+            distanceKm: 0,
+            elapsedSeconds: 0,
+            speedKmh: 0,
+            trail: []
+          });
+          document.getElementById("sync-status").textContent = "Showing latest shared coordinates (waiting for cloud sync)";
+        }
+      }
+
+      document.getElementById("refresh-btn").addEventListener("click", pollFirestore);
+      pollFirestore();
+      setInterval(pollFirestore, 5000);
+    })();
+  </script>
+</body>
+</html>
