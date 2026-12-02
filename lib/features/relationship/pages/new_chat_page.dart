@@ -115,34 +115,45 @@ class _NewChatPageState extends State<NewChatPage> {
                         ),
                       )
                     : users.isEmpty
-                    ? const Center(
-                        child: Text(
-                          'Tidak ada pengguna',
-                          style: TextStyle(color: Colors.white70),
-                        ),
-                        subtitle: Text(
-                          '@${u.username}',
-                          style: const TextStyle(color: Colors.white70),
-                        ),
-                        onTap: () {
-                          final select = widget.onSelect;
-                          if (select != null) {
-                            select(u);
-                            return;
-                          }
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => ConversationPage(
-                                peerUid: u.uid,
-                                peerName: u.name,
-                              ),
+                        ? const Center(
+                            child: Text(
+                              'Tidak ada pengguna',
+                              style: TextStyle(color: Colors.white70),
                             ),
-                          );
-                        },
-                      );
-                    },
-                  ),
+                          )
+                        : ListView.builder(
+                            itemCount: users.length,
+                            itemBuilder: (context, i) {
+                              final u = users[i];
+                              return ListTile(
+                                leading: InitialAvatar(name: u.name),
+                                title: Text(
+                                  u.name,
+                                  style: const TextStyle(color: Colors.white),
+                                ),
+                                subtitle: Text(
+                                  '@${u.username}',
+                                  style: const TextStyle(color: Colors.white70),
+                                ),
+                                onTap: () {
+                                  final select = widget.onSelect;
+                                  if (select != null) {
+                                    select(u);
+                                    return;
+                                  }
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => ConversationPage(
+                                        peerUid: u.uid,
+                                        peerName: u.name,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                          ),
           ),
         ],
       ),
