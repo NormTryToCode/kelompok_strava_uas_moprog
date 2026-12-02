@@ -13,16 +13,22 @@ import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import android.speech.tts.TextToSpeech
+import android.view.WindowManager
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.Locale
 
 class MainActivity : FlutterActivity() {
     private val shareChannel = "kelompok_strava_uas_moprog/club_share"
     private val activityShareChannel = "kelompok_strava_uas_moprog/activity_share"
+    private val trackerNativeChannel = "kelompok_strava_uas_moprog/tracker_native"
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -80,6 +86,58 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, trackerNativeChannel)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "setKeepScreenOn" -> {
+                        val enabled = call.argument<Boolean>("enabled") ?: false
+                        runOnUiThread {
+                            if (enabled) {
+                                window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                            } else {
+                                window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                            }
+                        }
+                        result.success(true)
+                    }
+                    "speak" -> {
+                        val text = call.argument<String>("text") ?: ""
+                        speakText(text)
+                        result.success(true)
+                    }
+                    "stopSpeaking" -> {
+                        tts?.stop()
+                        result.success(true)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    private fun speakText(text: String) {
+        if (text.isBlank()) return
+        if (tts == null) {
+            tts = TextToSpeech(applicationContext) { status ->
+                ttsReady = status == TextToSpeech.SUCCESS
+                if (ttsReady) {
+                    tts?.language = Locale.US
+                    tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "stride_split_cue")
+                }
+            }
+            return
+        }
+        if (ttsReady) {
+            tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "stride_split_cue")
+        }
+    }
+
+    override fun onDestroy() {
+        tts?.stop()
+        tts?.shutdown()
+        tts = null
+        ttsReady = false
+        super.onDestroy()
     }
 
     private fun queryHandlers(mimeType: String): List<ResolveInfo> {
