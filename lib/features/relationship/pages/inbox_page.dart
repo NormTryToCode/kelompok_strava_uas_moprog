@@ -33,9 +33,13 @@ class _InboxPageState extends State<InboxPage> {
   }
 
   Future<void> _loadProfiles() async {
-    final users = await UserRepository.instance.getAll();
-    if (!mounted) return;
-    setState(() => _profiles = {for (final u in users) u.uid: u});
+    try {
+      final users = await UserRepository.instance.getAll();
+      if (!mounted) return;
+      setState(() => _profiles = {for (final u in users) u.uid: u});
+    } catch (e) {
+      debugPrint('Failed to load user profiles: $e');
+    }
   }
 
   String _timeLabel(DateTime t) {
@@ -60,17 +64,23 @@ class _InboxPageState extends State<InboxPage> {
         actions: [
           IconButton(
             icon: const Icon(Icons.people_outline),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const FriendsPage()),
-            ),
+            onPressed: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const FriendsPage()),
+              );
+              if (mounted) _loadProfiles();
+            },
           ),
           IconButton(
             icon: const Icon(Icons.edit_outlined),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const NewChatPage()),
-            ),
+            onPressed: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const NewChatPage()),
+              );
+              if (mounted) _loadProfiles();
+            },
           ),
         ],
       ),

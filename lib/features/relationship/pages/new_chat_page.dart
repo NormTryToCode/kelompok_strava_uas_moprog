@@ -20,6 +20,7 @@ class _NewChatPageState extends State<NewChatPage> {
   List<UserProfile> _all = [];
   String _query = '';
   bool _loading = true;
+  bool _hasError = false;
 
   @override
   void initState() {
@@ -28,12 +29,25 @@ class _NewChatPageState extends State<NewChatPage> {
   }
 
   Future<void> _load() async {
-    final users = await UserRepository.instance.getAll();
-    if (!mounted) return;
     setState(() {
-      _all = users;
-      _loading = false;
+      _loading = true;
+      _hasError = false;
     });
+    try {
+      final users = await UserRepository.instance.getAll();
+      if (!mounted) return;
+      setState(() {
+        _all = users;
+        _loading = false;
+      });
+    } catch (e) {
+      debugPrint('Failed to load users for chat: $e');
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _hasError = true;
+      });
+    }
   }
 
   List<UserProfile> get _filtered {
@@ -83,22 +97,28 @@ class _NewChatPageState extends State<NewChatPage> {
           Expanded(
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
-                : users.isEmpty
-                ? const Center(
-                    child: Text(
-                      'Tidak ada pengguna',
-                      style: TextStyle(color: Colors.white70),
-                    ),
-                  )
-                : ListView.builder(
-                    itemCount: users.length,
-                    itemBuilder: (context, i) {
-                      final u = users[i];
-                      return ListTile(
-                        leading: InitialAvatar(name: u.name),
-                        title: Text(
-                          u.name,
-                          style: const TextStyle(color: Colors.white),
+                : _hasError
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text(
+                              'Gagal memuat daftar pengguna',
+                              style: TextStyle(color: Colors.white70),
+                            ),
+                            const SizedBox(height: 8),
+                            TextButton(
+                              onPressed: _load,
+                              child: const Text('Coba lagi'),
+                            ),
+                          ],
+                        ),
+                      )
+                    : users.isEmpty
+                    ? const Center(
+                        child: Text(
+                          'Tidak ada pengguna',
+                          style: TextStyle(color: Colors.white70),
                         ),
                         subtitle: Text(
                           '@${u.username}',

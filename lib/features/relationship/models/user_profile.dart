@@ -18,7 +18,7 @@ class UserProfile {
         : '';
     final name = [first, last].where((s) => s.isNotEmpty).join(' ');
     return UserProfile(
-      uid: json['id'] as String,
+      uid: json['id'] as String? ?? '',
       name: name.isEmpty ? handle : name,
       username: handle,
     );

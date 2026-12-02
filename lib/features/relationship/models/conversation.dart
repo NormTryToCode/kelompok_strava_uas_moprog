@@ -1,3 +1,5 @@
+import 'package:kelompok_strava_uas_moprog/features/relationship/utils/chat_time.dart';
+
 class Conversation {
   final String chatId;
   final List<String> participants;
@@ -25,14 +27,28 @@ class Conversation {
   }
 
   factory Conversation.fromJson(Map<String, dynamic> json) {
-    final rawRead = (json['readAt'] as Map<String, dynamic>?) ?? {};
+    final rawRead = json['readAt'];
+    final parsedReadAt = <String, DateTime>{};
+    if (rawRead is Map) {
+      for (final entry in rawRead.entries) {
+        final dt = tryParseChatDate(entry.value);
+        if (dt != null) {
+          parsedReadAt[entry.key.toString()] = dt;
+        }
+      }
+    }
+    final rawParticipants = json['participants'];
+    final participants = rawParticipants is List
+        ? rawParticipants.whereType<String>().toList()
+        : const <String>[];
     return Conversation(
-      chatId: json['id'] as String,
-      participants: (json['participants'] as List<dynamic>).cast<String>(),
+      chatId: json['id'] as String? ?? '',
+      participants: participants,
       lastMessage: json['lastMessage'] as String? ?? '',
       lastSenderUid: json['lastSenderUid'] as String? ?? '',
-      updatedAt: DateTime.parse(json['updatedAt'] as String),
-      readAt: rawRead.map((k, v) => MapEntry(k, DateTime.parse(v as String))),
+      updatedAt: tryParseChatDate(json['updatedAt']) ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+      readAt: parsedReadAt,
     );
   }
 }
