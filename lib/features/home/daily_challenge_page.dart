@@ -1,36 +1,40 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
-import 'package:kelompok_strava_uas_moprog/features/profile/edit_profile/providers/athlete_profile_provider.dart';
-import 'package:kelompok_strava_uas_moprog/shared/widgets/app_header.dart';
 import 'package:kelompok_strava_uas_moprog/features/home/data/daily_challenge_target_data.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/providers/recorded_activity_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/record_track.dart';
+import 'package:kelompok_strava_uas_moprog/shared/widgets/app_header.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 class DailyChallengePage extends ConsumerStatefulWidget {
   final double initialDistanceKm;
   final double targetDistanceKm;
+  final DailyChallengeSpec challenge;
 
   DailyChallengePage({
     super.key,
     this.initialDistanceKm = 0.0,
-    double? targetDistanceKm, 
-  }) : targetDistanceKm = targetDistanceKm ?? getTodayDistance();
+    double? targetDistanceKm,
+    DailyChallengeSpec? challenge,
+  }) : challenge = challenge ?? getTodayDailyChallenge(),
+       targetDistanceKm =
+           targetDistanceKm ??
+           (challenge ?? getTodayDailyChallenge()).targetDistanceKm;
 
   @override
   ConsumerState<DailyChallengePage> createState() => _DailyChallengePageState();
 }
 
 class _DailyChallengePageState extends ConsumerState<DailyChallengePage> {
-  late double _currentKm;
-  
+  double _currentKm = 0.0;
+
   List<double> get _milestones {
     final stepSize = widget.targetDistanceKm / 5;
     return [
       for (int i = 1; i <= 5; i++) stepSize * i,
     ];
-  }  
+  }
 
   @override
   void initState() {
@@ -43,30 +47,24 @@ class _DailyChallengePageState extends ConsumerState<DailyChallengePage> {
 
   bool get _isCompleted => _currentKm >= widget.targetDistanceKm;
 
-  void _addProgress(double delta) {
-    final wasCompleted = _isCompleted;
-    setState(() {
-      _currentKm = (_currentKm + delta).clamp(0.0, widget.targetDistanceKm);
-    });
-    if (!wasCompleted && _isCompleted) {
-      unawaited(_recordCompletionStreak());
-    }
-  }
-
-  Future<void> _recordCompletionStreak() async {
-    try {
-      await ref.read(athleteProfileProvider.notifier).recordDailyStreak();
-    } catch (_) {}
-  }
-
-  void _resetProgress() {
-    setState(() {
-      _currentKm = 0.0;
-    });
+  void _openRecordForChallenge() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => RecordTrackPage(
+          initialSportName: widget.challenge.sportName,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final recorded = ref.watch(recordedActivitiesProvider);
+    final liveKm = widget.challenge.computeTodayProgressKm(recorded);
+    _currentKm = (liveKm > widget.initialDistanceKm
+            ? liveKm
+            : widget.initialDistanceKm)
+        .clamp(0.0, widget.targetDistanceKm);
     final percent = (_progress * 100).round();
     final remainingKm =
         (widget.targetDistanceKm - _currentKm).clamp(0.0, widget.targetDistanceKm);
@@ -369,7 +367,8 @@ class _DailyChallengePageState extends ConsumerState<DailyChallengePage> {
           children: [
             Expanded(
               child: ElevatedButton.icon(
-                onPressed: _isCompleted ? null : () => _addProgress(0.5),
+                key: const Key('daily_challenge_record_button'),
+                onPressed: _isCompleted ? null : _openRecordForChallenge,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Styles.primary,
                   foregroundColor: Styles.textPrimary,
@@ -382,7 +381,9 @@ class _DailyChallengePageState extends ConsumerState<DailyChallengePage> {
                 ),
                 icon: const Icon(Icons.directions_run_rounded, size: 18),
                 label: Text(
-                  _isCompleted ? 'Challenge Complete' : '+0.5 km Progress',
+                  _isCompleted
+                      ? 'Challenge Complete'
+                      : 'Record ${widget.challenge.sportName}',
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
@@ -390,40 +391,8 @@ class _DailyChallengePageState extends ConsumerState<DailyChallengePage> {
                 ),
               ),
             ),
-            if (!_isCompleted) ...[
-              const SizedBox(width: 10),
-              OutlinedButton(
-                onPressed: () => _addProgress(widget.targetDistanceKm),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Styles.primaryLight,
-                  side: const BorderSide(color: Styles.borderStrong),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: const Text(
-                  'Finish All',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
-              ),
-            ],
           ],
         ),
-        if (_currentKm > 0) ...[
-          const SizedBox(height: 10),
-          TextButton.icon(
-            onPressed: _resetProgress,
-            style: TextButton.styleFrom(
-              foregroundColor: Styles.textSecondary,
-            ),
-            icon: const Icon(Icons.refresh_rounded, size: 16),
-            label: const Text('Reset Progress'),
-          ),
-        ],
       ],
     );
   }
