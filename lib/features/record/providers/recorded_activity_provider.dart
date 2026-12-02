@@ -80,9 +80,13 @@ class RecordedActivitiesNotifier extends Notifier<List<RecordedActivityModel>> {
     final effectiveWeeks = streakSummary.weeklyStreak > 0
         ? streakSummary.weeklyStreak
         : activity.streakWeeks;
-    final persisted = activity.streakWeeks == effectiveWeeks
-        ? activity
-        : activity.copyWith(streakWeeks: effectiveWeeks);
+    final uid = resolveStorageUserId();
+    final withOwner = activity.userId.isEmpty
+        ? activity.copyWith(userId: uid)
+        : activity;
+    final persisted = withOwner.streakWeeks == effectiveWeeks
+        ? withOwner
+        : withOwner.copyWith(streakWeeks: effectiveWeeks);
 
     final next = [persisted, ...state.where((e) => e.id != persisted.id)];
     state = List.unmodifiable(next);
@@ -199,6 +203,31 @@ class RecordedActivitiesNotifier extends Notifier<List<RecordedActivityModel>> {
       if (item.id == id) return item;
     }
     return null;
+  }
+
+  Future<RecordedActivityModel?> fetchById(String id) async {
+    final local = byId(id);
+    if (local != null) return local;
+    try {
+      return await _store.readById(id);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<List<RecordedActivityModel>> fetchPublicByUser(
+    String targetUid, {
+    bool isFollowing = false,
+  }) async {
+    try {
+      return await _store.readByUser(
+        targetUid,
+        publicOnly: true,
+        isFollowing: isFollowing,
+      );
+    } catch (_) {
+      return const [];
+    }
   }
 }
 

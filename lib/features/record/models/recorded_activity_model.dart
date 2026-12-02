@@ -306,6 +306,7 @@ class ActivityComment {
 /// Complete recorded activity entity supporting Save, Edit, Review, Charts, Results, Discussion, and Share.
 class RecordedActivityModel {
   final String id;
+  final String userId;
   final String sportName;
   final String title;
   final String description;
@@ -345,6 +346,7 @@ class RecordedActivityModel {
 
   const RecordedActivityModel({
     required this.id,
+    this.userId = '',
     required this.sportName,
     this.title = '',
     this.description = '',
@@ -529,8 +531,21 @@ class RecordedActivityModel {
     return routePoints.map((p) => p.cadenceSpm).reduce((a, b) => a > b ? a : b);
   }
 
+  bool isVisibleTo({
+    required String viewerUid,
+    bool isFollowingOwner = false,
+  }) {
+    if (userId.isEmpty || userId == viewerUid) return true;
+    return switch (visibility) {
+      ActivityVisibility.everyone => true,
+      ActivityVisibility.followers => isFollowingOwner,
+      ActivityVisibility.onlyYou => false,
+    };
+  }
+
   RecordedActivityModel copyWith({
     String? id,
+    String? userId,
     String? sportName,
     String? title,
     String? description,
@@ -572,6 +587,7 @@ class RecordedActivityModel {
   }) {
     return RecordedActivityModel(
       id: id ?? this.id,
+      userId: userId ?? this.userId,
       sportName: sportName ?? this.sportName,
       title: title ?? this.title,
       description: description ?? this.description,
@@ -615,6 +631,7 @@ class RecordedActivityModel {
 
   Map<String, dynamic> toJson() => {
     'id': id,
+    'userId': userId,
     'sportName': sportName,
     'title': title,
     'description': description,
@@ -656,6 +673,7 @@ class RecordedActivityModel {
   factory RecordedActivityModel.fromJson(Map<String, dynamic> json) {
     return RecordedActivityModel(
       id: json['id'] as String? ?? '',
+      userId: json['userId'] as String? ?? '',
       sportName: json['sportName'] as String? ?? 'Run',
       title: json['title'] as String? ?? '',
       description: json['description'] as String? ?? '',
