@@ -521,18 +521,20 @@ class _SaveActivityPageState extends ConsumerState<SaveActivityPage> {
       anchorLng: draft.anchorLng,
     );
 
-    await ref.read(recordedActivitiesProvider.notifier).saveActivity(saved);
+    final persisted = await ref
+        .read(recordedActivitiesProvider.notifier)
+        .saveActivity(saved);
     if (!mounted) return;
 
-    await _showCelebrationDialog(saved);
+    await _showCelebrationDialog(persisted);
     if (!mounted) return;
 
     final currentRoute = ModalRoute.of(context);
     Navigator.of(context).pushAndRemoveUntil<void>(
       MaterialPageRoute<void>(
         builder: (_) => ActivityReviewPage(
-          activityId: saved.id,
-          initialActivity: saved,
+          activityId: persisted.id,
+          initialActivity: persisted,
           mapOverride: widget.mapOverride,
         ),
       ),
@@ -593,6 +595,42 @@ class _SaveActivityPageState extends ConsumerState<SaveActivityPage> {
                   fontSize: 13.5,
                 ),
               ),
+              if (saved.streakWeeks > 0) ...[
+                const SizedBox(height: 12),
+                Container(
+                  key: const Key('celebration_streak_badge'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Styles.warning.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(Radii.button),
+                    border: Border.all(
+                      color: Styles.warning.withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.local_fire_department_rounded,
+                        color: Styles.warning,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        '${saved.streakWeeks} ${saved.streakWeeks == 1 ? 'week' : 'weeks'} streak!',
+                        style: const TextStyle(
+                          color: Styles.textPrimary,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ),
           actions: [
