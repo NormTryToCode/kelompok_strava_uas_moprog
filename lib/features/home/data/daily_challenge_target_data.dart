@@ -60,17 +60,18 @@ const List<DailyChallengeSpec> dailyChallengeCatalog = [
   DailyChallengeSpec(
     title: 'Ride 10 km',
     sportName: 'Ride',
-    matchingSports: {'ride', 'gravel ride', 'mountain bike ride', 'e-bike ride', 'virtual ride'},
+    matchingSports: {
+      'ride',
+      'gravel ride',
+      'mountain bike ride',
+      'e-bike ride',
+      'virtual ride',
+    },
     targetDistanceKm: 10.0,
   ),
 ];
 
-final List<double> distance = [
-  2.5,
-  5.0,
-  3.0,
-  10.0,
-];
+final List<double> distance = [2.5, 5.0, 3.0, 10.0];
 
 /// Returns a deterministic daily challenge for [now] so Home and Record stay aligned all day.
 DailyChallengeSpec getTodayDailyChallenge({DateTime? now}) {

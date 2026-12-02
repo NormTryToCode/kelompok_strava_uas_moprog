@@ -17,12 +17,15 @@ class CreatorPage extends StatelessWidget {
           children: [
             const Text(
               'Pembuat Project',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Styles.primaryDark),
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: Styles.primaryDark,
+              ),
             ),
             const SizedBox(height: 20),
             const TeamMemberWidget(),
-          ]
-          ,
+          ],
         ),
       ),
     );

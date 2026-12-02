@@ -8,9 +8,7 @@ class TeamMemberWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return DataTable(
       decoration: BoxDecoration(color: Styles.primaryDark),
-      dataTextStyle: const TextStyle(
-        color: Colors.white,      
-      ),
+      dataTextStyle: const TextStyle(color: Colors.white),
       columns: const [
         DataColumn(label: Text('Nama')),
         DataColumn(label: Text('NIM')),
