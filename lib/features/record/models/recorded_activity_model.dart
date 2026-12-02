@@ -365,7 +365,7 @@ class RecordedActivityModel {
     this.segments = const [],
     this.bestEfforts = const [],
     this.achievementsCount = 0,
-    this.streakWeeks = 1,
+    this.streakWeeks = 0,
     this.comments = const [],
   });
 
@@ -687,7 +687,7 @@ class RecordedActivityModel {
           .map(ActivityBestEffort.fromJson)
           .toList(),
       achievementsCount: (json['achievementsCount'] as num?)?.toInt() ?? 0,
-      streakWeeks: (json['streakWeeks'] as num?)?.toInt() ?? 1,
+      streakWeeks: (json['streakWeeks'] as num?)?.toInt() ?? 0,
       comments: ((json['comments'] as List?) ?? const [])
           .whereType<Map<String, dynamic>>()
           .map(ActivityComment.fromJson)
@@ -724,6 +724,7 @@ class ActivityTelemetryBuilder {
     required bool muteFromFeeds,
     double? anchorLat,
     double? anchorLng,
+    int streakWeeks = 0,
   }) {
     final hasGpsFix = rawRoutePoints.isNotEmpty || rawDistanceKm > 0;
 
@@ -854,7 +855,7 @@ class ActivityTelemetryBuilder {
       segments: segments,
       bestEfforts: bestEfforts,
       achievementsCount: segments.isNotEmpty ? 3 : 0,
-      streakWeeks: 2,
+      streakWeeks: streakWeeks,
     );
   }
 
