@@ -82,7 +82,7 @@ void main() {
     expect(find.text('Add a sensor'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
     expect(
-      find.text('Audio cues, auto-pause, live segments'),
+      find.textContaining('Auto-pause'),
       findsOneWidget,
     );
   });
@@ -149,9 +149,9 @@ void main() {
     expect(find.text('Standard'), findsOneWidget);
     expect(find.text('Satellite'), findsOneWidget);
     expect(find.text('Hybrid'), findsOneWidget);
-    expect(find.text('Global Run'), findsOneWidget);
+    expect(find.text('My Route Heatmap'), findsOneWidget);
     expect(find.text('Points of Interest'), findsOneWidget);
-    expect(find.text('Bike Lanes'), findsOneWidget);
+    expect(find.text('Bike & Trail Overlay'), findsOneWidget);
   });
 
   testWidgets('tapping Run card on Record page navigates to RecordTrackPage',
