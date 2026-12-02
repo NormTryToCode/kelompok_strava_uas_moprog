@@ -117,9 +117,9 @@ Future<NavigationSheetResult?> showNavigationRouteSheet(
                       ),
                       TextButton(
                         key: const Key('clear_navigation_button'),
-                        onPressed: () => Navigator.of(
-                          sheetContext,
-                        ).pop(const ClearNavigationResult()),
+                        onPressed: () =>
+                            Navigator.of(sheetContext)
+                                .pop(const ClearNavigationResult()),
                         child: const Text(
                           'Clear Route',
                           style: TextStyle(
@@ -135,9 +135,9 @@ Future<NavigationSheetResult?> showNavigationRouteSheet(
               ],
               FilledButton.icon(
                 key: const Key('pick_destination_on_map_button'),
-                onPressed: () => Navigator.of(
-                  sheetContext,
-                ).pop(const PickDestinationOnMapResult()),
+                onPressed: () =>
+                    Navigator.of(sheetContext)
+                        .pop(const PickDestinationOnMapResult()),
                 style: FilledButton.styleFrom(
                   backgroundColor: Styles.primary,
                   foregroundColor: Styles.canvas,
@@ -187,9 +187,8 @@ Future<NavigationSheetResult?> showNavigationRouteSheet(
                     separatorBuilder: (_, _) => const SizedBox(height: 8),
                     itemBuilder: (_, index) {
                       final activity = gpsActivities[index];
-                      final target = RouteNavigationService.fromRecordedActivity(
-                        activity,
-                      );
+                      final target =
+                          RouteNavigationService.fromRecordedActivity(activity);
                       return Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
@@ -231,9 +230,8 @@ Future<NavigationSheetResult?> showNavigationRouteSheet(
                               key: Key('follow_route_${activity.id}'),
                               onPressed: target == null
                                   ? null
-                                  : () => Navigator.of(
-                                        sheetContext,
-                                      ).pop(SelectSavedRouteResult(target)),
+                                  : () => Navigator.of(sheetContext)
+                                        .pop(SelectSavedRouteResult(target)),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: Styles.primaryLight,
                                 side: const BorderSide(

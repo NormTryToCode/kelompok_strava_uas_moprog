@@ -79,7 +79,9 @@ class BleHeartRateService {
       }
     }
 
-    throw StateError('Heart Rate Measurement (0x2A37) characteristic not found');
+    throw StateError(
+      'Heart Rate Measurement (0x2A37) characteristic not found',
+    );
   }
 
   Future<void> disconnect(String deviceId) async {
@@ -143,13 +145,17 @@ class BleHeartRateService {
     for (final service in services) {
       final serviceUuid = service.uuid.str128.toLowerCase();
       if (!serviceUuid.contains(targetService) &&
-          !serviceUuid.contains(type == BleSensorType.cyclingCadence ? '1816' : '1814')) {
+          !serviceUuid.contains(
+            type == BleSensorType.cyclingCadence ? '1816' : '1814',
+          )) {
         continue;
       }
       for (final characteristic in service.characteristics) {
         final charUuid = characteristic.uuid.str128.toLowerCase();
         if (!charUuid.contains(targetChar) &&
-            !charUuid.contains(type == BleSensorType.cyclingCadence ? '2a5b' : '2a53')) {
+            !charUuid.contains(
+              type == BleSensorType.cyclingCadence ? '2a5b' : '2a53',
+            )) {
           continue;
         }
         await characteristic.setNotifyValue(true);

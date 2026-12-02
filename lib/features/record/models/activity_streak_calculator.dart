@@ -70,8 +70,7 @@ class ActivityStreakCalculator {
       (index) => activeDays.contains(weekStart.add(Duration(days: index))),
       growable: false,
     );
-    final activeDaysThisWeek =
-        currentWeekDays.where((active) => active).length;
+    final activeDaysThisWeek = currentWeekDays.where((active) => active).length;
 
     final computedWeeklyStreak = _countConsecutiveWeeks(
       activeWeeks: activeWeeks,

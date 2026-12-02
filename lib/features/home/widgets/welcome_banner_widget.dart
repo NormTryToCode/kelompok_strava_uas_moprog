@@ -9,7 +9,6 @@ import 'package:kelompok_strava_uas_moprog/features/profile/edit_profile/provide
 import 'package:kelompok_strava_uas_moprog/features/profile/shared/widgets/athlete_avatar_widget.dart';
 import 'package:kelompok_strava_uas_moprog/features/home/data/welcome_quotes_data.dart';
 
-
 class WelcomeBannerWidget extends ConsumerWidget {
   const WelcomeBannerWidget({super.key});
 
@@ -47,7 +46,7 @@ class WelcomeBannerWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(athleteProfileProvider);
-    final authUser = ref.watch(authStateProvider).valueOrNull;
+    final authUser = ref.watch(authStateProvider).value;
     final userName = _resolveDisplayName(profile, authUser);
     final avatarPath = _resolveAvatarPath(profile, authUser);
     final bool isDonator = profile.donator;
@@ -67,10 +66,7 @@ class WelcomeBannerWidget extends ConsumerWidget {
                 ? Styles.glow(color: Styles.warning, intensity: 0.35, blur: 14)
                 : Styles.glow(intensity: 0.3, blur: 14),
           ),
-          child: AthleteAvatarWidget(
-            avatarPath: avatarPath,
-            size: 50,
-          ),
+          child: AthleteAvatarWidget(avatarPath: avatarPath, size: 50),
         ),
         const SizedBox(width: 14),
         Expanded(
@@ -90,7 +86,7 @@ class WelcomeBannerWidget extends ConsumerWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                "${userName}, ${getRandomQuote()}",
+                "$userName, ${getRandomQuote()}",
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -123,9 +119,7 @@ class WelcomeBannerWidget extends ConsumerWidget {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (context) => const CreatorPage(),
-                ),
+                MaterialPageRoute(builder: (context) => const CreatorPage()),
               );
             },
             style: ElevatedButton.styleFrom(
@@ -134,29 +128,29 @@ class WelcomeBannerWidget extends ConsumerWidget {
                   : Styles.surfaceHighlight,
               foregroundColor: isDonator ? Styles.warning : Styles.primaryLight,
               elevation: 0,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          ),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
                   isDonator
-            ? Icons.workspace_premium_rounded
-            : Icons.bolt_rounded,
-        size: 14,
-      ),
-      const SizedBox(width: 4),
-      Text(
-        isDonator ? 'DONATOR' : 'READY',
-        style: const TextStyle(
-          fontSize: 10.5,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.8,
-        ),
-      ),
-    ],
-  ),
-),
+                      ? Icons.workspace_premium_rounded
+                      : Icons.bolt_rounded,
+                  size: 14,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  isDonator ? 'DONATOR' : 'READY',
+                  style: const TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ],
     );

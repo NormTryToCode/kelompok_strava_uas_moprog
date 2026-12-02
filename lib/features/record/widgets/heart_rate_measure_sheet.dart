@@ -106,8 +106,7 @@ class _HeartRateMeasureSheetBodyState
             quality: PpgSignalQuality.waitingForFinger,
             bpm: null,
             progress: 0,
-            statusMessage:
-                'Camera unavailable on this device. Use Tap-to-Measure instead.',
+            statusMessage: 'Camera unavailable on this device. Use Tap-to-Measure instead.',
           );
         });
         return;
@@ -147,8 +146,7 @@ class _HeartRateMeasureSheetBodyState
           quality: PpgSignalQuality.waitingForFinger,
           bpm: null,
           progress: 0,
-          statusMessage:
-              'Camera unavailable or permission denied. Use Tap-to-Measure instead.',
+          statusMessage: 'Camera unavailable or permission denied. Use Tap-to-Measure instead.',
         );
       });
     }
@@ -283,8 +281,9 @@ class _HeartRateMeasureSheetBodyState
   @override
   Widget build(BuildContext context) {
     final activeBpm = _useCameraMode ? _ppgReading.bpm : _tapBpm;
-    final activeSource =
-        _useCameraMode ? HeartRateSource.cameraPpg : HeartRateSource.tapPulse;
+    final activeSource = _useCameraMode
+        ? HeartRateSource.cameraPpg
+        : HeartRateSource.tapPulse;
 
     return SafeArea(
       top: false,
@@ -338,10 +337,7 @@ class _HeartRateMeasureSheetBodyState
               ],
             ),
             const SizedBox(height: 16),
-            if (_useCameraMode)
-              _buildCameraPpgBody()
-            else
-              _buildTapPulseBody(),
+            if (_useCameraMode) _buildCameraPpgBody() else _buildTapPulseBody(),
             const SizedBox(height: 16),
             ElevatedButton(
               key: const Key('confirm_measured_bpm_button'),
@@ -357,13 +353,17 @@ class _HeartRateMeasureSheetBodyState
               ),
               onPressed: activeBpm == null
                   ? null
-                  : () => Navigator.of(context).pop((
-                      bpm: activeBpm,
-                      source: activeSource,
-                    )),
+                  : () =>
+                        Navigator.of(context)
+                            .pop((bpm: activeBpm, source: activeSource)),
               child: Text(
-                activeBpm == null ? 'Measure pulse to continue' : 'Use $activeBpm BPM',
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                activeBpm == null
+                    ? 'Measure pulse to continue'
+                    : 'Use $activeBpm BPM',
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],
@@ -505,7 +505,11 @@ class _HeartRateMeasureSheetBodyState
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.favorite_rounded, color: Styles.danger, size: 32),
+                    Icon(
+                      Icons.favorite_rounded,
+                      color: Styles.danger,
+                      size: 32,
+                    ),
                     SizedBox(height: 4),
                     Text(
                       'TAP',

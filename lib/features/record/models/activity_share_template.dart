@@ -30,10 +30,7 @@ class ActivityShareOptions {
     this.includeCaption = true,
   });
 
-  ActivityShareOptions copyWith({
-    bool? showVisual,
-    bool? includeCaption,
-  }) {
+  ActivityShareOptions copyWith({bool? showVisual, bool? includeCaption}) {
     return ActivityShareOptions(
       showVisual: showVisual ?? this.showVisual,
       includeCaption: includeCaption ?? this.includeCaption,

@@ -2,10 +2,7 @@ class UnlockedBadgeRecord {
   final DateTime unlockedAt;
   final bool claimed;
 
-  const UnlockedBadgeRecord({
-    required this.unlockedAt,
-    this.claimed = false,
-  });
+  const UnlockedBadgeRecord({required this.unlockedAt, this.claimed = false});
 
   factory UnlockedBadgeRecord.fromJson(Map<String, dynamic> json) {
     final rawDate = json['unlockedAt'];
@@ -20,10 +17,7 @@ class UnlockedBadgeRecord {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'unlockedAt': unlockedAt.toIso8601String(),
-      'claimed': claimed,
-    };
+    return {'unlockedAt': unlockedAt.toIso8601String(), 'claimed': claimed};
   }
 
   UnlockedBadgeRecord copyWith({DateTime? unlockedAt, bool? claimed}) {

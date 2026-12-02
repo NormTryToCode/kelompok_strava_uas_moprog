@@ -12,10 +12,7 @@ import 'package:kelompok_strava_uas_moprog/features/record/widgets/muscle_body_m
 class StrengthAnalysisSection extends StatelessWidget {
   final RecordedActivityModel activity;
 
-  const StrengthAnalysisSection({
-    super.key,
-    required this.activity,
-  });
+  const StrengthAnalysisSection({super.key, required this.activity});
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +57,10 @@ class StrengthAnalysisSection extends StatelessWidget {
                   padding: EdgeInsets.only(bottom: 12),
                   child: Text(
                     'Heart rate curve appears when 2 or more HR samples are recorded.',
-                    style: TextStyle(color: Styles.textSecondary, fontSize: 12.5),
+                    style: TextStyle(
+                      color: Styles.textSecondary,
+                      fontSize: 12.5,
+                    ),
                   ),
                 ),
               Row(

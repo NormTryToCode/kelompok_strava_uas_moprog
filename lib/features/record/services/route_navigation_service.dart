@@ -47,7 +47,9 @@ class RouteNavigationService {
 
   static const Distance _distance = Distance();
 
-  static NavigationTarget? fromRecordedActivity(RecordedActivityModel activity) {
+  static NavigationTarget? fromRecordedActivity(
+    RecordedActivityModel activity,
+  ) {
     if (activity.routePoints.length < 2) return null;
     final waypoints = [
       for (final p in activity.routePoints) LatLng(p.lat, p.lng),

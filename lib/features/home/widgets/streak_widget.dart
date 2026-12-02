@@ -10,18 +10,17 @@ class StreakWidget extends ConsumerWidget {
   final num? weeklyProgress;
   final num? overallProgress;
 
-  const StreakWidget({
-    super.key,
-    this.weeklyProgress,
-    this.overallProgress,
-  });
+  const StreakWidget({super.key, this.weeklyProgress, this.overallProgress});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(athleteProfileProvider);
 
     final int resolvedWeekly =
-        (weeklyProgress?.round() ?? profile.effectiveWeeklyStreak()).clamp(0, 7);
+        (weeklyProgress?.round() ?? profile.effectiveWeeklyStreak()).clamp(
+          0,
+          7,
+        );
 
     final int resolvedOverall = math.max(
       0,
@@ -143,4 +142,3 @@ class StreakWidget extends ConsumerWidget {
     );
   }
 }
-

@@ -215,9 +215,7 @@ class _TrackerSettingsSheetState extends State<_TrackerSettingsSheet> {
                     color: selected ? Styles.borderGlow : Styles.border,
                   ),
                   labelStyle: TextStyle(
-                    color: selected
-                        ? Styles.textPrimary
-                        : Styles.textSecondary,
+                    color: selected ? Styles.textPrimary : Styles.textSecondary,
                     fontWeight: FontWeight.w600,
                   ),
                   onSelected: (_) => setState(
@@ -249,9 +247,7 @@ class _TrackerSettingsSheetState extends State<_TrackerSettingsSheet> {
                     color: selected ? Styles.borderGlow : Styles.border,
                   ),
                   labelStyle: TextStyle(
-                    color: selected
-                        ? Styles.textPrimary
-                        : Styles.textSecondary,
+                    color: selected ? Styles.textPrimary : Styles.textSecondary,
                     fontWeight: FontWeight.w600,
                   ),
                   onSelected: (_) {

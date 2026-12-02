@@ -193,7 +193,8 @@ class _MapPageState extends State<MapPage> {
 
     try {
       final cached = await _cache.load();
-      final cacheUsable = cached != null &&
+      final cacheUsable =
+          cached != null &&
           DateTime.now().difference(cached.savedAt) < _cacheMaxAge &&
           const Distance().as(LengthUnit.Meter, cached.center, center) <
               _refreshDistanceMeters;
@@ -356,7 +357,9 @@ class _MapPageState extends State<MapPage> {
                     height: 36,
                     child: GestureDetector(
                       onTap: () => _showPlaceSheet(
-                        kind: s.type == SpotType.run ? 'Spot Lari' : 'Spot Sepeda',
+                        kind: s.type == SpotType.run
+                            ? 'Spot Lari'
+                            : 'Spot Sepeda',
                         title: s.name,
                         subtitle: '',
                         point: s.position,

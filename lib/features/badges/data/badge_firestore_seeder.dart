@@ -27,10 +27,7 @@ class BadgeFirestoreSeeder {
   }
 
   static Future<void> _runSeed() async {
-    final existing = await _firestore
-        .collection(collectionName)
-        .limit(1)
-        .get();
+    final existing = await _firestore.collection(collectionName).limit(1).get();
     if (existing.docs.isNotEmpty) return;
 
     final batch = _firestore.batch();

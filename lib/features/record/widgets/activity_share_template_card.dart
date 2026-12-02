@@ -280,10 +280,7 @@ class _TemplateStat extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: Styles.textSecondary,
-            fontSize: 12,
-          ),
+          style: const TextStyle(color: Styles.textSecondary, fontSize: 12),
         ),
         const SizedBox(height: 3),
         Text(

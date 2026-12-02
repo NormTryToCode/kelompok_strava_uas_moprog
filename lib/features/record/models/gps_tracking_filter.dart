@@ -29,8 +29,7 @@ class GpsTrackingFilter {
 
   /// Accepts fixes with accuracy <= 25 m (or <= 0 when platform omits accuracy).
   static bool isAcceptableFix({required double accuracyMeters}) {
-    return accuracyMeters <= 0 ||
-        accuracyMeters <= maxAcceptableAccuracyMeters;
+    return accuracyMeters <= 0 || accuracyMeters <= maxAcceptableAccuracyMeters;
   }
 
   /// Rejects impossible GPS teleports based on sport-specific max speeds.
@@ -179,15 +178,11 @@ class GpsTrackingFilter {
     if (isWalk) {
       strideM = speedKmh <= 3.0
           ? 0.50 + (speedKmh / 3.0) * 0.12
-          : (speedKmh <= 7.0
-                ? 0.62 + ((speedKmh - 3.0) / 4.0) * 0.20
-                : 0.82);
+          : (speedKmh <= 7.0 ? 0.62 + ((speedKmh - 3.0) / 4.0) * 0.20 : 0.82);
     } else {
       strideM = speedKmh <= 7.0
           ? 0.65 + (speedKmh / 7.0) * 0.20
-          : (speedKmh <= 18.0
-                ? 0.85 + ((speedKmh - 7.0) / 11.0) * 0.45
-                : 1.30);
+          : (speedKmh <= 18.0 ? 0.85 + ((speedKmh - 7.0) / 11.0) * 0.45 : 1.30);
     }
     final metersPerMin = (speedKmh * 1000.0) / 60.0;
     return (metersPerMin / strideM).round().clamp(0, isWalk ? 150 : 210);

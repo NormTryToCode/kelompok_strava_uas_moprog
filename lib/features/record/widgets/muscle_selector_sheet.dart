@@ -11,7 +11,8 @@ showMuscleSelectorSheet({
   bool allowSetLogging = true,
 }) {
   return showModalBottomSheet<
-      ({Set<MuscleGroup> muscles, List<StrengthSetLog> sets})>(
+    ({Set<MuscleGroup> muscles, List<StrengthSetLog> sets})
+  >(
     context: context,
     backgroundColor: Styles.surface,
     isScrollControlled: true,
@@ -84,10 +85,13 @@ class _MuscleSelectorSheetBodyState extends State<_MuscleSelectorSheetBody> {
 
   void _addSet() {
     final exercise = _exerciseController.text.trim().isEmpty
-        ? (_selected.isNotEmpty ? '${_selected.first.label} Set' : 'Strength Set')
+        ? (_selected.isNotEmpty
+              ? '${_selected.first.label} Set'
+              : 'Strength Set')
         : _exerciseController.text.trim();
-    final primaryMuscle =
-        _selected.isNotEmpty ? _selected.first.label : 'Full Body';
+    final primaryMuscle = _selected.isNotEmpty
+        ? _selected.first.label
+        : 'Full Body';
     setState(() {
       _sets.add(
         StrengthSetLog(
@@ -164,7 +168,9 @@ class _MuscleSelectorSheetBodyState extends State<_MuscleSelectorSheetBody> {
                 children: [
                   for (final presetName in MuscleGroup.splitPresets.keys)
                     ActionChip(
-                      key: Key('preset_${presetName.toLowerCase().replaceAll(' ', '_')}'),
+                      key: Key(
+                        'preset_${presetName.toLowerCase().replaceAll(' ', '_')}',
+                      ),
                       label: Text(
                         presetName,
                         style: const TextStyle(
@@ -320,9 +326,9 @@ class _MuscleSelectorSheetBodyState extends State<_MuscleSelectorSheetBody> {
                     borderRadius: BorderRadius.circular(Radii.button),
                   ),
                 ),
-                onPressed: () => Navigator.of(context).pop(
-                  (muscles: _selected, sets: _sets),
-                ),
+                onPressed: () =>
+                    Navigator.of(context)
+                        .pop((muscles: _selected, sets: _sets)),
                 child: const Text(
                   'Done',
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),

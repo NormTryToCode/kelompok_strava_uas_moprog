@@ -22,11 +22,7 @@ class CreateFeedPostPage extends ConsumerStatefulWidget {
   final String? initialImagePath;
   final FeedPost? existing;
 
-  const CreateFeedPostPage({
-    super.key,
-    this.initialImagePath,
-    this.existing,
-  });
+  const CreateFeedPostPage({super.key, this.initialImagePath, this.existing});
 
   @override
   ConsumerState<CreateFeedPostPage> createState() => _CreateFeedPostPageState();
@@ -34,15 +30,18 @@ class CreateFeedPostPage extends ConsumerStatefulWidget {
 
 class _CreateFeedPostPageState extends ConsumerState<CreateFeedPostPage> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _title =
-      TextEditingController(text: widget.existing?.title ?? '');
-  late final TextEditingController _caption =
-      TextEditingController(text: widget.existing?.caption ?? '');
+  late final TextEditingController _title = TextEditingController(
+    text: widget.existing?.title ?? '',
+  );
+  late final TextEditingController _caption = TextEditingController(
+    text: widget.existing?.caption ?? '',
+  );
   final _picker = ImagePicker();
   late String? _imagePath =
       widget.existing?.imagePath ?? widget.initialImagePath;
-  late String _selectedTag =
-      _postTags.contains(widget.existing?.tag) ? widget.existing!.tag : _postTags.first;
+  late String _selectedTag = _postTags.contains(widget.existing?.tag)
+      ? widget.existing!.tag
+      : _postTags.first;
   bool _saving = false;
 
   bool get _isEditing => widget.existing != null;
@@ -150,10 +149,9 @@ class _CreateFeedPostPageState extends ConsumerState<CreateFeedPostPage> {
 
     await ref.read(feedPostsProvider.notifier).create(post);
     if (!_isEditing) {
-      ref.read(notificationsProvider.notifier).addNotification(
-            title: 'New post published',
-            body: post.title,
-          );
+      ref
+          .read(notificationsProvider.notifier)
+          .addNotification(title: 'New post published', body: post.title);
     }
 
     if (!mounted) return;
@@ -365,7 +363,9 @@ class _CreateFeedPostPageState extends ConsumerState<CreateFeedPostPage> {
                             onPressed: () => _pickPhoto(ImageSource.gallery),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: Styles.primaryLight,
-                              side: const BorderSide(color: Styles.borderStrong),
+                              side: const BorderSide(
+                                color: Styles.borderStrong,
+                              ),
                             ),
                             icon: const Icon(
                               Icons.photo_library_outlined,
@@ -380,7 +380,9 @@ class _CreateFeedPostPageState extends ConsumerState<CreateFeedPostPage> {
                             onPressed: () => _pickPhoto(ImageSource.camera),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: Styles.primaryLight,
-                              side: const BorderSide(color: Styles.borderStrong),
+                              side: const BorderSide(
+                                color: Styles.borderStrong,
+                              ),
                             ),
                             icon: const Icon(
                               Icons.camera_alt_outlined,
