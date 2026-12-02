@@ -8,13 +8,13 @@ import 'package:kelompok_strava_uas_moprog/features/notifications/notifications_
 class _SingleNotifier extends NotificationsNotifier {
   @override
   List<NotificationItem> build() => [
-        NotificationItem(
-          id: 'a',
-          title: 'Alpha',
-          body: 'a',
-          createdAt: DateTime(2026, 11, 1),
-        ),
-      ];
+    NotificationItem(
+      id: 'a',
+      title: 'Alpha',
+      body: 'a',
+      createdAt: DateTime(2026, 11, 1),
+    ),
+  ];
 }
 
 Widget _app() {
@@ -25,8 +25,9 @@ Widget _app() {
 }
 
 void main() {
-  testWidgets('menggeser item menghapusnya dan menampilkan Undo',
-      (tester) async {
+  testWidgets('menggeser item menghapusnya dan menampilkan Undo', (
+    tester,
+  ) async {
     await tester.pumpWidget(_app());
 
     await tester.drag(find.text('Alpha'), const Offset(-700, 0));

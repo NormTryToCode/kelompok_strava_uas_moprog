@@ -17,8 +17,9 @@ class ClubChannelsHeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final channelLabel =
-        channelCount == 1 ? '1 Channel' : '$channelCount Channels';
+    final channelLabel = channelCount == 1
+        ? '1 Channel'
+        : '$channelCount Channels';
 
     return SoftCard(
       padding: const EdgeInsets.all(16),

@@ -29,4 +29,3 @@ class FollowButton extends StatelessWidget {
     );
   }
 }
-

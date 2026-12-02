@@ -45,7 +45,9 @@ class DailyActivityEntry {
     int steps = 0,
   }) {
     final nextDistance = double.parse(
-      (this.distanceKm + distanceKm).clamp(0.0, double.infinity).toStringAsFixed(2),
+      (this.distanceKm + distanceKm)
+          .clamp(0.0, double.infinity)
+          .toStringAsFixed(2),
     );
     final nextCalories = this.calories + calories;
     final nextSteps = this.steps + steps;
@@ -186,11 +188,13 @@ class WeeklyActivityData {
 
   List<double> get distanceSeries => [for (final d in days) d.distanceKm];
 
-  List<double> get caloriesSeries =>
-      [for (final d in days) d.calories.toDouble()];
+  List<double> get caloriesSeries => [
+    for (final d in days) d.calories.toDouble(),
+  ];
 
-  List<double> get stepsThousandsSeries =>
-      [for (final d in days) d.stepsInThousands];
+  List<double> get stepsThousandsSeries => [
+    for (final d in days) d.stepsInThousands,
+  ];
 
   DailyActivityEntry entryForWeekday(int weekday) {
     final index = (weekday - 1).clamp(0, 6);
@@ -255,13 +259,11 @@ class WeeklyActivityData {
     };
   }
 
-  factory WeeklyActivityData.fromJson(
-    Map<String, dynamic> json, {
-    String? id,
-  }) {
+  factory WeeklyActivityData.fromJson(Map<String, dynamic> json, {String? id}) {
     final resolvedUserId = (json['userId'] as String?)?.trim() ?? '';
     final rawWeekStart = (json['weekStartDate'] as String?)?.trim() ?? '';
-    final parsedMonday = DateTime.tryParse(rawWeekStart) ?? mondayOfWeek(DateTime.now());
+    final parsedMonday =
+        DateTime.tryParse(rawWeekStart) ?? mondayOfWeek(DateTime.now());
     final base = WeeklyActivityData.empty(
       userId: resolvedUserId,
       referenceDate: parsedMonday,
@@ -280,7 +282,9 @@ class WeeklyActivityData {
           );
           final defaultDay = normalizedDays[parsed.dayIndex];
           normalizedDays[parsed.dayIndex] = parsed.copyWith(
-            dateIso: parsed.dateIso.isNotEmpty ? parsed.dateIso : defaultDay.dateIso,
+            dateIso: parsed.dateIso.isNotEmpty
+                ? parsed.dateIso
+                : defaultDay.dateIso,
           );
         }
       }
@@ -295,7 +299,9 @@ class WeeklyActivityData {
     return WeeklyActivityData(
       id: id ?? (json['id'] as String?) ?? base.id,
       userId: resolvedUserId,
-      weekStartDate: rawWeekStart.isNotEmpty ? rawWeekStart : base.weekStartDate,
+      weekStartDate: rawWeekStart.isNotEmpty
+          ? rawWeekStart
+          : base.weekStartDate,
       days: List.unmodifiable(normalizedDays),
       isSeeded: json['isSeeded'] as bool? ?? false,
       updatedAt: updatedAt,

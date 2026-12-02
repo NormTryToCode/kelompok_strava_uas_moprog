@@ -22,21 +22,19 @@ class LocationPhotoQuery {
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     return other is LocationPhotoQuery &&
-        other.latitude?.toStringAsFixed(3) ==
-            latitude?.toStringAsFixed(3) &&
-        other.longitude?.toStringAsFixed(3) ==
-            longitude?.toStringAsFixed(3) &&
+        other.latitude?.toStringAsFixed(3) == latitude?.toStringAsFixed(3) &&
+        other.longitude?.toStringAsFixed(3) == longitude?.toStringAsFixed(3) &&
         other.placeName == placeName &&
         other.detail == detail;
   }
 
   @override
   int get hashCode => Object.hash(
-        latitude?.toStringAsFixed(3),
-        longitude?.toStringAsFixed(3),
-        placeName,
-        detail,
-      );
+    latitude?.toStringAsFixed(3),
+    longitude?.toStringAsFixed(3),
+    placeName,
+    detail,
+  );
 }
 
 class LocationPhotoService {
@@ -152,14 +150,15 @@ class LocationPhotoService {
       final pages = queryMap['pages'];
       if (pages is! Map) return null;
 
-      final sorted = [
-        for (final value in pages.values)
-          if (value is Map) value,
-      ]..sort((a, b) {
-          final ia = (a['index'] as num?)?.toInt() ?? 999;
-          final ib = (b['index'] as num?)?.toInt() ?? 999;
-          return ia.compareTo(ib);
-        });
+      final sorted =
+          [
+            for (final value in pages.values)
+              if (value is Map) value,
+          ]..sort((a, b) {
+            final ia = (a['index'] as num?)?.toInt() ?? 999;
+            final ib = (b['index'] as num?)?.toInt() ?? 999;
+            return ia.compareTo(ib);
+          });
 
       for (final page in sorted) {
         final thumb = page['thumbnail'];
@@ -187,5 +186,5 @@ class LocationPhotoService {
 
 final locationPhotoProvider =
     FutureProvider.family<String?, LocationPhotoQuery>((ref, query) {
-  return LocationPhotoService.fetchAreaPhoto(query);
-});
+      return LocationPhotoService.fetchAreaPhoto(query);
+    });

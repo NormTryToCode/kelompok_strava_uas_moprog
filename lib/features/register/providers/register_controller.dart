@@ -58,7 +58,9 @@ class RegisterController extends AutoDisposeNotifier<RegisterState> {
 
     state = state.copyWith(isRegisterLoading: true);
     try {
-      await ref.read(authServiceProvider).signUpWithEmail(
+      await ref
+          .read(authServiceProvider)
+          .signUpWithEmail(
             email: email,
             password: password,
             displayName: displayName,

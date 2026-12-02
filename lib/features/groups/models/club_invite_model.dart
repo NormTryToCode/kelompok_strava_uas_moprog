@@ -22,15 +22,15 @@ class ClubInvite {
   bool get isPending => status == 'pending';
 
   Map<String, dynamic> toJson() => {
-        'clubId': clubId,
-        'clubName': clubName,
-        'friendId': friendId,
-        'friendName': friendName,
-        'username': username,
-        'invitedByName': invitedByName,
-        'status': status,
-        'invitedAt': invitedAt.toIso8601String(),
-      };
+    'clubId': clubId,
+    'clubName': clubName,
+    'friendId': friendId,
+    'friendName': friendName,
+    'username': username,
+    'invitedByName': invitedByName,
+    'status': status,
+    'invitedAt': invitedAt.toIso8601String(),
+  };
 
   factory ClubInvite.fromJson(Map<String, dynamic> json) {
     return ClubInvite(
@@ -41,7 +41,8 @@ class ClubInvite {
       username: json['username'] as String? ?? '',
       invitedByName: json['invitedByName'] as String? ?? 'Club Admin',
       status: json['status'] as String? ?? 'pending',
-      invitedAt: DateTime.tryParse(json['invitedAt'] as String? ?? '') ??
+      invitedAt:
+          DateTime.tryParse(json['invitedAt'] as String? ?? '') ??
           DateTime.now(),
     );
   }

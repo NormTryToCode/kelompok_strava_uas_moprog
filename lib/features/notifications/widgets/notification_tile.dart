@@ -60,8 +60,9 @@ class NotificationTile extends StatelessWidget {
                     style: TextStyle(
                       color: Styles.textPrimary,
                       fontSize: 17,
-                      fontWeight:
-                          item.isRead ? FontWeight.w500 : FontWeight.w700,
+                      fontWeight: item.isRead
+                          ? FontWeight.w500
+                          : FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 4),

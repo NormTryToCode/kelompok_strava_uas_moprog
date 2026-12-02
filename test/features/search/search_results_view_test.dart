@@ -29,10 +29,7 @@ Widget _wrap(
 }) {
   final app = MaterialApp(
     home: Scaffold(
-      body: SearchResultsView(
-        results: results,
-        onClubTap: onClubTap ?? (_) {},
-      ),
+      body: SearchResultsView(results: results, onClubTap: onClubTap ?? (_) {}),
     ),
   );
   if (container != null) {
@@ -63,9 +60,7 @@ void main() {
   });
 
   testWidgets('tanpa hasil menampilkan pesan kosong', (tester) async {
-    await tester.pumpWidget(
-      _wrap(const SearchResults(people: [], clubs: [])),
-    );
+    await tester.pumpWidget(_wrap(const SearchResults(people: [], clubs: [])));
 
     expect(find.text('No results found'), findsOneWidget);
   });

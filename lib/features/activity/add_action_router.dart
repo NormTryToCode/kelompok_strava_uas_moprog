@@ -13,9 +13,9 @@ Future<void> openAddAction(BuildContext context, AddAction action) async {
       );
       return;
     case AddAction.activityHistory:
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const ActivityListPage()),
-      );
+      await Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => const ActivityListPage()));
       return;
     case AddAction.post:
       await Navigator.of(context).push(
@@ -24,8 +24,9 @@ Future<void> openAddAction(BuildContext context, AddAction action) async {
       return;
     case AddAction.photo:
       try {
-        final picked =
-            await ImagePicker().pickImage(source: ImageSource.gallery);
+        final picked = await ImagePicker().pickImage(
+          source: ImageSource.gallery,
+        );
         if (picked == null || !context.mounted) return;
         await Navigator.of(context).push(
           MaterialPageRoute<void>(

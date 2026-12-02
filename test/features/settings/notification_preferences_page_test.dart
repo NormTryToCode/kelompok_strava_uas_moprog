@@ -33,8 +33,9 @@ void main() {
     expect(find.byType(Switch), findsNWidgets(NotificationPref.values.length));
   });
 
-  testWidgets('mengetuk baris mengubah dan menyimpan preferensi',
-      (tester) async {
+  testWidgets('mengetuk baris mengubah dan menyimpan preferensi', (
+    tester,
+  ) async {
     final store = MemorySettingsStore();
     final container = _container(store);
 

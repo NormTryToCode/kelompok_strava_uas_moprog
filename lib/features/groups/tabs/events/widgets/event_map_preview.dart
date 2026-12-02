@@ -107,4 +107,3 @@ class EventMapPreview extends StatelessWidget {
     return map;
   }
 }
-

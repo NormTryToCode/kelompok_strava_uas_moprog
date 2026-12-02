@@ -30,11 +30,7 @@ class RecordMotivationWidget extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 spacing: 12,
                 children: [
-                  Image.asset(
-                    'asset/images/Logo.png',
-                    width: 82,
-                    height: 82,
-                  ),
+                  Image.asset('asset/images/Logo.png', width: 82, height: 82),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,10 +45,7 @@ class RecordMotivationWidget extends ConsumerWidget {
                         ),
                         const Text(
                           "Track your pace, distance, and keep your streak alive.",
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.grey,
-                          ),
+                          style: TextStyle(fontSize: 13, color: Colors.grey),
                         ),
                         Wrap(
                           spacing: 8,

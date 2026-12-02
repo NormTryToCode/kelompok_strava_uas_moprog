@@ -49,8 +49,7 @@ class ClubActionButtons extends StatelessWidget {
           pendingRequestCount,
         ),
       (Icons.person_add_alt, 'Invite', onInviteTap, 0),
-      if (canManage)
-        (Icons.edit_outlined, 'Edit details', onEditDetailsTap, 0),
+      if (canManage) (Icons.edit_outlined, 'Edit details', onEditDetailsTap, 0),
       (Icons.share_outlined, 'Share', onShareTap, 0),
       (Icons.event_available_outlined, 'Events', onEventsTap, 0),
       (Icons.info_outline, 'Overview', onOverviewTap, 0),
@@ -109,10 +108,7 @@ class ClubActionButtons extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: Styles.primary,
                             shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Styles.canvas,
-                              width: 2,
-                            ),
+                            border: Border.all(color: Styles.canvas, width: 2),
                           ),
                           child: Text(
                             badgeCount > 99 ? '99+' : '$badgeCount',

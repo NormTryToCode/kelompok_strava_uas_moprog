@@ -61,13 +61,18 @@ void main() {
     final container = _container(store);
     await container.read(settingsProvider.notifier).load();
 
-    expect(container.read(settingsProvider).unit, SettingsDistanceUnit.kilometers);
+    expect(
+      container.read(settingsProvider).unit,
+      SettingsDistanceUnit.kilometers,
+    );
   });
 
   test('perubahan tersimpan dan bertahan di container baru', () async {
     final store = MemorySettingsStore();
     final first = _container(store);
-    await first.read(settingsProvider.notifier).setUnit(SettingsDistanceUnit.miles);
+    await first
+        .read(settingsProvider.notifier)
+        .setUnit(SettingsDistanceUnit.miles);
     await first
         .read(settingsProvider.notifier)
         .setNotification(NotificationPref.challenges, false);
@@ -102,7 +107,10 @@ void main() {
 
     await notifier.load();
     expect(container.read(settingsProvider).isLoaded, isTrue);
-    expect(container.read(settingsProvider).unit, SettingsDistanceUnit.kilometers);
+    expect(
+      container.read(settingsProvider).unit,
+      SettingsDistanceUnit.kilometers,
+    );
 
     await notifier.setUnit(SettingsDistanceUnit.miles);
     expect(container.read(settingsProvider).unit, SettingsDistanceUnit.miles);

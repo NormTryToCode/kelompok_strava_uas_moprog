@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:kelompok_strava_uas_moprog/features/map/models/place_spot.dart';

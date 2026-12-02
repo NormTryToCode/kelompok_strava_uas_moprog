@@ -28,10 +28,7 @@ class EventLocationFields extends StatelessWidget {
               value: controller.location?.name,
               placeholder: 'Choose a location',
               enabled: !controller.isVirtual,
-              trailing: const Icon(
-                Icons.search,
-                color: Styles.textSecondary,
-              ),
+              trailing: const Icon(Icons.search, color: Styles.textSecondary),
               errorText: controller.showErrors
                   ? controller.locationError
                   : null,

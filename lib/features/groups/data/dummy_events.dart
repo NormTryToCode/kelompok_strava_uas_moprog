@@ -227,7 +227,8 @@ List<Event> buildDummyEvents() {
         latitude: -6.5821,
         longitude: 106.9056,
       ),
-      description: 'Green hills and waterfall loop with beginner-friendly pace.',
+      description:
+          'Green hills and waterfall loop with beginner-friendly pace.',
     ),
     _SeedSpec(
       sportId: 'ice-skating',
@@ -256,7 +257,8 @@ List<Event> buildDummyEvents() {
         latitude: -6.1950,
         longitude: 106.8230,
       ),
-      description: 'Car-Free Day urban skating pack from Bundaran HI to Senayan.',
+      description:
+          'Car-Free Day urban skating pack from Bundaran HI to Senayan.',
     ),
     _SeedSpec(
       sportId: 'kayaking',
@@ -314,7 +316,8 @@ List<Event> buildDummyEvents() {
         latitude: -6.8276,
         longitude: 107.4417,
       ),
-      description: 'Outdoor limestone climbing for beginners and lead climbers.',
+      description:
+          'Outdoor limestone climbing for beginners and lead climbers.',
     ),
     _SeedSpec(
       sportId: 'roller-skiing',
@@ -329,7 +332,8 @@ List<Event> buildDummyEvents() {
         latitude: -7.7520,
         longitude: 110.4915,
       ),
-      description: 'Dry-land double-poling endurance training on smooth tarmac.',
+      description:
+          'Dry-land double-poling endurance training on smooth tarmac.',
     ),
     _SeedSpec(
       sportId: 'rowing',
@@ -549,7 +553,8 @@ List<Event> buildDummyEvents() {
         latitude: 3.5914,
         longitude: 98.6776,
       ),
-      description: 'Kettlebell and bodyweight circuit built for endurance athletes.',
+      description:
+          'Kettlebell and bodyweight circuit built for endurance athletes.',
     ),
     _SeedSpec(
       sportId: 'wheelchair',

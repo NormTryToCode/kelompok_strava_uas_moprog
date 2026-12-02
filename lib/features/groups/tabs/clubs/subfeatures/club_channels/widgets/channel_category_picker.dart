@@ -80,4 +80,3 @@ class _CategoryOptionChip extends StatelessWidget {
     );
   }
 }
-

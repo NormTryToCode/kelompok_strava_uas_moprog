@@ -69,7 +69,10 @@ class _ChallengesTabState extends ConsumerState<ChallengesTab> {
       builder: (context, constraints) {
         final viewportH = constraints.maxHeight;
         final gridCols = constraints.maxWidth >= 600 ? 3 : 2;
-        final activeCardWidth = (constraints.maxWidth * 0.72).clamp(224.0, 290.0);
+        final activeCardWidth = (constraints.maxWidth * 0.72).clamp(
+          224.0,
+          290.0,
+        );
 
         final aboveDiscoverH =
             6 +

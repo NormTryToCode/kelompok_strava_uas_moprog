@@ -15,8 +15,9 @@ void main() {
     expect(find.text('Search Stride'), findsOneWidget);
   });
 
-  testWidgets('tab Clubs menampilkan kolom cari klub dan filter',
-      (tester) async {
+  testWidgets('tab Clubs menampilkan kolom cari klub dan filter', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       const ProviderScope(child: MaterialApp(home: SearchPage())),
     );

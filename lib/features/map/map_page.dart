@@ -19,7 +19,9 @@ import 'package:kelompok_strava_uas_moprog/features/groups/providers/event_provi
 import 'package:kelompok_strava_uas_moprog/features/map/widgets/map_layer_toggles.dart';
 import 'package:kelompok_strava_uas_moprog/features/map/widgets/place_marker.dart';
 import 'package:kelompok_strava_uas_moprog/features/map/utils/spot_ranking.dart';
+
 import 'dart:async';
+
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 
 class MapPage extends StatefulWidget {
@@ -51,7 +53,6 @@ class _MapPageState extends State<MapPage> {
   DateTime? _lastNearbyFailureAt;
   static const _retryCooldown = Duration(seconds: 30);
 
-
   void _showPlaceSheet({
     required String kind,
     required String title,
@@ -75,7 +76,10 @@ class _MapPageState extends State<MapPage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(kind, style: const TextStyle(color: Styles.accent, fontSize: 12)),
+            Text(
+              kind,
+              style: const TextStyle(color: Styles.accent, fontSize: 12),
+            ),
             const SizedBox(height: 4),
             Text(
               title,
@@ -89,7 +93,10 @@ class _MapPageState extends State<MapPage> {
               Text(subtitle, style: const TextStyle(color: Colors.white70)),
             const SizedBox(height: 12),
             if (meters == null)
-              const Text('Menunggu lokasi...', style: TextStyle(color: Colors.white70))
+              const Text(
+                'Menunggu lokasi...',
+                style: TextStyle(color: Colors.white70),
+              )
             else ...[
               Text(
                 'Jarak lurus ${(meters / 1000).toStringAsFixed(1)} km',
@@ -134,7 +141,10 @@ class _MapPageState extends State<MapPage> {
                   subtitle: loc.name,
                   point: point,
                 ),
-                child: const PlaceMarker(icon: Icons.groups, color: Colors.teal),
+                child: const PlaceMarker(
+                  icon: Icons.groups,
+                  color: Colors.teal,
+                ),
               ),
             ),
           );
@@ -231,20 +241,20 @@ class _MapPageState extends State<MapPage> {
   }
 
   Future<void> _loadSpots() async {
-  try {
-    final spots = await SpotRepository.instance.getSpots();
+    try {
+      final spots = await SpotRepository.instance.getSpots();
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    setState(() => _snapshot = spots);
-  } catch (error) {
-    debugPrint('Snapshot load failed: $error');
+      setState(() => _snapshot = spots);
+    } catch (error) {
+      debugPrint('Snapshot load failed: $error');
 
-    if (mounted) {
-      _showMessage('Gagal memuat data snapshot peta');
+      if (mounted) {
+        _showMessage('Gagal memuat data snapshot peta');
+      }
     }
   }
-}
 
   Future<bool> _ensurePermission() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
@@ -267,27 +277,28 @@ class _MapPageState extends State<MapPage> {
     if (_positionSub != null) return;
     if (!await _ensurePermission()) return;
 
-    _positionSub = Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.high,
-        distanceFilter: 2,
-      ),
-    ).listen(
-      (pos) {
-        if (!mounted) return;
-        final latLng = LatLng(pos.latitude, pos.longitude);
-        setState(() => _userPosition = latLng);
-        _loadNearby(latLng);
-        if (_follow) {
-          _mapController.move(latLng, _mapController.camera.zoom);
-        }
-      },
-      onError: (e) {
-        _positionSub?.cancel();
-        _positionSub = null;
-        _showMessage('Gagal ambil lokasi: $e');
-      },
-    );
+    _positionSub =
+        Geolocator.getPositionStream(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.high,
+            distanceFilter: 2,
+          ),
+        ).listen(
+          (pos) {
+            if (!mounted) return;
+            final latLng = LatLng(pos.latitude, pos.longitude);
+            setState(() => _userPosition = latLng);
+            _loadNearby(latLng);
+            if (_follow) {
+              _mapController.move(latLng, _mapController.camera.zoom);
+            }
+          },
+          onError: (e) {
+            _positionSub?.cancel();
+            _positionSub = null;
+            _showMessage('Gagal ambil lokasi: $e');
+          },
+        );
   }
 
   void _recenter() {
@@ -298,20 +309,26 @@ class _MapPageState extends State<MapPage> {
     setState(() => _follow = true);
     _mapController.move(_userPosition!, 16);
   }
+
   void _showMessage(String text) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(text)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
+
   @override
   void dispose() {
     _positionSub?.cancel();
     _mapController.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
-    final spots = pickVisibleSpots(mergeSpots(_remote, _snapshot), filter: _filter, user: _userPosition);
+    final spots = pickVisibleSpots(
+      mergeSpots(_remote, _snapshot),
+      filter: _filter,
+      user: _userPosition,
+    );
     return Stack(
       children: [
         FlutterMap(

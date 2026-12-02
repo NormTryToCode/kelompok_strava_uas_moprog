@@ -116,7 +116,8 @@ class _CreateChallengePageState extends ConsumerState<CreateChallengePage> {
       reward: ChallengeReward(
         badgeCode: _badgeCodeCtrl.text.trim(),
         badgeTitle: _rewardTitleCtrl.text.trim(),
-        description: 'Complete the challenge to unlock your digital finisher badge.',
+        description:
+            'Complete the challenge to unlock your digital finisher badge.',
       ),
       participantCount: 1,
       isJoined: true,
@@ -172,7 +173,9 @@ class _CreateChallengePageState extends ConsumerState<CreateChallengePage> {
                       duration: const Duration(milliseconds: 220),
                       height: 4,
                       decoration: BoxDecoration(
-                        color: i <= _step ? Styles.primary : Styles.borderStrong,
+                        color: i <= _step
+                            ? Styles.primary
+                            : Styles.borderStrong,
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),
@@ -242,7 +245,9 @@ class _CreateChallengePageState extends ConsumerState<CreateChallengePage> {
                           selectedColor: Styles.surfaceHighlight,
                           backgroundColor: Styles.surface,
                           side: BorderSide(
-                            color: _metric == m ? Styles.primary : Styles.border,
+                            color: _metric == m
+                                ? Styles.primary
+                                : Styles.border,
                           ),
                           labelStyle: TextStyle(
                             color: _metric == m

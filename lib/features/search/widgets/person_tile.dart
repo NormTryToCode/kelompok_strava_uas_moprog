@@ -28,24 +28,39 @@ class PersonTile extends StatelessWidget {
   Widget _buildAvatar() {
     final photo = person.photoUrl?.trim();
     if (photo == null || photo.isEmpty) return _initialsAvatar();
+
     final isNetwork =
         photo.startsWith('http://') || photo.startsWith('https://');
-    return ClipOval(
-      child: isNetwork
-          ? Image.network(
-              photo,
-              width: 56,
-              height: 56,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => _initialsAvatar(),
-            )
-          : Image.file(
-              File(photo),
-              width: 56,
-              height: 56,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => _initialsAvatar(),
-            ),
+    if (!isNetwork && !File(photo).existsSync()) {
+      return _initialsAvatar();
+    }
+
+    return SizedBox(
+      width: 56,
+      height: 56,
+      child: ClipOval(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            _initialsAvatar(),
+            isNetwork
+                ? Image.network(
+                    photo,
+                    width: 56,
+                    height: 56,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  )
+                : Image.file(
+                    File(photo),
+                    width: 56,
+                    height: 56,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -78,10 +93,7 @@ class PersonTile extends StatelessWidget {
                 ),
                 Text(
                   person.tag,
-                  style: const TextStyle(
-                    color: Styles.textMuted,
-                    fontSize: 13,
-                  ),
+                  style: const TextStyle(color: Styles.textMuted, fontSize: 13),
                 ),
               ],
             ),

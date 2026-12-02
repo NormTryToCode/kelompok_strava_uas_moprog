@@ -25,7 +25,8 @@ class FeedComment {
       id: json['id'] as String? ?? '',
       authorName: json['authorName'] as String? ?? 'Stride Athlete',
       text: json['text'] as String? ?? '',
-      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+      createdAt:
+          DateTime.tryParse(json['createdAt'] as String? ?? '') ??
           DateTime.now(),
     );
   }
@@ -136,7 +137,8 @@ class FeedPost {
       caption: json['caption'] as String? ?? '',
       tag: json['tag'] as String? ?? 'Workout',
       imagePath: json['imagePath'] as String?,
-      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+      createdAt:
+          DateTime.tryParse(json['createdAt'] as String? ?? '') ??
           DateTime.now(),
       likes: (json['likes'] as num?)?.toInt() ?? parsedLikedBy.length,
       isLiked: json['isLiked'] as bool? ?? false,

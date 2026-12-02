@@ -13,8 +13,9 @@ class UserProfile {
     final first = (json['firstName'] as String? ?? '').trim();
     final last = (json['lastName'] as String? ?? '').trim();
     final email = json['email'] as String? ?? '';
-    final handle =
-        email.contains('@') ? email.split('@').first.toLowerCase() : '';
+    final handle = email.contains('@')
+        ? email.split('@').first.toLowerCase()
+        : '';
     final name = [first, last].where((s) => s.isNotEmpty).join(' ');
     return UserProfile(
       uid: json['id'] as String? ?? '',

@@ -31,8 +31,9 @@ void main() {
     expect(find.text('0 clubs'), findsOneWidget);
   });
 
-  testWidgets('tombol Clear filters hanya tampil saat difilter',
-      (tester) async {
+  testWidgets('tombol Clear filters hanya tampil saat difilter', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _wrap(ClubsResultBar(count: 5, isFiltered: false, onClear: () {})),
     );

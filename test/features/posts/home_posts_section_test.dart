@@ -12,9 +12,7 @@ void main() {
     tester,
   ) async {
     final container = ProviderContainer(
-      overrides: [
-        postStoreProvider.overrideWithValue(MemoryPostStore()),
-      ],
+      overrides: [postStoreProvider.overrideWithValue(MemoryPostStore())],
     );
     addTearDown(container.dispose);
     await container.read(feedPostsProvider.notifier).load();

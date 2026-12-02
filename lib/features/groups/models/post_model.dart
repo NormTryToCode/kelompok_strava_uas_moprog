@@ -75,21 +75,22 @@ class PostComment {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'authorName': authorName,
-        'content': content,
-        'createdAt': createdAt.toIso8601String(),
-        'isCurrentUser': isCurrentUser,
-        'likeCount': likeCount,
-        'isLikedByMe': isLikedByMe,
-      };
+    'id': id,
+    'authorName': authorName,
+    'content': content,
+    'createdAt': createdAt.toIso8601String(),
+    'isCurrentUser': isCurrentUser,
+    'likeCount': likeCount,
+    'isLikedByMe': isLikedByMe,
+  };
 
   factory PostComment.fromJson(Map<String, dynamic> json) {
     return PostComment(
       id: json['id'] as String? ?? '',
       authorName: json['authorName'] as String? ?? 'Athlete',
       content: json['content'] as String? ?? '',
-      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+      createdAt:
+          DateTime.tryParse(json['createdAt'] as String? ?? '') ??
           DateTime.now(),
       isCurrentUser: json['isCurrentUser'] as bool? ?? false,
       likeCount: (json['likeCount'] as num?)?.toInt() ?? 0,
@@ -173,20 +174,20 @@ class ClubPost {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'clubId': clubId,
-        'authorName': authorName,
-        'authorRole': authorRole.name,
-        'title': title,
-        'body': body,
-        'tag': tag.name,
-        'imagePath': imagePath,
-        'allowComments': allowComments,
-        'kudosCount': kudosCount,
-        'hasGivenKudos': hasGivenKudos,
-        'createdAt': createdAt.toIso8601String(),
-        'comments': comments.map((c) => c.toJson()).toList(),
-      };
+    'id': id,
+    'clubId': clubId,
+    'authorName': authorName,
+    'authorRole': authorRole.name,
+    'title': title,
+    'body': body,
+    'tag': tag.name,
+    'imagePath': imagePath,
+    'allowComments': allowComments,
+    'kudosCount': kudosCount,
+    'hasGivenKudos': hasGivenKudos,
+    'createdAt': createdAt.toIso8601String(),
+    'comments': comments.map((c) => c.toJson()).toList(),
+  };
 
   factory ClubPost.fromJson(Map<String, dynamic> json) {
     final rawComments = json['comments'];
@@ -209,7 +210,8 @@ class ClubPost {
       allowComments: json['allowComments'] as bool? ?? true,
       kudosCount: (json['kudosCount'] as num?)?.toInt() ?? 0,
       hasGivenKudos: json['hasGivenKudos'] as bool? ?? false,
-      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+      createdAt:
+          DateTime.tryParse(json['createdAt'] as String? ?? '') ??
           DateTime.now(),
       comments: [
         if (rawComments is List)

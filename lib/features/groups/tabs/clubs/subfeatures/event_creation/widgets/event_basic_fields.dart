@@ -31,8 +31,7 @@ class EventBasicFields extends StatelessWidget {
               style: eventFieldTextStyle,
               decoration: eventInputDecoration(
                 helper: '3 to 125 characters',
-                errorText:
-                    controller.showErrors ? controller.nameError : null,
+                errorText: controller.showErrors ? controller.nameError : null,
               ),
               onChanged: (value) =>
                   controller.update(() => controller.name = value),
@@ -50,8 +49,10 @@ class EventBasicFields extends StatelessWidget {
               enabled: !controller.skipSport,
               errorText: controller.showErrors ? controller.sportError : null,
               onTap: () async {
-                final picked =
-                    await showSportPickerSheet(context, selected: sport);
+                final picked = await showSportPickerSheet(
+                  context,
+                  selected: sport,
+                );
                 if (picked != null) {
                   controller.update(() => controller.sport = picked);
                 }

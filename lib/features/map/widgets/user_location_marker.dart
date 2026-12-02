@@ -23,9 +23,7 @@ class UserLocationMarker extends StatelessWidget {
             color: Colors.blue,
             shape: BoxShape.circle,
             border: Border.all(color: Colors.white, width: 3),
-            boxShadow: const [
-              BoxShadow(color: Colors.black38, blurRadius: 6),
-            ],
+            boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 6)],
           ),
         ),
       ],

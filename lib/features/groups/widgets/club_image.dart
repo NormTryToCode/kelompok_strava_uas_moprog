@@ -5,10 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
-Future<String?> encodeClubImage(
-  XFile file, {
-  int maxBytes = 350 * 1024,
-}) async {
+Future<String?> encodeClubImage(XFile file, {int maxBytes = 350 * 1024}) async {
   final bytes = await file.readAsBytes();
   if (bytes.isEmpty || bytes.length > maxBytes) return null;
   return 'data:image/jpeg;base64,${base64Encode(bytes)}';

@@ -37,8 +37,9 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         followStoreProvider.overrideWithValue(MemoryFollowStore({'p1', 'p2'})),
-        searchHistoryStoreProvider
-            .overrideWithValue(MemorySearchHistoryStore(['trail', 'bandung'])),
+        searchHistoryStoreProvider.overrideWithValue(
+          MemorySearchHistoryStore(['trail', 'bandung']),
+        ),
         notificationStoreProvider.overrideWithValue(
           MemoryNotificationStore([
             NotificationItem(

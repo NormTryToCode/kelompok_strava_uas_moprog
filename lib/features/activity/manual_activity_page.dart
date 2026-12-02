@@ -16,11 +16,7 @@ class ManualActivityPage extends ConsumerStatefulWidget {
   final DateTime? initialDate;
   final ManualActivity? existing;
 
-  const ManualActivityPage({
-    super.key,
-    this.initialDate,
-    this.existing,
-  });
+  const ManualActivityPage({super.key, this.initialDate, this.existing});
 
   @override
   ConsumerState<ManualActivityPage> createState() => _ManualActivityPageState();
@@ -74,8 +70,9 @@ class _ManualActivityPageState extends ConsumerState<ManualActivityPage> {
 
   int _estimateSteps(ActivityType type, double distanceKm) {
     return switch (type) {
-      ActivityType.run || ActivityType.walk || ActivityType.hike =>
-        (distanceKm * 1300).round(),
+      ActivityType.run ||
+      ActivityType.walk ||
+      ActivityType.hike => (distanceKm * 1300).round(),
       ActivityType.ride || ActivityType.swim || ActivityType.workout => 0,
     };
   }
@@ -129,11 +126,13 @@ class _ManualActivityPageState extends ConsumerState<ManualActivityPage> {
 
     final unit = ref.read(settingsProvider).unit;
     final rawDistance = parseDistance(_distance.text)!;
-    final distanceKm =
-        unit == SettingsDistanceUnit.miles ? rawDistance / 0.621371 : rawDistance;
+    final distanceKm = unit == SettingsDistanceUnit.miles
+        ? rawDistance / 0.621371
+        : rawDistance;
 
     final activity = ManualActivity(
-      id: widget.existing?.id ??
+      id:
+          widget.existing?.id ??
           DateTime.now().microsecondsSinceEpoch.toString(),
       title: _title.text.trim(),
       type: _type,
@@ -145,12 +144,16 @@ class _ManualActivityPageState extends ConsumerState<ManualActivityPage> {
 
     await ref.read(activityProvider.notifier).add(activity);
     if (!_isEditing) {
-      ref.read(notificationsProvider.notifier).notifyActivityLogged(
+      ref
+          .read(notificationsProvider.notifier)
+          .notifyActivityLogged(
             title: activity.title,
             distanceLabel: formatDistanceWithUnit(activity.distanceKm, unit),
           );
       try {
-        await ref.read(weeklyActivityProvider.notifier).addRecordedActivity(
+        await ref
+            .read(weeklyActivityProvider.notifier)
+            .addRecordedActivity(
               distanceKm: activity.distanceKm,
               calories: _estimateCalories(activity.type, activity.distanceKm),
               steps: _estimateSteps(activity.type, activity.distanceKm),

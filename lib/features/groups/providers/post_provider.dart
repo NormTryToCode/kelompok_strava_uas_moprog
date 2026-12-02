@@ -112,5 +112,5 @@ class ClubPostsNotifier extends FamilyAsyncNotifier<List<ClubPost>, String> {
 
 final clubPostsProvider =
     AsyncNotifierProvider.family<ClubPostsNotifier, List<ClubPost>, String>(
-  ClubPostsNotifier.new,
-);
+      ClubPostsNotifier.new,
+    );

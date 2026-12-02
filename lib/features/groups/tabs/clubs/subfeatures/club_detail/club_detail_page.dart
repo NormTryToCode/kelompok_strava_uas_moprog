@@ -42,13 +42,12 @@ class _ClubDetailPageState extends ConsumerState<ClubDetailPage> {
   final _postsSectionKey = GlobalKey();
 
   Future<void> _editClub(Club club) async {
-    if(!club.canManage) return;
-    final updated  = await EditClubPage.open(context, club);
-    if(updated == null || !mounted) return;
+    if (!club.canManage) return;
+    final updated = await EditClubPage.open(context, club);
+    if (updated == null || !mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Club details updated')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Club details updated')));
   }
 
   Future<void> _createEvent(Club club) async {
@@ -146,9 +145,10 @@ class _ClubDetailPageState extends ConsumerState<ClubDetailPage> {
                     onEventsTap: () => ClubEventsPage.open(context, club),
                     onOverviewTap: () => _openOverview(club),
                     onPostsTap: _scrollToPosts,
-                    onCreateChallengeTap: () => CreateChallengePage.open(context, club),
+                    onCreateChallengeTap: () =>
+                        CreateChallengePage.open(context, club),
                     onCreateRaceTap: () => CreateRacePage.open(context, club),
-                  ),                  
+                  ),
                   const SizedBox(height: 28),
                   ClubChannelsSection(
                     clubId: club.id,
@@ -174,4 +174,3 @@ class _ClubDetailPageState extends ConsumerState<ClubDetailPage> {
     );
   }
 }
-

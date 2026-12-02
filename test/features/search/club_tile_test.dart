@@ -25,8 +25,9 @@ Widget _wrap(Widget child) {
 }
 
 void main() {
-  testWidgets('menampilkan nama, subtitle, dan lencana verifikasi',
-      (tester) async {
+  testWidgets('menampilkan nama, subtitle, dan lencana verifikasi', (
+    tester,
+  ) async {
     await tester.pumpWidget(_wrap(const ClubTile(club: _verified)));
 
     expect(find.text('Nusantara Cycling Club'), findsOneWidget);
@@ -43,9 +44,7 @@ void main() {
   testWidgets('onTap dipanggil saat tile diketuk', (tester) async {
     var taps = 0;
 
-    await tester.pumpWidget(
-      _wrap(ClubTile(club: _plain, onTap: () => taps++)),
-    );
+    await tester.pumpWidget(_wrap(ClubTile(club: _plain, onTap: () => taps++)));
 
     await tester.tap(find.text('Bandung Trail Society'));
 

@@ -252,7 +252,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       return;
     }
 
-    Navigator.of(context, rootNavigator: true).popUntil((route) => route.isFirst);
+    Navigator.of(
+      context,
+      rootNavigator: true,
+    ).popUntil((route) => route.isFirst);
   }
 
   @override
@@ -305,8 +308,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             title: 'Help center',
             onTap: () => _openInfoSheet(
               title: 'Help center',
-              body:
-                  'Quick tips for getting the most out of ${AppBrand.name}:',
+              body: 'Quick tips for getting the most out of ${AppBrand.name}:',
               bullets: const [
                 'Use the + menu on Home or You to log activities or publish community posts.',
                 'Switch between Kilometers and Miles anytime under Units of measurement.',

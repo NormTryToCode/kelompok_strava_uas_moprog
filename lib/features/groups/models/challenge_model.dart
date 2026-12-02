@@ -18,11 +18,11 @@ class ChallengeReward {
   });
 
   Map<String, dynamic> toJson() => {
-        'badgeCode': badgeCode,
-        'badgeTitle': badgeTitle,
-        'description': description,
-        'points': points,
-      };
+    'badgeCode': badgeCode,
+    'badgeTitle': badgeTitle,
+    'description': description,
+    'points': points,
+  };
 
   factory ChallengeReward.fromJson(Map<String, dynamic> json) {
     return ChallengeReward(
@@ -52,13 +52,13 @@ class ChallengeLeaderboardEntry {
   });
 
   Map<String, dynamic> toJson() => {
-        'userId': userId,
-        'athleteName': athleteName,
-        'location': location,
-        'progressValue': progressValue,
-        'isFollowing': isFollowing,
-        'updatedAt': updatedAt.toIso8601String(),
-      };
+    'userId': userId,
+    'athleteName': athleteName,
+    'location': location,
+    'progressValue': progressValue,
+    'isFollowing': isFollowing,
+    'updatedAt': updatedAt.toIso8601String(),
+  };
 
   factory ChallengeLeaderboardEntry.fromJson(Map<String, dynamic> json) {
     return ChallengeLeaderboardEntry(
@@ -67,7 +67,8 @@ class ChallengeLeaderboardEntry {
       location: json['location'] as String?,
       progressValue: (json['progressValue'] as num?)?.toDouble() ?? 0,
       isFollowing: json['isFollowing'] as bool? ?? false,
-      updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? '') ??
+      updatedAt:
+          DateTime.tryParse(json['updatedAt'] as String? ?? '') ??
           DateTime.now(),
     );
   }
@@ -126,8 +127,9 @@ class Challenge {
     required this.createdAt,
   });
 
-  List<ClubSport> get qualifyingSports =>
-      [for (final sportId in qualifyingSportIds) ClubSport.byId(sportId)];
+  List<ClubSport> get qualifyingSports => [
+    for (final sportId in qualifyingSportIds) ClubSport.byId(sportId),
+  ];
 
   double get completionRatio =>
       targetValue <= 0 ? 0 : (userProgress / targetValue).clamp(0, 1);
@@ -174,37 +176,37 @@ class Challenge {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'summary': summary,
-        'description': description,
-        'scope': scope.name,
-        'metric': metric.name,
-        'targetValue': targetValue,
-        'qualifyingSportIds': qualifyingSportIds,
-        'organizingClubId': organizingClubId,
-        'organizingClubName': organizingClubName,
-        'organizingClubMembers': organizingClubMembers,
-        'startDate': startDate.toIso8601String(),
-        'endDate': endDate.toIso8601String(),
-        'bannerImageUrl': bannerImageUrl,
-        'reward': reward.toJson(),
-        'allowManualActivities': allowManualActivities,
-        'publicOnlyLeaderboard': publicOnlyLeaderboard,
-        'participantCount': participantCount,
-        'participantIds': participantIds,
-        'isJoined': isJoined,
-        'userProgress': userProgress,
-        'invitedFriendIds': invitedFriendIds,
-        'leaderboard': [for (final entry in leaderboard) entry.toJson()],
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'summary': summary,
+    'description': description,
+    'scope': scope.name,
+    'metric': metric.name,
+    'targetValue': targetValue,
+    'qualifyingSportIds': qualifyingSportIds,
+    'organizingClubId': organizingClubId,
+    'organizingClubName': organizingClubName,
+    'organizingClubMembers': organizingClubMembers,
+    'startDate': startDate.toIso8601String(),
+    'endDate': endDate.toIso8601String(),
+    'bannerImageUrl': bannerImageUrl,
+    'reward': reward.toJson(),
+    'allowManualActivities': allowManualActivities,
+    'publicOnlyLeaderboard': publicOnlyLeaderboard,
+    'participantCount': participantCount,
+    'participantIds': participantIds,
+    'isJoined': isJoined,
+    'userProgress': userProgress,
+    'invitedFriendIds': invitedFriendIds,
+    'leaderboard': [for (final entry in leaderboard) entry.toJson()],
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory Challenge.fromJson(Map<String, dynamic> json, {String? currentUid}) {
     final boardRaw = json['leaderboard'] as List? ?? const [];
     final participantIds =
         (json['participantIds'] as List?)?.whereType<String>().toList() ??
-            const [];
+        const [];
     final hasUid = currentUid != null && currentUid.isNotEmpty;
     final isJoined = hasUid
         ? participantIds.contains(currentUid)
@@ -226,14 +228,16 @@ class Challenge {
       targetValue: (json['targetValue'] as num?)?.toDouble() ?? 0,
       qualifyingSportIds:
           (json['qualifyingSportIds'] as List?)?.whereType<String>().toList() ??
-              const ['all'],
+          const ['all'],
       organizingClubId: json['organizingClubId'] as String? ?? '',
       organizingClubName: json['organizingClubName'] as String? ?? '',
       organizingClubMembers:
           (json['organizingClubMembers'] as num?)?.toInt() ?? 1,
-      startDate: DateTime.tryParse(json['startDate'] as String? ?? '') ??
+      startDate:
+          DateTime.tryParse(json['startDate'] as String? ?? '') ??
           DateTime(2027, 1, 1),
-      endDate: DateTime.tryParse(json['endDate'] as String? ?? '') ??
+      endDate:
+          DateTime.tryParse(json['endDate'] as String? ?? '') ??
           DateTime(2027, 1, 31),
       bannerImageUrl: json['bannerImageUrl'] as String?,
       reward: json['reward'] is Map<String, dynamic>
@@ -251,13 +255,14 @@ class Challenge {
       userProgress: (json['userProgress'] as num?)?.toDouble() ?? 0,
       invitedFriendIds:
           (json['invitedFriendIds'] as List?)?.whereType<String>().toList() ??
-              const [],
+          const [],
       leaderboard: [
         for (final item in boardRaw)
           if (item is Map<String, dynamic>)
             ChallengeLeaderboardEntry.fromJson(item),
       ],
-      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+      createdAt:
+          DateTime.tryParse(json['createdAt'] as String? ?? '') ??
           DateTime.now(),
     );
   }

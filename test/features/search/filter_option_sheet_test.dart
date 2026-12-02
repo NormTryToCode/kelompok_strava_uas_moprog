@@ -27,8 +27,9 @@ void main() {
     expect(find.text('Jakarta'), findsOneWidget);
   });
 
-  testWidgets('tanpa pilihan, baris semua yang bertanda centang',
-      (tester) async {
+  testWidgets('tanpa pilihan, baris semua yang bertanda centang', (
+    tester,
+  ) async {
     await tester.pumpWidget(_sheet(onSelected: (_) {}));
 
     expect(
@@ -54,8 +55,9 @@ void main() {
     expect(find.byIcon(Icons.check), findsOneWidget);
   });
 
-  testWidgets('mengetuk opsi dan pilihan semua memanggil onSelected',
-      (tester) async {
+  testWidgets('mengetuk opsi dan pilihan semua memanggil onSelected', (
+    tester,
+  ) async {
     String? picked = 'unset';
 
     await tester.pumpWidget(_sheet(onSelected: (value) => picked = value));

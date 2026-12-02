@@ -26,11 +26,7 @@ class AuthHeader extends StatelessWidget {
               color: Colors.white.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
-            child: Icon(
-              icon,
-              size: 36,
-              color: Colors.white,
-            ),
+            child: Icon(icon, size: 36, color: Colors.white),
           )
         else
           Padding(

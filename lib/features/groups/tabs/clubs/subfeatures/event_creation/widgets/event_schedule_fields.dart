@@ -35,8 +35,10 @@ class EventScheduleFields extends StatelessWidget {
                       EventPickerField(
                         value: formatDate(controller.date),
                         onTap: () async {
-                          final picked =
-                              await pickEventDate(context, controller.date);
+                          final picked = await pickEventDate(
+                            context,
+                            controller.date,
+                          );
                           if (picked != null) {
                             controller.update(() => controller.date = picked);
                           }
@@ -55,8 +57,10 @@ class EventScheduleFields extends StatelessWidget {
                       EventPickerField(
                         value: formatTime(controller.time),
                         onTap: () async {
-                          final picked =
-                              await pickEventTime(context, controller.time);
+                          final picked = await pickEventTime(
+                            context,
+                            controller.time,
+                          );
                           if (picked != null) {
                             controller.update(() => controller.time = picked);
                           }

@@ -126,9 +126,7 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildHeader(
-                  totalText: metric.totalText,
-                ),
+                _buildHeader(totalText: metric.totalText),
                 const SizedBox(height: 16),
                 _buildMetricSwitcher(metrics),
                 const SizedBox(height: 22),
@@ -141,9 +139,7 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
     );
   }
 
-  Widget _buildHeader({
-    required String totalText,
-  }) {
+  Widget _buildHeader({required String totalText}) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -151,19 +147,20 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Center(child:
-                const Text(
-                'WEEKLY ACTIVITY',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.1,
-                  color: Styles.primaryLight,
-               ),),),
+              Center(
+                child: const Text(
+                  'WEEKLY ACTIVITY',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.1,
+                    color: Styles.primaryLight,
+                  ),
+                ),
+              ),
               const SizedBox(height: 4),
               Center(
-                child: 
-                Text(
+                child: Text(
                   totalText,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -172,7 +169,9 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.4,
                     color: Styles.textPrimary,
-                  ),),)
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -203,10 +202,7 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 220),
-                padding: const EdgeInsets.symmetric(
-                  vertical: 8,
-                  horizontal: 4,
-                ),
+                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? Styles.surfaceHighlight
@@ -273,10 +269,8 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
               show: true,
               drawVerticalLine: false,
               horizontalInterval: metric.maxY / 4,
-              getDrawingHorizontalLine: (_) => const FlLine(
-                color: Styles.divider,
-                strokeWidth: 1,
-              ),
+              getDrawingHorizontalLine: (_) =>
+                  const FlLine(color: Styles.divider, strokeWidth: 1),
             ),
             borderData: FlBorderData(show: false),
             extraLinesData: ExtraLinesData(
@@ -312,8 +306,7 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
                     return;
                   }
 
-                  _touchedIndex =
-                      response.lineBarSpots!.first.x.toInt();
+                  _touchedIndex = response.lineBarSpots!.first.x.toInt();
                 });
               },
               getTouchedSpotIndicator: (barData, spotIndexes) {
@@ -346,8 +339,10 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
                 ),
                 getTooltipItems: (touchedSpots) {
                   return touchedSpots.map((spot) {
-                    final dayIndex =
-                        spot.x.toInt().clamp(0, dayLabels.length - 1);
+                    final dayIndex = spot.x.toInt().clamp(
+                      0,
+                      dayLabels.length - 1,
+                    );
                     final day = dayLabels[dayIndex];
                     final hitGoal = spot.y >= metric.goalY;
 
@@ -407,11 +402,10 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
                         dayLabels[index],
                         style: TextStyle(
                           fontSize: 12,
-                          fontWeight:
-                              isTouched ? FontWeight.bold : FontWeight.w500,
-                          color: isTouched
-                              ? metric.color
-                              : Styles.textMuted,
+                          fontWeight: isTouched
+                              ? FontWeight.bold
+                              : FontWeight.w500,
+                          color: isTouched ? metric.color : Styles.textMuted,
                         ),
                       ),
                     );
@@ -437,9 +431,7 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
 
                     return FlDotCirclePainter(
                       radius: hitGoal ? 4.5 : 3.5,
-                      color: hitGoal
-                          ? Styles.textPrimary
-                          : Styles.surface,
+                      color: hitGoal ? Styles.textPrimary : Styles.surface,
                       strokeWidth: 2,
                       strokeColor: metric.color,
                     );
@@ -458,10 +450,7 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
                 ),
                 spots: List.generate(
                   metric.data.length,
-                  (index) => FlSpot(
-                    index.toDouble(),
-                    metric.data[index],
-                  ),
+                  (index) => FlSpot(index.toDouble(), metric.data[index]),
                 ),
               ),
             ],
@@ -472,4 +461,3 @@ class _StreakChartWidgetState extends ConsumerState<StreakChartWidget> {
     );
   }
 }
-

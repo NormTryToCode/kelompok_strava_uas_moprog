@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/welcome/welcome_page.dart';
 import 'package:kelompok_strava_uas_moprog/shell/main_shell.dart';
+
 import 'auth_providers.dart';
 
 class AuthGate extends ConsumerWidget {
@@ -13,8 +14,9 @@ class AuthGate extends ConsumerWidget {
     final authState = ref.watch(authStateProvider);
 
     return authState.when(
-      data: (user) =>
-          user != null ? MainShell(key: ValueKey(user.uid)) : const WelcomePage(),
+      data: (user) => user != null
+          ? MainShell(key: ValueKey(user.uid))
+          : const WelcomePage(),
       loading: () => const Scaffold(
         backgroundColor: Styles.canvas,
         body: Center(child: CircularProgressIndicator()),

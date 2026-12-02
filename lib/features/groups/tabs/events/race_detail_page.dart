@@ -16,7 +16,9 @@ class RaceDetailPage extends ConsumerStatefulWidget {
 
   static Future<void> open(BuildContext context, Race race) {
     return Navigator.of(context, rootNavigator: true).push<void>(
-      MaterialPageRoute<void>(builder: (_) => RaceDetailPage(initialRace: race)),
+      MaterialPageRoute<void>(
+        builder: (_) => RaceDetailPage(initialRace: race),
+      ),
     );
   }
 
@@ -227,7 +229,8 @@ class _RaceDetailPageState extends ConsumerState<RaceDetailPage> {
                                 ),
                                 _ConditionCell(
                                   label: 'PROFILE',
-                                  value: race.elevationProfile.name.toUpperCase(),
+                                  value: race.elevationProfile.name
+                                      .toUpperCase(),
                                 ),
                               ],
                             ),

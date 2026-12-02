@@ -67,4 +67,3 @@ Future<void> showUnitPicker(BuildContext context, WidgetRef ref) {
     ),
   );
 }
-

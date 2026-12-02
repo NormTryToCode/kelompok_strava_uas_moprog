@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:kelompok_strava_uas_moprog/features/map/models/place_spot.dart';
 
@@ -14,15 +15,13 @@ class AssetSpotRepository implements SpotRepository {
     final raw = await rootBundle.loadString('asset/overpass_snapshot.json');
     final data = jsonDecode(raw) as Map<String, dynamic>;
     final elements = data['elements'] as List<dynamic>;
-        final spots = elements
+    final spots = elements
         .map((e) => PlaceSpot.fromOverpass(e as Map<String, dynamic>))
         .whereType<PlaceSpot>()
         .toList();
 
     final seen = <String>{};
 
-    return spots.where(
-      (spot) => seen.add(spot.id),
-    ).toList();
+    return spots.where((spot) => seen.add(spot.id)).toList();
   }
 }

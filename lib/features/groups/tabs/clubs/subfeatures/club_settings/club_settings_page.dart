@@ -76,7 +76,8 @@ class ClubSettingsPage extends ConsumerWidget {
                 const _SettingDivider(),
                 _SwitchSettingTile(
                   title: 'Show leaderboard and weekly stats',
-                  subtitle: 'Include club leaderboard and enable stats tracking',
+                  subtitle:
+                      'Include club leaderboard and enable stats tracking',
                   value: settings.showLeaderboardAndStats,
                   onChanged: (val) => _update(
                     ref,
@@ -125,7 +126,8 @@ class ClubSettingsPage extends ConsumerWidget {
                 title: 'All Posts',
                 subtitle: 'Notify me for all posts in this club',
                 selected:
-                    settings.notifications == ClubNotificationPreference.allPosts,
+                    settings.notifications ==
+                    ClubNotificationPreference.allPosts,
                 onTap: () => _update(
                   ref,
                   current.copyWith(
@@ -139,7 +141,8 @@ class ClubSettingsPage extends ConsumerWidget {
               _RadioSettingTile(
                 title: 'Announcements',
                 subtitle: 'Only notify me of posts by club admins',
-                selected: settings.notifications ==
+                selected:
+                    settings.notifications ==
                     ClubNotificationPreference.announcements,
                 onTap: () => _update(
                   ref,

@@ -15,14 +15,9 @@ class LoginSecondaryActions extends StatelessWidget {
     final secondaryButtonStyle = OutlinedButton.styleFrom(
       foregroundColor: Colors.white,
       backgroundColor: Colors.white.withValues(alpha: 0.08),
-      side: BorderSide(
-        color: Colors.white.withValues(alpha: 0.45),
-        width: 1.2,
-      ),
+      side: BorderSide(color: Colors.white.withValues(alpha: 0.45), width: 1.2),
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     );
 
     return Row(
@@ -35,10 +30,7 @@ class LoginSecondaryActions extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: Text(
                 'Forgot Password?',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -52,10 +44,7 @@ class LoginSecondaryActions extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: Text(
                 'Create an Account',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
               ),
             ),
           ),

@@ -7,8 +7,7 @@ class ClubFilter {
 
   const ClubFilter({this.query = '', this.city, this.sport});
 
-  bool get isActive =>
-      query.trim().isNotEmpty || city != null || sport != null;
+  bool get isActive => query.trim().isNotEmpty || city != null || sport != null;
 
   int get activeCount =>
       (query.trim().isNotEmpty ? 1 : 0) +

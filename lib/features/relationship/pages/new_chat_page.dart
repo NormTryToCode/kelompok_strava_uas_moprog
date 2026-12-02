@@ -10,11 +10,7 @@ class NewChatPage extends StatefulWidget {
   final String title;
   final void Function(UserProfile user)? onSelect;
 
-  const NewChatPage({
-    super.key,
-    this.title = 'Pesan baru',
-    this.onSelect,
-  });
+  const NewChatPage({super.key, this.title = 'Pesan baru', this.onSelect});
 
   @override
   State<NewChatPage> createState() => _NewChatPageState();
@@ -58,11 +54,13 @@ class _NewChatPageState extends State<NewChatPage> {
     final me = FirebaseAuth.instance.currentUser?.uid;
     final q = _query.trim().toLowerCase();
     return _all
-        .where((u) =>
-            u.uid != me &&
-            (q.isEmpty ||
-                u.name.toLowerCase().contains(q) ||
-                u.username.contains(q)))
+        .where(
+          (u) =>
+              u.uid != me &&
+              (q.isEmpty ||
+                  u.name.toLowerCase().contains(q) ||
+                  u.username.contains(q)),
+        )
         .toList();
   }
 
@@ -122,40 +120,29 @@ class _NewChatPageState extends State<NewChatPage> {
                           'Tidak ada pengguna',
                           style: TextStyle(color: Colors.white70),
                         ),
-                      )
-                    : ListView.builder(
-                        itemCount: users.length,
-                        itemBuilder: (context, i) {
-                          final u = users[i];
-                          return ListTile(
-                            leading: InitialAvatar(name: u.name),
-                            title: Text(
-                              u.name,
-                              style: const TextStyle(color: Colors.white),
+                        subtitle: Text(
+                          '@${u.username}',
+                          style: const TextStyle(color: Colors.white70),
+                        ),
+                        onTap: () {
+                          final select = widget.onSelect;
+                          if (select != null) {
+                            select(u);
+                            return;
+                          }
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ConversationPage(
+                                peerUid: u.uid,
+                                peerName: u.name,
+                              ),
                             ),
-                            subtitle: Text(
-                              '@${u.username}',
-                              style: const TextStyle(color: Colors.white70),
-                            ),
-                            onTap: () {
-                              final select = widget.onSelect;
-                              if (select != null) {
-                                select(u);
-                                return;
-                              }
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => ConversationPage(
-                                    peerUid: u.uid,
-                                    peerName: u.name,
-                                  ),
-                                ),
-                              );
-                            },
                           );
                         },
-                      ),
+                      );
+                    },
+                  ),
           ),
         ],
       ),

@@ -24,4 +24,3 @@ class SettingsSectionLabel extends StatelessWidget {
     );
   }
 }
-

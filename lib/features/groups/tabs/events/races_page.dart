@@ -10,9 +10,10 @@ class RacesPage extends ConsumerStatefulWidget {
   const RacesPage({super.key});
 
   static Future<void> open(BuildContext context) {
-    return Navigator.of(context, rootNavigator: true).push<void>(
-      MaterialPageRoute<void>(builder: (_) => const RacesPage()),
-    );
+    return Navigator.of(
+      context,
+      rootNavigator: true,
+    ).push<void>(MaterialPageRoute<void>(builder: (_) => const RacesPage()));
   }
 
   @override
@@ -149,8 +150,8 @@ class _RacesPageState extends ConsumerState<RacesPage> {
                   label: 'Mountain',
                   selected: _elevation == RaceElevationProfile.mountain,
                   onTap: () => setState(
-                    () => _elevation =
-                        _elevation == RaceElevationProfile.mountain
+                    () =>
+                        _elevation = _elevation == RaceElevationProfile.mountain
                         ? null
                         : RaceElevationProfile.mountain,
                   ),
@@ -173,7 +174,8 @@ class _RacesPageState extends ConsumerState<RacesPage> {
                     separatorBuilder: (_, _) => const SizedBox(height: 14),
                     itemBuilder: (_, index) => RaceShowcaseCard(
                       race: filtered[index],
-                      onTap: () => RaceDetailPage.open(context, filtered[index]),
+                      onTap: () =>
+                          RaceDetailPage.open(context, filtered[index]),
                     ),
                   ),
           ),

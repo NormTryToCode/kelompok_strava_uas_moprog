@@ -139,14 +139,10 @@ class _LastMessageRow extends StatelessWidget {
                 : '${msg.senderName}: ${msg.content}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 13.5,
-              color: Styles.textSecondary,
-            ),
+            style: const TextStyle(fontSize: 13.5, color: Styles.textSecondary),
           ),
         ),
       ],
     );
   }
 }
-

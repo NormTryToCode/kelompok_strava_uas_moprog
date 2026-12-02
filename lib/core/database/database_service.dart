@@ -14,9 +14,7 @@ class DatabaseService {
   Future<List<Map<String, dynamic>>> getAll(String collection) async {
     final snap = await _db.collection(collection).get();
 
-    return snap.docs
-        .map((d) => {...d.data(), 'id': d.id})
-        .toList();
+    return snap.docs.map((d) => {...d.data(), 'id': d.id}).toList();
   }
 
   Future<List<Map<String, dynamic>>> getWhere(
@@ -29,9 +27,7 @@ class DatabaseService {
         .where(field, isEqualTo: value)
         .get();
 
-    return snap.docs
-        .map((d) => {...d.data(), 'id': d.id})
-        .toList();
+    return snap.docs.map((d) => {...d.data(), 'id': d.id}).toList();
   }
 
   Future<void> save(
@@ -61,11 +57,10 @@ class DatabaseService {
   }
 
   Stream<List<Map<String, dynamic>>> watch(String collection) {
-    return _db.collection(collection).snapshots().map(
-          (s) => s.docs
-              .map((d) => {...d.data(), 'id': d.id})
-              .toList(),
-        );
+    return _db
+        .collection(collection)
+        .snapshots()
+        .map((s) => s.docs.map((d) => {...d.data(), 'id': d.id}).toList());
   }
 
   Stream<List<Map<String, dynamic>>> watchWhereArrayContains(
@@ -77,9 +72,7 @@ class DatabaseService {
         .collection(collection)
         .where(field, arrayContains: value)
         .snapshots()
-        .map(
-          (s) => s.docs.map((d) => {...d.data(), 'id': d.id}).toList(),
-        );
+        .map((s) => s.docs.map((d) => {...d.data(), 'id': d.id}).toList());
   }
 
   CollectionReference<UserModel> get users => UserModel.collection(_db);
@@ -93,79 +86,81 @@ class DatabaseService {
   }) async {
     final rawDoc = _db.collection('athlete_profiles').doc(firebaseUser.uid);
 
-    debugPrint('Firestore syncUserOnAuth -> athlete_profiles/${firebaseUser.uid}');
+    debugPrint(
+      'Firestore syncUserOnAuth -> athlete_profiles/${firebaseUser.uid}',
+    );
 
     try {
-      await _db.runTransaction((tx) async {
-        final snap = await tx.get(rawDoc);
+      await _db
+          .runTransaction((tx) async {
+            final snap = await tx.get(rawDoc);
 
-        if (!snap.exists) {
-          final displayName = firebaseUser.displayName?.trim();
-          final rawFullName = (username != null && username.trim().isNotEmpty)
-              ? username.trim()
-              : (displayName != null && displayName.isNotEmpty
-                  ? displayName
-                  : null);
-          final nameParts = rawFullName == null
-              ? const <String>[]
-              : rawFullName
-                  .split(RegExp(r'\s+'))
-                  .where((p) => p.isNotEmpty)
-                  .toList();
-          final fallbackFirstName = nameParts.isNotEmpty
-              ? nameParts.first
-              : (firebaseUser.email?.split('@').first ?? 'Athlete');
-          final fallbackLastName =
-              nameParts.length > 1 ? nameParts.sublist(1).join(' ') : null;
+            if (!snap.exists) {
+              final displayName = firebaseUser.displayName?.trim();
+              final rawFullName =
+                  (username != null && username.trim().isNotEmpty)
+                  ? username.trim()
+                  : (displayName != null && displayName.isNotEmpty
+                        ? displayName
+                        : null);
+              final nameParts = rawFullName == null
+                  ? const <String>[]
+                  : rawFullName
+                        .split(RegExp(r'\s+'))
+                        .where((p) => p.isNotEmpty)
+                        .toList();
+              final fallbackFirstName = nameParts.isNotEmpty
+                  ? nameParts.first
+                  : (firebaseUser.email?.split('@').first ?? 'Athlete');
+              final fallbackLastName = nameParts.length > 1
+                  ? nameParts.sublist(1).join(' ')
+                  : null;
 
-          tx.set(rawDoc, {
-            'email': firebaseUser.email ?? '',
-            'firstName': fallbackFirstName,
-            'lastName': fallbackLastName,
-            'photoUrl': firebaseUser.photoURL,
-            'city': null,
-            'country': null,
-            'primarySport': null,
-            'bio': null,
-            'birthDate': null,
-            'gender': null,
-            'weightKg': null,
-            'authProvider': authProvider,
-            'role': 'user',
-            'totalDistanceMeters': 0.0,
-            'totalActivitiesCount': 0,
-            'followersCount': 0,
-            'followingCount': 0,
-            'donator': false,
-            'streak': 0,
-            'weeklyStreak': 0,
-            'lastStreakDate': null,
-            'createdAt': FieldValue.serverTimestamp(),
-            'updatedAt': FieldValue.serverTimestamp(),
-            'deletedAt': null,
-          });
-        } else {
-          final existing = snap.data();
-
-          tx.set(
-            rawDoc,
-            {
-              'email': firebaseUser.email ?? existing?['email'] ?? '',
-              if (firebaseUser.photoURL != null &&
-                  existing?['photoUrl'] == null)
+              tx.set(rawDoc, {
+                'email': firebaseUser.email ?? '',
+                'firstName': fallbackFirstName,
+                'lastName': fallbackLastName,
                 'photoUrl': firebaseUser.photoURL,
-              if (existing == null || !existing.containsKey('donator'))
+                'city': null,
+                'country': null,
+                'primarySport': null,
+                'bio': null,
+                'birthDate': null,
+                'gender': null,
+                'weightKg': null,
+                'authProvider': authProvider,
+                'role': 'user',
+                'totalDistanceMeters': 0.0,
+                'totalActivitiesCount': 0,
+                'followersCount': 0,
+                'followingCount': 0,
                 'donator': false,
-              if (existing == null || !existing.containsKey('streak'))
                 'streak': 0,
-              if (existing == null || !existing.containsKey('weeklyStreak'))
                 'weeklyStreak': 0,
-              'updatedAt': FieldValue.serverTimestamp(),
-            },
-            SetOptions(merge: true),
-          );
-        }
-      }).timeout(const Duration(seconds: 10));
+                'lastStreakDate': null,
+                'createdAt': FieldValue.serverTimestamp(),
+                'updatedAt': FieldValue.serverTimestamp(),
+                'deletedAt': null,
+              });
+            } else {
+              final existing = snap.data();
+
+              tx.set(rawDoc, {
+                'email': firebaseUser.email ?? existing?['email'] ?? '',
+                if (firebaseUser.photoURL != null &&
+                    existing?['photoUrl'] == null)
+                  'photoUrl': firebaseUser.photoURL,
+                if (existing == null || !existing.containsKey('donator'))
+                  'donator': false,
+                if (existing == null || !existing.containsKey('streak'))
+                  'streak': 0,
+                if (existing == null || !existing.containsKey('weeklyStreak'))
+                  'weeklyStreak': 0,
+                'updatedAt': FieldValue.serverTimestamp(),
+              }, SetOptions(merge: true));
+            }
+          })
+          .timeout(const Duration(seconds: 10));
 
       debugPrint('Firestore syncUserOnAuth OK');
     } catch (e) {
@@ -206,13 +201,11 @@ class DatabaseService {
     }
 
     if (lastName != null) {
-      updates['lastName'] =
-          lastName.trim().isEmpty ? null : lastName.trim();
+      updates['lastName'] = lastName.trim().isEmpty ? null : lastName.trim();
     }
 
     if (photoUrl != null) {
-      updates['photoUrl'] =
-          photoUrl.trim().isEmpty ? null : photoUrl.trim();
+      updates['photoUrl'] = photoUrl.trim().isEmpty ? null : photoUrl.trim();
     }
 
     if (city != null) {
@@ -220,13 +213,13 @@ class DatabaseService {
     }
 
     if (country != null) {
-      updates['country'] =
-          country.trim().isEmpty ? null : country.trim();
+      updates['country'] = country.trim().isEmpty ? null : country.trim();
     }
 
     if (primarySport != null) {
-      updates['primarySport'] =
-          primarySport.trim().isEmpty ? null : primarySport.trim();
+      updates['primarySport'] = primarySport.trim().isEmpty
+          ? null
+          : primarySport.trim();
     }
 
     if (bio != null) {
@@ -240,8 +233,7 @@ class DatabaseService {
     }
 
     if (gender != null) {
-      updates['gender'] =
-          gender.trim().isEmpty ? null : gender.trim();
+      updates['gender'] = gender.trim().isEmpty ? null : gender.trim();
     }
 
     if (weightKg != null) {
@@ -269,15 +261,10 @@ class DatabaseService {
     required String uid,
     bool donator = true,
   }) async {
-    await save(
-      'athlete_profiles',
-      uid,
-      {
-        'donator': donator,
-        'updatedAt': FieldValue.serverTimestamp(),
-      },
-      merge: true,
-    );
+    await save('athlete_profiles', uid, {
+      'donator': donator,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, merge: true);
   }
 
   /// Persists streak counters and last active date on `athlete_profiles/{uid}`.
@@ -287,17 +274,11 @@ class DatabaseService {
     required int weeklyStreak,
     String? lastStreakDate,
   }) async {
-    await save(
-      'athlete_profiles',
-      uid,
-      {
-        'streak': streak < 0 ? 0 : streak,
-        'weeklyStreak': weeklyStreak.clamp(0, 7),
-        if (lastStreakDate != null) 'lastStreakDate': lastStreakDate,
-        'updatedAt': FieldValue.serverTimestamp(),
-      },
-      merge: true,
-    );
+    await save('athlete_profiles', uid, {
+      'streak': streak < 0 ? 0 : streak,
+      'weeklyStreak': weeklyStreak.clamp(0, 7),
+      if (lastStreakDate != null) 'lastStreakDate': lastStreakDate,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, merge: true);
   }
 }
-

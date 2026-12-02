@@ -96,4 +96,3 @@ Future<List<ClubType>?> showClubTypePickerSheet(
     },
   );
 }
-

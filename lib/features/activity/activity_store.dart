@@ -23,7 +23,7 @@ class PrefsActivityStore implements ActivityStore {
   SharedPreferencesAsync? _cache;
 
   PrefsActivityStore({String Function()? userId})
-      : _userId = userId ?? resolveStorageUserId;
+    : _userId = userId ?? resolveStorageUserId;
 
   SharedPreferencesAsync get _prefs => _cache ??= SharedPreferencesAsync();
 
@@ -50,8 +50,8 @@ class FirestoreActivityStore implements ActivityStore {
     this.readAll,
     this.saveDoc,
     String Function()? userId,
-  })  : _userId = userId ?? resolveStorageUserId,
-        _fallback = fallback ?? PrefsActivityStore(userId: userId);
+  }) : _userId = userId ?? resolveStorageUserId,
+       _fallback = fallback ?? PrefsActivityStore(userId: userId);
 
   Future<List<JsonMap>> _getAll(String collection) {
     final reader = readAll ?? DatabaseService.instance.getAll;

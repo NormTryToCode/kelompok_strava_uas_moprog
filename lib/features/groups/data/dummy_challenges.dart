@@ -8,12 +8,17 @@ List<Challenge> buildDummyChallenges() {
       id: 'ch_dec_400_min',
       title: 'December 400-Minute Momentum',
       summary: 'Complete 400 mins of activity in December — any sport counts!',
-      description:
-          'However you spend December, keep your momentum going. Stack 400 minutes across running, walking, cycling, or strength sessions before the month ends.\n\nEvery finisher unlocks a limited digital emblem in their trophy cabinet and community recognition across the club feed.',
+      description: 'However you spend December, keep your momentum going. Stack 400 minutes across running, walking, cycling, or strength sessions before the month ends.\n\nEvery finisher unlocks a limited digital emblem in their trophy cabinet and community recognition across the club feed.',
       scope: ChallengeScope.community,
       metric: ChallengeMetric.movingMinutes,
       targetValue: 400,
-      qualifyingSportIds: const ['all', 'running', 'cycling', 'walking', 'workout'],
+      qualifyingSportIds: const [
+        'all',
+        'running',
+        'cycling',
+        'walking',
+        'workout',
+      ],
       organizingClubId: 'club1',
       organizingClubName: 'Jakarta Sunrise Runners',
       organizingClubMembers: 1280,
@@ -33,9 +38,9 @@ List<Challenge> buildDummyChallenges() {
     Challenge(
       id: 'ch_ten_days_active',
       title: 'Ten Days Active Streak',
-      summary: 'Log at least 10 minutes of activity on 10 separate days this month.',
-      description:
-          'Consistency beats intensity. Record at least 10 minutes of movement on 10 different days this month to build a sustainable training habit with your club.',
+      summary:
+          'Log at least 10 minutes of activity on 10 separate days this month.',
+      description: 'Consistency beats intensity. Record at least 10 minutes of movement on 10 different days this month to build a sustainable training habit with your club.',
       scope: ChallengeScope.club,
       metric: ChallengeMetric.activeDays,
       targetValue: 10,
@@ -48,7 +53,8 @@ List<Challenge> buildDummyChallenges() {
       reward: const ChallengeReward(
         badgeCode: '10x',
         badgeTitle: '10x Consistency Shield',
-        description: 'Unlock the 10x Consistency Shield for your athlete profile.',
+        description:
+            'Unlock the 10x Consistency Shield for your athlete profile.',
         points: 150,
       ),
       participantCount: 289,
@@ -60,8 +66,7 @@ List<Challenge> buildDummyChallenges() {
       id: 'ch_century_ride',
       title: 'Nusantara 250K Endurance Ride',
       summary: 'Accumulate 250 km on the saddle across road or virtual rides.',
-      description:
-          'Built for weekend pelotons and weekday commuters alike. Accumulate 250 kilometers of cycling before the month closes and compare your climbing split with fellow riders.',
+      description: 'Built for weekend pelotons and weekday commuters alike. Accumulate 250 kilometers of cycling before the month closes and compare your climbing split with fellow riders.',
       scope: ChallengeScope.club,
       metric: ChallengeMetric.distanceKm,
       targetValue: 250,
@@ -85,9 +90,9 @@ List<Challenge> buildDummyChallenges() {
     Challenge(
       id: 'ch_elevation_climb',
       title: 'Highlands 1,500m Climb',
-      summary: 'Conquer 1,500 meters of total elevation gain across trail or road.',
-      description:
-          'Seek out the hills, bridges, and mountain trails. Every vertical meter counts toward your 1,500m summit goal.',
+      summary:
+          'Conquer 1,500 meters of total elevation gain across trail or road.',
+      description: 'Seek out the hills, bridges, and mountain trails. Every vertical meter counts toward your 1,500m summit goal.',
       scope: ChallengeScope.community,
       metric: ChallengeMetric.elevationMeters,
       targetValue: 1500,

@@ -60,7 +60,8 @@ class ManualActivity {
         (type) => type.name == json['type'],
         orElse: () => ActivityType.workout,
       ),
-      date: DateTime.tryParse(json['date'] as String? ?? '') ??
+      date:
+          DateTime.tryParse(json['date'] as String? ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
       duration: Duration(
         seconds: (json['durationSeconds'] as num?)?.toInt() ?? 0,

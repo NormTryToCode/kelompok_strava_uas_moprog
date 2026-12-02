@@ -26,8 +26,8 @@ class ChatMessage {
       );
 
   Map<String, dynamic> toJson() => {
-        'senderUid': senderUid,
-        'text': text,
-        'sentAt': sentAt.toIso8601String(),
-      };
+    'senderUid': senderUid,
+    'text': text,
+    'sentAt': sentAt.toIso8601String(),
+  };
 }

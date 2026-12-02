@@ -321,4 +321,4 @@ class _MetricSep extends StatelessWidget {
       color: Styles.divider,
     );
   }
-} 
+}
