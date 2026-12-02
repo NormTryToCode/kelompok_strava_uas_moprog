@@ -29,6 +29,7 @@ enum HeartRateZone {
 /// Provenance of the current heart-rate reading (never auto-simulated).
 enum HeartRateSource {
   unmeasured('No HR Measured'),
+  bleSensor('BLE HR Sensor'),
   cameraPpg('Camera PPG'),
   tapPulse('Tap Pulse'),
   manual('Manual Entry');
