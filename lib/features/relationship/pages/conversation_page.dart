@@ -26,6 +26,7 @@ class _ConversationPageState extends State<ConversationPage> {
   final _repo = ChatRepository.instance;
   late final String? _myUid;
   late final Stream<List<ChatMessage>> _stream;
+  String? _markingMessageId;
   String? _lastMarked;
 
   @override
@@ -35,6 +36,23 @@ class _ConversationPageState extends State<ConversationPage> {
     _stream = _myUid == null
         ? Stream.value(const <ChatMessage>[])
         : _repo.watchMessages(ChatRepository.dmChatId(_myUid, widget.peerUid));
+  }
+
+  Future<void> _markReadSafely(String messageId) async {
+    try {
+      await _repo.markRead(widget.peerUid);
+
+      if (mounted) {
+        _lastMarked = messageId;
+      }
+    } catch (error, stackTrace) {
+      debugPrint('Failed to mark conversation as read: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    } finally {
+      if (mounted) {
+        _markingMessageId = null;
+      }
+    }
   }
 
   @override
@@ -81,11 +99,14 @@ class _ConversationPageState extends State<ConversationPage> {
                         );
                       }
                       final last = messages.last;
-                      if (last.senderUid != myUid && _lastMarked != last.id) {
-                        _lastMarked = last.id;
-                        WidgetsBinding.instance.addPostFrameCallback(
-                          (_) => _repo.markRead(widget.peerUid),
-                        );
+                      if (last.senderUid != _myUid &&
+                          _lastMarked != last.id &&
+                          _markingMessageId != last.id) {
+                        _markingMessageId = last.id;
+
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          _markReadSafely(last.id);
+                        });
                       }
                       return ListView.builder(
                         reverse: true,
@@ -104,6 +125,7 @@ class _ConversationPageState extends State<ConversationPage> {
                                 text: m.text,
                                 isMine: m.isMine(myUid),
                                 time: formatClock(m.sentAt),
+                                pending: m.pending,
                               ),
                             ],
                           );

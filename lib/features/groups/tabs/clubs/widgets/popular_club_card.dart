@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/models/club_model.dart';
+import 'package:kelompok_strava_uas_moprog/features/groups/widgets/club_image.dart';
 
 class PopularClubCard extends StatelessWidget {
   final Club club;
@@ -21,7 +20,6 @@ class PopularClubCard extends StatelessWidget {
     final coverColors = Styles.coverColors(club.id);
     final isJoined = club.isJoined;
     final hasCover = club.coverPath != null && club.coverPath!.isNotEmpty;
-    final hasAvatar = club.avatarPath != null && club.avatarPath!.isNotEmpty;
 
     return Container(
       width: 240,
@@ -34,11 +32,7 @@ class PopularClubCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.file(
-                    File(club.coverPath!),
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                  ),
+                  ClubImage(path: club.coverPath),
                   DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -82,29 +76,19 @@ class PopularClubCard extends StatelessWidget {
                               blur: 14,
                             ),
                           ),
-                          child: hasAvatar
-                              ? Image.file(
-                                  File(club.avatarPath!),
-                                  width: 48,
-                                  height: 48,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) => Text(
-                                    club.initials,
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w800,
-                                      color: Styles.textPrimary,
-                                    ),
-                                  ),
-                                )
-                              : Text(
-                                  club.initials,
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w800,
-                                    color: Styles.textPrimary,
-                                  ),
-                                ),
+                          child: ClubImage(
+                            path: club.avatarPath,
+                            width: 48,
+                            height: 48,
+                            fallback: Text(
+                              club.initials,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: Styles.textPrimary,
+                              ),
+                            ),
+                          ),
                         ),
                         const Spacer(),
                         Container(

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/models/club_creation_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/models/club_model.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/providers/club_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/clubs/subfeatures/club_creation/location_search_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/clubs/subfeatures/club_creation/widgets/step_1_sport_selection.dart';
@@ -11,9 +12,9 @@ import 'package:kelompok_strava_uas_moprog/features/groups/tabs/clubs/subfeature
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/clubs/subfeatures/club_creation/widgets/step_4_club_privacy.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/clubs/subfeatures/club_creation/widgets/step_5_club_location.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/clubs/subfeatures/club_creation/widgets/step_indicator.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:kelompok_strava_uas_moprog/features/groups/widgets/sheet_handle.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/widgets/app_buttons.dart';
+import 'package:kelompok_strava_uas_moprog/features/groups/widgets/club_image.dart';
+import 'package:kelompok_strava_uas_moprog/features/groups/widgets/sheet_handle.dart';
 
 class ClubCreationPage extends ConsumerStatefulWidget {
   const ClubCreationPage({super.key});
@@ -139,11 +140,21 @@ class _ClubCreationPageState extends ConsumerState<ClubCreationPage> {
     try {
       final picked = await _picker.pickImage(
         source: action == 'camera' ? ImageSource.camera : ImageSource.gallery,
-        maxWidth: 1024,
-        imageQuality: 85,
+        maxWidth: 480,
+        imageQuality: 65,
       );
       if (picked == null || !mounted) return;
-      setState(() => _draft = _draft.copyWith(avatarPath: picked.path));
+      final encoded = await encodeClubImage(picked);
+      if (!mounted) return;
+      if (encoded == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Image is too large. Please pick a smaller photo.'),
+          ),
+        );
+        return;
+      }
+      setState(() => _draft = _draft.copyWith(avatarPath: encoded));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

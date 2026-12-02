@@ -3,12 +3,14 @@ class ChatMessage {
   final String senderUid;
   final String text;
   final DateTime sentAt;
+  final bool pending;
 
   const ChatMessage({
     required this.id,
     required this.senderUid,
     required this.text,
     required this.sentAt,
+    this.pending = false,
   });
 
   bool isMine(String myUid) => senderUid == myUid;
