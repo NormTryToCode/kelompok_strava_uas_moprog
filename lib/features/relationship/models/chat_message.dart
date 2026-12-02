@@ -1,3 +1,5 @@
+import 'package:kelompok_strava_uas_moprog/features/relationship/utils/chat_time.dart';
+
 class ChatMessage {
   final String id;
   final String senderUid;
@@ -16,10 +18,11 @@ class ChatMessage {
   bool isMine(String myUid) => senderUid == myUid;
 
   factory ChatMessage.fromJson(Map<String, dynamic> json) => ChatMessage(
-        id: json['id'] as String,
-        senderUid: json['senderUid'] as String,
-        text: json['text'] as String,
-        sentAt: DateTime.parse(json['sentAt'] as String),
+        id: json['id'] as String? ?? '',
+        senderUid: json['senderUid'] as String? ?? '',
+        text: json['text'] as String? ?? '',
+        sentAt: tryParseChatDate(json['sentAt']) ??
+            DateTime.fromMillisecondsSinceEpoch(0),
       );
 
   Map<String, dynamic> toJson() => {

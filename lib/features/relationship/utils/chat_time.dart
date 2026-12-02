@@ -1,7 +1,18 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 const _months = [
   'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
   'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
 ];
+
+DateTime? tryParseChatDate(dynamic raw) {
+  if (raw is DateTime) return raw;
+  if (raw is Timestamp) return raw.toDate();
+  if (raw is String && raw.trim().isNotEmpty) {
+    return DateTime.tryParse(raw.trim());
+  }
+  return null;
+}
 
 String formatClock(DateTime t) {
   String two(int n) => n.toString().padLeft(2, '0');
