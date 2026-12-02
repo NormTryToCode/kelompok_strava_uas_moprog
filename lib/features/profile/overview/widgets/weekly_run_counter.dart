@@ -190,16 +190,20 @@ class WeeklyRunCounter extends StatelessWidget {
                     border: Border.all(color: Styles.border),
                   ),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Log Quick Session',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                          color: Styles.textSecondary,
+                      const Expanded(
+                        child: Text(
+                          'Log Quick Session',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: Styles.textSecondary,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -208,6 +212,10 @@ class WeeklyRunCounter extends StatelessWidget {
                               backgroundColor: Styles.surfaceElevated,
                               foregroundColor: Styles.textPrimary,
                               minimumSize: const Size(34, 34),
+                              fixedSize: const Size(34, 34),
+                              padding: EdgeInsets.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              visualDensity: VisualDensity.compact,
                             ),
                             onPressed: onDecrement,
                             icon: const Icon(Icons.remove, size: 16),
@@ -218,6 +226,10 @@ class WeeklyRunCounter extends StatelessWidget {
                               backgroundColor: Styles.surfaceElevated,
                               foregroundColor: Styles.textPrimary,
                               minimumSize: const Size(34, 34),
+                              fixedSize: const Size(34, 34),
+                              padding: EdgeInsets.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              visualDensity: VisualDensity.compact,
                             ),
                             onPressed: onReset,
                             icon: const Icon(Icons.refresh_rounded, size: 16),
@@ -230,6 +242,10 @@ class WeeklyRunCounter extends StatelessWidget {
                               disabledBackgroundColor: Styles.surfaceElevated,
                               disabledForegroundColor: Styles.textMuted,
                               minimumSize: const Size(34, 34),
+                              fixedSize: const Size(34, 34),
+                              padding: EdgeInsets.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              visualDensity: VisualDensity.compact,
                             ),
                             onPressed: onIncrement,
                             icon: const Icon(Icons.add, size: 16),

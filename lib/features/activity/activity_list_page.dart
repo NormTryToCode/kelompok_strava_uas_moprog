@@ -5,6 +5,8 @@ import 'package:kelompok_strava_uas_moprog/features/activity/activity_provider.d
 import 'package:kelompok_strava_uas_moprog/features/activity/manual_activity_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/activity/models/manual_activity.dart';
 import 'package:kelompok_strava_uas_moprog/features/activity/utils/activity_format.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/activity_review_page.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/providers/recorded_activity_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/settings/settings_provider.dart';
 import 'package:kelompok_strava_uas_moprog/shared/widgets/app_header.dart';
 import 'package:kelompok_strava_uas_moprog/shared/widgets/header_icon_button.dart';
@@ -56,6 +58,9 @@ class _ActivityListPageState extends ConsumerState<ActivityListPage> {
       if (!ref.read(settingsProvider).isLoaded) {
         ref.read(settingsProvider.notifier).load();
       }
+      if (ref.read(recordedActivitiesProvider).isEmpty) {
+        ref.read(recordedActivitiesProvider.notifier).load();
+      }
     });
   }
 
@@ -66,6 +71,18 @@ class _ActivityListPageState extends ConsumerState<ActivityListPage> {
   }
 
   void _openEditActivity(ManualActivity activity) {
+    final recorded = ref.read(recordedActivitiesProvider.notifier).byId(activity.id);
+    if (recorded != null) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ActivityReviewPage(
+            activityId: recorded.id,
+            initialActivity: recorded,
+          ),
+        ),
+      );
+      return;
+    }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ManualActivityPage(existing: activity),

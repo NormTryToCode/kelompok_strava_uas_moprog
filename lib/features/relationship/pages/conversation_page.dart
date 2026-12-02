@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/public_athlete_profile_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/relationship/models/chat_message.dart';
 import 'package:kelompok_strava_uas_moprog/features/relationship/repositories/chat_repository.dart';
 import 'package:kelompok_strava_uas_moprog/features/relationship/widgets/chat_bubble.dart';
@@ -46,6 +47,21 @@ class _ConversationPageState extends State<ConversationPage> {
         title: Text(widget.peerName),
         backgroundColor: Styles.canvas,
         foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            key: const Key('chat_view_profile_button'),
+            tooltip: 'View public profile',
+            icon: const Icon(Icons.person_outline_rounded),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => PublicAthleteProfilePage(
+                  userId: widget.peerUid,
+                  displayName: widget.peerName,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
       body: myUid == null
           ? const Center(

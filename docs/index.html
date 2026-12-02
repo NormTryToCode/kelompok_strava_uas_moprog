@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STRIDE — Shared Activity</title>
+  <meta name="description" content="View shared STRIDE workout telemetry, GPS route, and trained muscles." />
+  <style>
+    :root {
+      --canvas: #07060c;
+      --surface: #110e1b;
+      --surface-elevated: #1a152b;
+      --surface-highlight: #281e46;
+      --field-fill: #0d0a16;
+      --primary: #8b6bff;
+      --primary-light: #b59cff;
+      --primary-dark: #5a3fd6;
+      --secondary: #c9b8ff;
+      --accent: #9f7aea;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --danger: #fb7185;
+      --border: #261f3d;
+      --border-strong: #3e3166;
+      --border-glow: #8b6bff;
+      --divider: #1c172e;
+      --text: #f8f7fc;
+      --text-secondary: #a69eb8;
+      --text-muted: #6b6282;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top center, #281e46 0%, #07060c 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 48px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      font-size: 16px;
+      color: var(--primary-light);
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 12px var(--primary);
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    .template-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .tpl-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      border-radius: 14px;
+      padding: 10px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tpl-btn.active {
+      background: rgba(139, 107, 255, 0.18);
+      border-color: var(--primary);
+      color: var(--primary-light);
+    }
+
+    .card {
+      border-radius: 20px;
+      padding: 22px;
+      border: 1px solid var(--border-strong);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    .card.neon_glow {
+      background: linear-gradient(135deg, #110e1b 0%, #281e46 100%);
+      border-color: var(--border-glow);
+      box-shadow: 0 18px 48px rgba(7, 6, 12, 0.7), 0 0 36px rgba(139, 107, 255, 0.22);
+    }
+
+    .card.sticker_minimal {
+      background: linear-gradient(135deg, #0d0a16 0%, #1a152b 100%);
+      border-color: var(--border-strong);
+    }
+
+    .card.featured_banner {
+      background: linear-gradient(135deg, #5a3fd6 0%, #110e1b 100%);
+      border-color: var(--border-strong);
+    }
+
+    .card.obsidian_card {
+      background: linear-gradient(135deg, #07060c 0%, #1a152b 100%);
+      border-color: var(--border-strong);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .sport-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(139, 107, 255, 0.16);
+      color: var(--secondary);
+      border: 1px solid rgba(139, 107, 255, 0.45);
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .card-date {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .visual-box {
+      width: 100%;
+      min-height: 190px;
+      border-radius: 18px;
+      background: rgba(7, 6, 12, 0.65);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .metric {
+      background: rgba(17, 14, 27, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .muscles-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .muscle-chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(139, 107, 255, 0.16);
+      color: var(--secondary);
+      border: 1px solid rgba(139, 107, 255, 0.45);
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--divider);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #b59cff 0%, #8b6bff 100%);
+      color: #07060c;
+    }
+
+    .btn-secondary {
+      background: var(--surface-elevated);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-full {
+      grid-column: 1 / -1;
+    }
+
+    .fallback-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .fallback-card h1 {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .fallback-card p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .status-toast {
+      font-size: 12px;
+      color: var(--primary-light);
+      text-align: center;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>STRIDE</span>
+      </div>
+      <span class="badge" id="viewer-badge">Activity Viewer</span>
+    </div>
+
+    <div id="fallback-container" class="fallback-card" style="display: none;">
+      <h1>STRIDE Shared Activity Viewer</h1>
+      <p>Open a link generated from the STRIDE app (<code style="color:#b59cff;">#a=...</code>) to view GPS routes, heart rate, and trained muscle telemetry.</p>
+      <button class="btn btn-primary" id="load-demo-btn" type="button">Load Sample Run</button>
+    </div>
+
+    <div id="activity-container" style="display: none; flex-direction: column; gap: 16px;">
+      <div class="template-bar" id="template-bar">
+        <button class="tpl-btn" data-tpl="neon_glow" type="button">Neon Glow</button>
+        <button class="tpl-btn" data-tpl="sticker_minimal" type="button">Sticker</button>
+        <button class="tpl-btn" data-tpl="featured_banner" type="button">Featured</button>
+        <button class="tpl-btn" data-tpl="obsidian_card" type="button">Obsidian</button>
+      </div>
+
+      <div class="card neon_glow" id="share-card">
+        <div class="card-header">
+          <div>
+            <span class="sport-pill" id="sport-pill">Run</span>
+            <h1 class="card-title" id="activity-title">Morning Run</h1>
+            <div class="card-date" id="activity-date"></div>
+          </div>
+        </div>
+
+        <div class="visual-box" id="visual-box"></div>
+
+        <div class="metrics-grid" id="metrics-grid"></div>
+
+        <div class="muscles-row" id="muscles-row" style="display: none;"></div>
+
+        <div class="card-footer">
+          <span style="font-weight:800;letter-spacing:0.12em;color:#b59cff;">STRIDE</span>
+          <span id="footer-tag">Recorded Telemetry</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a class="btn btn-primary" id="open-app-btn" href="stride://activity">Open in App</a>
+        <button class="btn btn-secondary" id="download-png-btn" type="button">Download PNG</button>
+        <button class="btn btn-secondary btn-full" id="copy-url-btn" type="button">Copy Share Link</button>
+      </div>
+      <div class="status-toast" id="status-toast"></div>
+    </div>
+  </div>
+
+  <canvas id="export-canvas" width="1080" height="1350" style="display:none;"></canvas>
+
+  <script>
+    (function () {
+      const SAMPLE_PAYLOAD = {
+        v: 1,
+        id: "demo-run-01",
+        t: "Sunset Interval Tempo",
+        s: "Run",
+        tpl: "neon_glow",
+        dt: new Date().toISOString(),
+        dur: 2145,
+        d: 6.42,
+        e: 68,
+        c: 448,
+        hr: 158,
+        mhr: 179,
+        m: [],
+        r: [
+          [-6.1751, 106.8271], [-6.1734, 106.8292], [-6.1708, 106.8310],
+          [-6.1682, 106.8295], [-6.1670, 106.8261], [-6.1695, 106.8235],
+          [-6.1730, 106.8244], [-6.1751, 106.8271]
+        ],
+        str: false
+      };
+
+      let currentPayload = null;
+      let currentTemplate = "neon_glow";
+      let currentToken = "";
+
+      function decodeBase64Url(token) {
+        if (!token) return null;
+        try {
+          let b64 = token.replace(/-/g, "+").replace(/_/g, "/");
+          while (b64.length % 4 !== 0) b64 += "=";
+          const binary = atob(b64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+          }
+          const jsonText = new TextDecoder().decode(bytes);
+          return JSON.parse(jsonText);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function extractToken() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("a")) return params.get("a");
+        const hash = window.location.hash || "";
+        if (hash.startsWith("#a=")) return hash.slice(3);
+        const hashParams = new URLSearchParams(hash.replace(/^#/, ""));
+        return hashParams.get("a") || "";
+      }
+
+      function formatDuration(seconds) {
+        const total = Math.max(0, Math.round(seconds || 0));
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        if (h > 0) return `${h}h ${String(m).padStart(2, "0")}m`;
+        return `${m}m ${String(s).padStart(2, "0")}s`;
+      }
+
+      function renderRouteSvg(coords) {
+        const w = 360, h = 170, pad = 20;
+        const lats = coords.map(c => c[0]);
+        const lngs = coords.map(c => c[1]);
+        const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+        const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+        const latSpan = Math.max(maxLat - minLat, 0.0001);
+        const lngSpan = Math.max(maxLng - minLng, 0.0001);
+        const scale = Math.min((w - pad * 2) / lngSpan, (h - pad * 2) / latSpan);
+        const offsetX = (w - lngSpan * scale) / 2;
+        const offsetY = (h - latSpan * scale) / 2;
+
+        const pts = coords.map(([lat, lng]) => {
+          const x = offsetX + (lng - minLng) * scale;
+          const y = h - (offsetY + (lat - minLat) * scale);
+          return [Number(x.toFixed(1)), Number(y.toFixed(1))];
+        });
+
+        const polyPoints = pts.map(p => `${p[0]},${p[1]}`).join(" ");
+        const start = pts[0];
+        const end = pts[pts.length - 1];
+
+        return `
+          <svg viewBox="0 0 ${w} ${h}" width="100%" height="170" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#b59cff" />
+                <stop offset="100%" stop-color="#8b6bff" />
+              </linearGradient>
+            </defs>
+            <polyline fill="none" stroke="rgba(139,107,255,0.25)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" points="${polyPoints}" />
+            <polyline fill="none" stroke="url(#routeGrad)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${polyPoints}" />
+            <circle cx="${start[0]}" cy="${start[1]}" r="6" fill="#4ade80" />
+            <circle cx="${end[0]}" cy="${end[1]}" r="6" fill="#fb7185" />
+          </svg>
+        `;
+      }
+
+      function renderMuscleSvg(muscles) {
+        const lower = (muscles || []).map(m => String(m).toLowerCase());
+        const has = (kw) => lower.some(m => m.includes(kw));
+        const fillFor = (kw) => has(kw) ? "#8b6bff" : "#261f3d";
+
+        return `
+          <svg viewBox="0 0 320 175" width="100%" height="170" xmlns="http://www.w3.org/2000/svg">
+            <g transform="translate(30,8)">
+              <text x="50" y="12" fill="#a69eb8" font-size="10" text-anchor="middle" font-weight="700">FRONT</text>
+              <circle cx="50" cy="28" r="10" fill="#261f3d" />
+              <rect x="33" y="42" width="34" height="20" rx="6" fill="${fillFor('chest')}" />
+              <rect x="20" y="42" width="11" height="14" rx="5" fill="${fillFor('shoulder')}" />
+              <rect x="69" y="42" width="11" height="14" rx="5" fill="${fillFor('shoulder')}" />
+              <rect x="19" y="58" width="10" height="24" rx="4" fill="${fillFor('bicep')}" />
+              <rect x="71" y="58" width="10" height="24" rx="4" fill="${fillFor('bicep')}" />
+              <rect x="36" y="64" width="28" height="28" rx="5" fill="${fillFor('core')}" />
+              <rect x="34" y="96" width="14" height="36" rx="5" fill="${fillFor('quad')}" />
+              <rect x="52" y="96" width="14" height="36" rx="5" fill="${fillFor('quad')}" />
+              <rect x="35" y="135" width="12" height="24" rx="4" fill="${fillFor('cal')}" />
+              <rect x="53" y="135" width="12" height="24" rx="4" fill="${fillFor('cal')}" />
+            </g>
+            <g transform="translate(190,8)">
+              <text x="50" y="12" fill="#a69eb8" font-size="10" text-anchor="middle" font-weight="700">BACK</text>
+              <circle cx="50" cy="28" r="10" fill="#261f3d" />
+              <rect x="33" y="42" width="34" height="28" rx="6" fill="${fillFor('back')}" />
+              <rect x="19" y="58" width="10" height="24" rx="4" fill="${fillFor('tricep')}" />
+              <rect x="71" y="58" width="10" height="24" rx="4" fill="${fillFor('tricep')}" />
+              <rect x="34" y="74" width="32" height="18" rx="6" fill="${fillFor('glute')}" />
+              <rect x="34" y="96" width="14" height="36" rx="5" fill="${fillFor('hamstring')}" />
+              <rect x="52" y="96" width="14" height="36" rx="5" fill="${fillFor('hamstring')}" />
+              <rect x="35" y="135" width="12" height="24" rx="4" fill="${fillFor('cal')}" />
+              <rect x="53" y="135" width="12" height="24" rx="4" fill="${fillFor('cal')}" />
+            </g>
+          </svg>
+        `;
+      }
+
+      function setTemplate(tpl) {
+        currentTemplate = tpl || "neon_glow";
+        const card = document.getElementById("share-card");
+        card.className = `card ${currentTemplate}`;
+        document.querySelectorAll(".tpl-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.tpl === currentTemplate);
+        });
+      }
+
+      function renderPayload(payload, token) {
+        currentPayload = payload;
+        currentToken = token || "";
+
+        document.getElementById("fallback-container").style.display = "none";
+        document.getElementById("activity-container").style.display = "flex";
+        document.getElementById("viewer-badge").textContent = payload.s || "Activity";
+        document.getElementById("sport-pill").textContent = payload.s || "Activity";
+        document.getElementById("activity-title").textContent = payload.t || "Stride Activity";
+
+        const dateObj = payload.dt ? new Date(payload.dt) : new Date();
+        document.getElementById("activity-date").textContent = isNaN(dateObj.getTime())
+          ? ""
+          : dateObj.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+
+        setTemplate(payload.tpl || "neon_glow");
+
+        const visualBox = document.getElementById("visual-box");
+        if (payload.str || (payload.m && payload.m.length > 0 && (!payload.r || payload.r.length < 2))) {
+          visualBox.innerHTML = renderMuscleSvg(payload.m || []);
+        } else if (payload.r && payload.r.length >= 2) {
+          visualBox.innerHTML = renderRouteSvg(payload.r);
+        } else {
+          visualBox.innerHTML = `<div style="color:#a69eb8;font-size:13px;">No GPS route recorded • ${payload.s || "Workout"}</div>`;
+        }
+
+        const metrics = [];
+        if (payload.d > 0) {
+          metrics.push({ label: "Distance", value: `${Number(payload.d).toFixed(2)} km` });
+        }
+        metrics.push({ label: "Moving Time", value: formatDuration(payload.dur) });
+        if (payload.hr > 0) {
+          metrics.push({ label: "Avg HR", value: `${payload.hr} bpm` });
+        } else if (payload.e > 0) {
+          metrics.push({ label: "Elevation", value: `${Math.round(payload.e)} m` });
+        } else {
+          metrics.push({ label: "Calories", value: `${payload.c || 0} kcal` });
+        }
+
+        document.getElementById("metrics-grid").innerHTML = metrics.map(m => `
+          <div class="metric">
+            <div class="metric-label">${m.label}</div>
+            <div class="metric-value">${m.value}</div>
+          </div>
+        `).join("");
+
+        const musclesRow = document.getElementById("muscles-row");
+        if (payload.m && payload.m.length > 0) {
+          musclesRow.style.display = "flex";
+          musclesRow.innerHTML = payload.m.map(m => `<span class="muscle-chip">${m}</span>`).join("");
+        } else {
+          musclesRow.style.display = "none";
+        }
+
+        const safeId = encodeURIComponent(payload.id || "shared");
+        const deepLink = token ? `stride://activity/${safeId}?a=${encodeURIComponent(token)}` : `stride://activity/${safeId}`;
+        document.getElementById("open-app-btn").setAttribute("href", deepLink);
+      }
+
+      function exportPng() {
+        if (!currentPayload) return;
+        const canvas = document.getElementById("export-canvas");
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width, h = canvas.height;
+
+        const bgMap = {
+          neon_glow: ["#110e1b", "#281e46"],
+          sticker_minimal: ["#0d0a16", "#1a152b"],
+          featured_banner: ["#5a3fd6", "#110e1b"],
+          obsidian_card: ["#07060c", "#1a152b"]
+        };
+        const [c1, c2] = bgMap[currentTemplate] || bgMap.neon_glow;
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, c1);
+        grad.addColorStop(1, c2);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = "#8b6bff";
+        ctx.lineWidth = 6;
+        ctx.strokeRect(48, 48, w - 96, h - 96);
+
+        ctx.fillStyle = "#b59cff";
+        ctx.font = "900 34px sans-serif";
+        ctx.fillText("STRIDE", 96, 130);
+
+        ctx.fillStyle = "#a69eb8";
+        ctx.font = "700 28px sans-serif";
+        ctx.fillText((currentPayload.s || "Activity").toUpperCase(), 96, 185);
+
+        ctx.fillStyle = "#f8f7fc";
+        ctx.font = "800 58px sans-serif";
+        ctx.fillText(currentPayload.t || "Stride Activity", 96, 265);
+
+        if (currentPayload.r && currentPayload.r.length >= 2) {
+          const coords = currentPayload.r;
+          const lats = coords.map(c => c[0]), lngs = coords.map(c => c[1]);
+          const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+          const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+          const latSpan = Math.max(maxLat - minLat, 0.0001);
+          const lngSpan = Math.max(maxLng - minLng, 0.0001);
+          const boxW = w - 240, boxH = 420;
+          const scale = Math.min(boxW / lngSpan, boxH / latSpan);
+          const ox = 120 + (boxW - lngSpan * scale) / 2;
+          const oy = 340 + (boxH - latSpan * scale) / 2;
+
+          ctx.beginPath();
+          coords.forEach(([lat, lng], idx) => {
+            const x = ox + (lng - minLng) * scale;
+            const y = 340 + boxH - (oy - 340 + (lat - minLat) * scale);
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.strokeStyle = "#b59cff";
+          ctx.lineWidth = 10;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.stroke();
+        }
+
+        const stats = [
+          ["DISTANCE", currentPayload.d > 0 ? `${Number(currentPayload.d).toFixed(2)} km` : `${currentPayload.c || 0} kcal`],
+          ["MOVING TIME", formatDuration(currentPayload.dur)],
+          ["AVG HR", currentPayload.hr > 0 ? `${currentPayload.hr} bpm` : `${Math.round(currentPayload.e || 0)} m`]
+        ];
+        stats.forEach(([label, val], idx) => {
+          const x = 96 + idx * 305;
+          ctx.fillStyle = "#a69eb8";
+          ctx.font = "700 24px sans-serif";
+          ctx.fillText(label, x, 920);
+          ctx.fillStyle = "#f8f7fc";
+          ctx.font = "800 46px sans-serif";
+          ctx.fillText(val, x, 985);
+        });
+
+        ctx.fillStyle = "#a69eb8";
+        ctx.font = "600 24px sans-serif";
+        ctx.fillText("Shared via STRIDE • normtrytocode.github.io", 96, h - 105);
+
+        const link = document.createElement("a");
+        link.download = `stride-${currentPayload.id || "activity"}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        document.getElementById("status-toast").textContent = "PNG downloaded.";
+      }
+
+      document.querySelectorAll(".tpl-btn").forEach(btn => {
+        btn.addEventListener("click", () => setTemplate(btn.dataset.tpl));
+      });
+
+      document.getElementById("download-png-btn").addEventListener("click", exportPng);
+
+      document.getElementById("copy-url-btn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          document.getElementById("status-toast").textContent = "Share link copied to clipboard.";
+        } catch (_) {
+          document.getElementById("status-toast").textContent = "Copy the URL from your browser address bar.";
+        }
+      });
+
+      document.getElementById("load-demo-btn").addEventListener("click", () => {
+        renderPayload(SAMPLE_PAYLOAD, "");
+      });
+
+      const token = extractToken();
+      const decoded = decodeBase64Url(token);
+      if (decoded && (decoded.id || decoded.t || decoded.s)) {
+        renderPayload(decoded, token);
+      } else {
+        document.getElementById("fallback-container").style.display = "flex";
+      }
+    })();
+  </script>
+</body>
+</html>

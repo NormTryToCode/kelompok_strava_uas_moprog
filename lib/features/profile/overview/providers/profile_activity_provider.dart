@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/features/activity/activity_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/auth/auth_providers.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/providers/recorded_activity_provider.dart';
 
 import '../../statistics/providers/sport_statistics_provider.dart';
 
@@ -73,12 +74,44 @@ class ProfileNavigationNotifier extends Notifier<ProfileNavigationState> {
   }
 }
 
+int _safeQuickRuns(Ref ref) {
+  try {
+    return ref.watch(sportStatisticsProvider).runSessions;
+  } catch (_) {
+    return 0;
+  }
+}
+
+int _safeTotalQuickSessions(Ref ref) {
+  try {
+    return ref.watch(sportStatisticsProvider).totalQuickSessions;
+  } catch (_) {
+    return 0;
+  }
+}
+
 final runSessionsProvider = Provider<int>((ref) {
-  return ref.watch(sportStatisticsProvider).runSessions;
+  final quickRuns = _safeQuickRuns(ref);
+  final recorded = ref.watch(recordedActivitiesProvider);
+  final now = DateTime.now();
+  final todayStart = DateTime(now.year, now.month, now.day);
+  final weekStart = todayStart.subtract(Duration(days: now.weekday - 1));
+  final weekEnd = weekStart.add(const Duration(days: 7));
+  final recordedThisWeek = recorded
+      .where(
+        (a) => !a.startedAt.isBefore(weekStart) && a.startedAt.isBefore(weekEnd),
+      )
+      .length;
+  return quickRuns + recordedThisWeek;
 });
 
 final totalActivitiesCountProvider = Provider<int>((ref) {
-  final int manualCount = ref.watch(activityProvider).count;
-  final int quickCount = ref.watch(sportStatisticsProvider).totalQuickSessions;
-  return manualCount + quickCount;
+  final manualItems = ref.watch(activityProvider).items;
+  final recordedItems = ref.watch(recordedActivitiesProvider);
+  final uniqueIds = <String>{
+    for (final m in manualItems) m.id,
+    for (final r in recordedItems) r.id,
+  };
+  final int quickCount = _safeTotalQuickSessions(ref);
+  return uniqueIds.length + quickCount;
 });

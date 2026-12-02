@@ -3,6 +3,7 @@ import 'package:kelompok_strava_uas_moprog/features/activity/activity_provider.d
 import 'package:kelompok_strava_uas_moprog/features/badges/data/badge_firestore_seeder.dart';
 import 'package:kelompok_strava_uas_moprog/features/notifications/notification_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/posts/feed_posts_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/providers/recorded_activity_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/search/joined_clubs_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/search/search_history_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/settings/settings_provider.dart';

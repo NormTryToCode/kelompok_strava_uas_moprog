@@ -7,6 +7,10 @@ import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/posts/create_feed_post_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/posts/feed_posts_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/posts/models/feed_post.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/activity_review_page.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/providers/recorded_activity_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/public_athlete_profile_page.dart';
+import 'package:kelompok_strava_uas_moprog/shared/providers/follow_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/posts/widgets/feed_post_image.dart';
 
 const List<String> _feedFilterTags = [
@@ -110,6 +114,45 @@ class _HomePostsSectionState extends ConsumerState<HomePostsSection> {
           .read(feedPostsProvider.notifier)
           .remove(post.id, requesterId: currentUid);
     }
+  }
+
+  Future<void> _openRecordedActivity(
+    BuildContext context,
+    FeedPost post,
+    String currentUid,
+  ) async {
+    final activityId = post.id.substring(4);
+    final activity = await ref
+        .read(recordedActivitiesProvider.notifier)
+        .fetchById(activityId);
+    if (!context.mounted) return;
+    if (activity == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Activity details unavailable.')),
+      );
+      return;
+    }
+    final isFollowing =
+        activity.userId.isNotEmpty &&
+        ref.read(followProvider).contains(activity.userId);
+    if (!activity.isVisibleTo(
+      viewerUid: currentUid,
+      isFollowingOwner: isFollowing,
+    )) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('This activity is private.')),
+      );
+      return;
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ActivityReviewPage(
+          activityId: activity.id,
+          initialActivity: activity,
+          readOnly: activity.userId.isNotEmpty && activity.userId != currentUid,
+        ),
+      ),
+    );
   }
 
   @override
@@ -282,6 +325,21 @@ class _HomePostsSectionState extends ConsumerState<HomePostsSection> {
                 onComment: () => _openComments(context, post),
                 onEdit: () => _openEditPost(context, post),
                 onDelete: () => _confirmDelete(context, post, currentUid),
+                onOpenAuthor:
+                    post.authorId.isNotEmpty && post.authorId != currentUid
+                    ? () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => PublicAthleteProfilePage(
+                            userId: post.authorId,
+                            displayName: post.authorName,
+                            photoUrl: post.authorPhotoUrl,
+                          ),
+                        ),
+                      )
+                    : null,
+                onViewActivity: post.id.startsWith('rec_')
+                    ? () => _openRecordedActivity(context, post, currentUid)
+                    : null,
               ),
         ],
       ),
@@ -453,6 +511,8 @@ class _FeedPostCard extends StatelessWidget {
   final VoidCallback onComment;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final VoidCallback? onOpenAuthor;
+  final VoidCallback? onViewActivity;
 
   const _FeedPostCard({
     required this.post,
@@ -462,6 +522,8 @@ class _FeedPostCard extends StatelessWidget {
     required this.onComment,
     required this.onEdit,
     required this.onDelete,
+    this.onOpenAuthor,
+    this.onViewActivity,
   });
 
   Widget _buildAuthorAvatar() {
@@ -509,28 +571,40 @@ class _FeedPostCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              _buildAuthorAvatar(),
-              const SizedBox(width: 10),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      post.authorName,
-                      style: const TextStyle(
-                        color: Styles.textPrimary,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 14,
+                child: InkWell(
+                  onTap: onOpenAuthor,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Row(
+                    children: [
+                      _buildAuthorAvatar(),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              post.authorName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Styles.textPrimary,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14,
+                              ),
+                            ),
+                            Text(
+                              post.createdAt.timeAgo(),
+                              style: const TextStyle(
+                                color: Styles.textMuted,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    Text(
-                      post.createdAt.timeAgo(),
-                      style: const TextStyle(
-                        color: Styles.textMuted,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               Container(
@@ -662,6 +736,36 @@ class _FeedPostCard extends StatelessWidget {
                   ),
                 ),
               ),
+              if (onViewActivity != null) ...[
+                const Spacer(),
+                InkWell(
+                  key: Key('view_post_activity_${post.id}'),
+                  onTap: onViewActivity,
+                  borderRadius: BorderRadius.circular(8),
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.route_outlined,
+                          size: 16,
+                          color: Styles.primaryLight,
+                        ),
+                        SizedBox(width: 4),
+                        Text(
+                          'View Activity',
+                          style: TextStyle(
+                            color: Styles.primaryLight,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ],

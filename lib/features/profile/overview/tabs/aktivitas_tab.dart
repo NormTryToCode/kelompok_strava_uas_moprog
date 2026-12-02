@@ -6,9 +6,12 @@ import 'package:kelompok_strava_uas_moprog/features/activity/activity_provider.d
 import 'package:kelompok_strava_uas_moprog/features/activity/manual_activity_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/activity/models/manual_activity.dart';
 import 'package:kelompok_strava_uas_moprog/features/activity/utils/activity_format.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/activity_review_page.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/models/recorded_activity_model.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/providers/recorded_activity_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/settings/settings_provider.dart';
 
-class AktivitasTab extends ConsumerWidget {
+class AktivitasTab extends ConsumerStatefulWidget {
   final int activityCount;
   final VoidCallback onAddFirstActivity;
 
@@ -17,6 +20,22 @@ class AktivitasTab extends ConsumerWidget {
     required this.activityCount,
     required this.onAddFirstActivity,
   });
+
+  @override
+  ConsumerState<AktivitasTab> createState() => _AktivitasTabState();
+}
+
+class _AktivitasTabState extends ConsumerState<AktivitasTab> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      if (!mounted) return;
+      if (ref.read(recordedActivitiesProvider).isEmpty) {
+        ref.read(recordedActivitiesProvider.notifier).load();
+      }
+    });
+  }
 
   IconData _iconForType(ActivityType type) {
     switch (type) {
@@ -35,11 +54,36 @@ class AktivitasTab extends ConsumerWidget {
     }
   }
 
+  ManualActivity _toTimelineItem(RecordedActivityModel r) {
+    final type = ActivityType.values.firstWhere(
+      (t) => t.label.toLowerCase() == r.sportName.toLowerCase(),
+      orElse: () => ActivityType.workout,
+    );
+    return ManualActivity(
+      id: r.id,
+      title: r.effectiveTitle,
+      type: type,
+      date: r.startedAt,
+      duration: r.movingTime,
+      distanceKm: r.distanceKm,
+      notes: r.description,
+    );
+  }
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final List<ManualActivity> loggedActivities = ref
-        .watch(activityProvider)
-        .items;
+  Widget build(BuildContext context) {
+    final List<ManualActivity> manualItems = ref.watch(activityProvider).items;
+    final List<RecordedActivityModel> recordedItems =
+        ref.watch(recordedActivitiesProvider);
+    final recordedById = {for (final r in recordedItems) r.id: r};
+    final existingIds = {for (final m in manualItems) m.id};
+    final List<ManualActivity> loggedActivities = [
+      ...manualItems,
+      for (final r in recordedItems)
+        if (!existingIds.contains(r.id)) _toTimelineItem(r),
+    ]..sort((a, b) => b.date.compareTo(a.date));
+
+    final int activityCount = widget.activityCount;
     final int totalKm = activityCount * 3;
     final int totalMins = activityCount * 20;
     final int estCalories = activityCount * 215;
@@ -141,7 +185,7 @@ class AktivitasTab extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(Radii.chip),
                         ),
                       ),
-                      onPressed: onAddFirstActivity,
+                      onPressed: widget.onAddFirstActivity,
                       icon: const Icon(Icons.bolt_rounded, size: 17),
                       label: const Text(
                         '+ Quick',
@@ -220,6 +264,7 @@ class AktivitasTab extends ConsumerWidget {
           else ...[
             ...loggedActivities.take(5).map((activity) {
               final pace = activity.pacePerKm;
+              final recorded = recordedById[activity.id];
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Material(
@@ -228,6 +273,17 @@ class AktivitasTab extends ConsumerWidget {
                   child: InkWell(
                     borderRadius: BorderRadius.circular(Radii.card),
                     onTap: () {
+                      if (recorded != null) {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => ActivityReviewPage(
+                              activityId: recorded.id,
+                              initialActivity: recorded,
+                            ),
+                          ),
+                        );
+                        return;
+                      }
                       Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) =>
@@ -263,15 +319,47 @@ class AktivitasTab extends ConsumerWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      activity.title,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 15.5,
-                                        fontWeight: FontWeight.w800,
-                                        color: Styles.textPrimary,
-                                      ),
+                                    Row(
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            activity.title,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: 15.5,
+                                              fontWeight: FontWeight.w800,
+                                              color: Styles.textPrimary,
+                                            ),
+                                          ),
+                                        ),
+                                        if (recorded != null) ...[
+                                          const SizedBox(width: 6),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 7,
+                                              vertical: 2,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: Styles.primary.withValues(
+                                                alpha: 0.18,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(
+                                                Radii.chip,
+                                              ),
+                                            ),
+                                            child: const Text(
+                                              'Recorded',
+                                              style: TextStyle(
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w700,
+                                                color: Styles.primaryLight,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ],
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
