@@ -3,18 +3,22 @@ import 'package:flutter/services.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/activity_share_template.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/recorded_activity_model.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/services/activity_share_link_service.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/services/activity_share_service.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/shared_activity_preview_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/activity_share_template_card.dart';
 
 /// Share template selector with real PNG export, image clipboard copy, gallery save, and social sharing.
 class ActivitySharePage extends StatefulWidget {
   final RecordedActivityModel activity;
   final ActivityShareService? shareService;
+  final ActivityShareLinkService? shareLinkService;
 
   const ActivitySharePage({
     super.key,
     required this.activity,
     this.shareService,
+    this.shareLinkService,
   });
 
   @override
@@ -25,6 +29,8 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
   final PageController _pageController = PageController(viewportFraction: 0.88);
   late final ActivityShareService _shareService =
       widget.shareService ?? ActivityShareService();
+  late final ActivityShareLinkService _shareLinkService =
+      widget.shareLinkService ?? const ActivityShareLinkService();
   late final List<GlobalKey> _templateKeys = List.generate(
     ActivityShareTemplateType.values.length,
     (_) => GlobalKey(),
@@ -64,13 +70,35 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
   }
 
   Future<void> _copyLink() async {
-    await Clipboard.setData(
-      ClipboardData(
-        text: 'https://stride.app/activities/${widget.activity.id}',
-      ),
+    final result = await _shareLinkService.createShareableLink(
+      widget.activity,
+      templateType: _currentTemplateType,
+    );
+    await Clipboard.setData(ClipboardData(text: result.shareUrl));
+    if (!mounted) return;
+    _showMessage(
+      result.syncedToCloud
+          ? 'Activity link copied & synced.'
+          : 'Activity link copied.',
+    );
+  }
+
+  Future<void> _openShareLinkPreview() async {
+    final result = await _shareLinkService.createShareableLink(
+      widget.activity,
+      templateType: _currentTemplateType,
     );
     if (!mounted) return;
-    _showMessage('Activity link copied.');
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => SharedActivityPreviewPage(
+          activity: widget.activity,
+          initialTemplateType: _currentTemplateType,
+          initialShareUrl: result.shareUrl,
+          shareOptions: _options,
+        ),
+      ),
+    );
   }
 
   Future<void> _saveTemplateToGallery() async {
@@ -485,6 +513,14 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
           'Share Activity',
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
+        actions: [
+          IconButton(
+            key: const Key('preview_share_link_button'),
+            icon: const Icon(Icons.open_in_new),
+            tooltip: 'Preview web share link',
+            onPressed: _openShareLinkPreview,
+          ),
+        ],
       ),
       body: Column(
         children: [
