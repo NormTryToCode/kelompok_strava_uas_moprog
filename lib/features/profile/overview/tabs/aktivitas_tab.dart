@@ -487,7 +487,13 @@ class _AktivitasTabState extends ConsumerState<AktivitasTab> {
                       ),
                       child: Row(
                         children: [
-                          _SessionStat(label: 'Distance', value: '$totalKm km'),
+                          _SessionStat(
+                            label: 'Distance',
+                            value: formatDistanceWithUnit(
+                              totalKm.toDouble(),
+                              unit,
+                            ),
+                          ),
                           _SessionStat(
                             label: 'Duration',
                             value: '${totalMins}m',
