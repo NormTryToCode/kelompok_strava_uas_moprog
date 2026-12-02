@@ -8,6 +8,8 @@ import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/map/widgets/user_location_marker.dart';
 import 'package:kelompok_strava_uas_moprog/features/profile/edit_profile/providers/athlete_profile_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/gps_tracking_filter.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/models/heart_rate_telemetry.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/models/muscle_group_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/record_sport_catalog.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/recorded_activity_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/models/route_camera_helper.dart';
@@ -15,7 +17,9 @@ import 'package:kelompok_strava_uas_moprog/features/record/providers/record_spor
 import 'package:kelompok_strava_uas_moprog/features/record/save_activity_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/activity_analysis_charts.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/map_overlay_sheets.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/widgets/muscle_selector_sheet.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/sport_filter_sheet.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/widgets/strength_tracking_canvas.dart';
 import 'package:latlong2/latlong.dart';
 
 enum _TrackingPhase { idle, recording, paused }
@@ -25,6 +29,7 @@ class RecordTrackPage extends ConsumerStatefulWidget {
   static const String routeName = '/record/track';
 
   final String? initialSportName;
+  final List<String>? initialTargetMuscles;
   final bool autoStart;
   final bool enableLiveLocation;
   final WidgetBuilder? mapOverride;
@@ -32,6 +37,7 @@ class RecordTrackPage extends ConsumerStatefulWidget {
   const RecordTrackPage({
     super.key,
     this.initialSportName,
+    this.initialTargetMuscles,
     this.autoStart = false,
     this.enableLiveLocation = true,
     this.mapOverride,
@@ -68,6 +74,12 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
   DateTime? _lastRecordedAt;
   final List<TrackPoint> _routePoints = [];
 
+  int _currentHeartRateBpm = HeartRateEngine.defaultRestingBpm;
+  StrengthEffortLevel _strengthEffort = StrengthEffortLevel.activeSet;
+  final List<HeartRateSample> _heartRateSamples = [];
+  final Set<MuscleGroup> _selectedMuscles = {};
+  final List<StrengthSetLog> _strengthSets = [];
+
   bool _isTelemetryFullScreen = false;
   double _sheetFraction = _collapsedFraction;
 
@@ -87,6 +99,12 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
         });
       }
     }
+    if (widget.initialTargetMuscles != null &&
+        widget.initialTargetMuscles!.isNotEmpty) {
+      _selectedMuscles.addAll(
+        MuscleGroup.fromLabels(widget.initialTargetMuscles!),
+      );
+    }
     if (widget.autoStart) {
       _startRecording();
     }
@@ -99,14 +117,37 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
     super.dispose();
   }
 
+  RecordSportItem get _activeSport =>
+      _pendingInitialSport ?? ref.read(selectedRecordSportProvider);
+
   void _startTimer() {
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
+      final sport = _activeSport;
       setState(() {
         _elapsedSeconds++;
         if (_phase == _TrackingPhase.recording) {
           _movingSeconds++;
+        }
+        if (sport.isStrengthMode) {
+          _currentHeartRateBpm = HeartRateEngine.nextSimulatedBpm(
+            currentBpm: _currentHeartRateBpm,
+            effort: _phase == _TrackingPhase.recording
+                ? _strengthEffort
+                : StrengthEffortLevel.resting,
+            elapsedSeconds: _elapsedSeconds,
+            activeMuscleCount: _selectedMuscles.length,
+          );
+          if (_phase == _TrackingPhase.recording) {
+            _heartRateSamples.add(
+              HeartRateSample(
+                timestamp: DateTime.now(),
+                bpm: _currentHeartRateBpm,
+                elapsedSeconds: _movingSeconds,
+              ),
+            );
+          }
         }
       });
     });
@@ -115,7 +156,19 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
   void _startRecording() {
     _startedAt ??= DateTime.now();
     _phase = _TrackingPhase.recording;
-    _seedInitialAnchorPoint();
+    if (_activeSport.isStrengthMode) {
+      if (_heartRateSamples.isEmpty) {
+        _heartRateSamples.add(
+          HeartRateSample(
+            timestamp: DateTime.now(),
+            bpm: _currentHeartRateBpm,
+            elapsedSeconds: 0,
+          ),
+        );
+      }
+    } else {
+      _seedInitialAnchorPoint();
+    }
     _startTimer();
   }
 
@@ -161,16 +214,36 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
 
   Future<void> _finishAndOpenSave(RecordSportItem selectedSport) async {
     _timer?.cancel();
+    final isStrength = selectedSport.isStrengthMode;
     final draft = RecordedActivityDraft(
       sportName: selectedSport.name,
       startedAt: _startedAt ?? DateTime.now(),
       movingTime: Duration(seconds: _movingSeconds),
       elapsedTime: Duration(seconds: _elapsedSeconds),
-      distanceKm: _distanceKm,
-      elevationGainM: _elevationGainM,
-      routePoints: List<TrackPoint>.from(_routePoints),
-      anchorLat: _userPosition?.latitude,
-      anchorLng: _userPosition?.longitude,
+      distanceKm: isStrength ? 0 : _distanceKm,
+      elevationGainM: isStrength ? 0 : _elevationGainM,
+      routePoints: isStrength ? const [] : List<TrackPoint>.from(_routePoints),
+      anchorLat: isStrength ? null : _userPosition?.latitude,
+      anchorLng: isStrength ? null : _userPosition?.longitude,
+      heartRateSamples: isStrength
+          ? List<HeartRateSample>.from(_heartRateSamples)
+          : const [],
+      avgHeartRateBpm: isStrength
+          ? (_heartRateSamples.isNotEmpty
+                ? HeartRateEngine.averageBpm(_heartRateSamples)
+                : _currentHeartRateBpm)
+          : 0,
+      maxHeartRateBpm: isStrength
+          ? (_heartRateSamples.isNotEmpty
+                ? HeartRateEngine.maxBpm(_heartRateSamples)
+                : _currentHeartRateBpm)
+          : 0,
+      trainedMuscles: isStrength
+          ? _selectedMuscles.map((m) => m.label).toList()
+          : const [],
+      strengthSets: isStrength
+          ? List<StrengthSetLog>.from(_strengthSets)
+          : const [],
     );
 
     final result = await Navigator.of(context).push<SaveActivityBackResult>(
@@ -207,6 +280,55 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
     _lastRecordedPoint = null;
     _lastRecordedAt = null;
     _routePoints.clear();
+    _currentHeartRateBpm = HeartRateEngine.defaultRestingBpm;
+    _strengthEffort = StrengthEffortLevel.activeSet;
+    _heartRateSamples.clear();
+    _strengthSets.clear();
+  }
+
+  Future<void> _openMuscleSelector() async {
+    final result = await showMuscleSelectorSheet(
+      context: context,
+      initialMuscles: _selectedMuscles,
+      initialSets: _strengthSets,
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      _selectedMuscles
+        ..clear()
+        ..addAll(result.muscles);
+      _strengthSets
+        ..clear()
+        ..addAll(result.sets);
+    });
+  }
+
+  void _toggleMuscle(MuscleGroup muscle) {
+    setState(() {
+      if (_selectedMuscles.contains(muscle)) {
+        _selectedMuscles.remove(muscle);
+      } else {
+        _selectedMuscles.add(muscle);
+      }
+    });
+  }
+
+  void _adjustManualBpm(int delta) {
+    setState(() {
+      _currentHeartRateBpm = (_currentHeartRateBpm + delta).clamp(
+        50,
+        HeartRateEngine.defaultMaxBpm,
+      );
+      if (_phase == _TrackingPhase.recording) {
+        _heartRateSamples.add(
+          HeartRateSample(
+            timestamp: DateTime.now(),
+            bpm: _currentHeartRateBpm,
+            elapsedSeconds: _movingSeconds,
+          ),
+        );
+      }
+    });
   }
 
   Future<bool> _ensurePermission() async {
@@ -498,11 +620,34 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
             totalHeight * 0.62,
           );
           final showExtraItems = menuHeight > 165.0;
+          final isStrength = selectedSport.isStrengthMode;
 
           return Stack(
             children: [
               Positioned.fill(
-                child: widget.mapOverride?.call(context) ?? _buildMap(),
+                child: isStrength
+                    ? StrengthTrackingCanvas(
+                        sport: selectedSport,
+                        currentBpm: _currentHeartRateBpm,
+                        avgBpm: _heartRateSamples.isNotEmpty
+                            ? HeartRateEngine.averageBpm(_heartRateSamples)
+                            : _currentHeartRateBpm,
+                        maxBpm: _heartRateSamples.isNotEmpty
+                            ? HeartRateEngine.maxBpm(_heartRateSamples)
+                            : _currentHeartRateBpm,
+                        samples: _heartRateSamples,
+                        effortLevel: _strengthEffort,
+                        isRecording: _phase == _TrackingPhase.recording,
+                        selectedMuscles: _selectedMuscles,
+                        loggedSets: _strengthSets,
+                        bottomReservedHeight: totalBottomHeight,
+                        onEffortChanged: (level) =>
+                            setState(() => _strengthEffort = level),
+                        onManualBpmAdjusted: _adjustManualBpm,
+                        onToggleMuscle: _toggleMuscle,
+                        onOpenMuscleSelector: _openMuscleSelector,
+                      )
+                    : (widget.mapOverride?.call(context) ?? _buildMap()),
               ),
               Positioned(
                 top: 0,
@@ -524,43 +669,44 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
+                    if (!isStrength)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            _buildCircleControl(
+                              icon: Icons.info_outline,
+                              tooltip: 'Map data sources',
+                              onPressed: () => showMapDataSourcesSheet(context),
+                            ),
+                            Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _buildCircleControl(
+                                  icon: Icons.layers_outlined,
+                                  tooltip: 'Map layers',
+                                  onPressed: () => showMapLayersSheet(context),
+                                ),
+                                const SizedBox(height: 10),
+                                _buildCircleControl(
+                                  icon: Icons.explore,
+                                  tooltip: 'Center map',
+                                  iconColor: _follow
+                                      ? Styles.primaryLight
+                                      : Styles.textPrimary,
+                                  onPressed: _recenter,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          _buildCircleControl(
-                            icon: Icons.info_outline,
-                            tooltip: 'Map data sources',
-                            onPressed: () => showMapDataSourcesSheet(context),
-                          ),
-                          Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              _buildCircleControl(
-                                icon: Icons.layers_outlined,
-                                tooltip: 'Map layers',
-                                onPressed: () => showMapLayersSheet(context),
-                              ),
-                              const SizedBox(height: 10),
-                              _buildCircleControl(
-                                icon: Icons.explore,
-                                tooltip: 'Center map',
-                                iconColor: _follow
-                                    ? Styles.primaryLight
-                                    : Styles.textPrimary,
-                                onPressed: _recenter,
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    _buildCompactTelemetryBar(),
+                    _buildCompactTelemetryBar(selectedSport),
                     _buildResizableMenu(
                       totalHeight: totalHeight,
                       menuHeight: menuHeight,
@@ -652,7 +798,19 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
     );
   }
 
-  Widget _buildCompactTelemetryBar() {
+  Widget _buildCompactTelemetryBar(RecordSportItem selectedSport) {
+    final isStrength = selectedSport.isStrengthMode;
+    final statusColor = isStrength
+        ? (_phase == _TrackingPhase.recording
+              ? Styles.success
+              : Styles.primaryLight)
+        : (_userPosition == null ? Styles.warning : Styles.success);
+    final statusLabel = isStrength
+        ? (_phase == _TrackingPhase.recording
+              ? 'HR Sensor Active'
+              : 'HR Ready')
+        : _gpsStatusLabel;
+
     return Container(
       height: _telemetryBarHeight,
       decoration: const BoxDecoration(
@@ -682,14 +840,12 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                           height: 8,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: _userPosition == null
-                                ? Styles.warning
-                                : Styles.success,
+                            color: statusColor,
                           ),
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          _gpsStatusLabel,
+                          statusLabel,
                           style: const TextStyle(
                             color: Styles.textSecondary,
                             fontSize: 12,
@@ -715,14 +871,18 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                     ),
                     Expanded(
                       child: _TelemetryMetricCell(
-                        label: 'Distance',
-                        value: _formattedDistance,
+                        label: isStrength ? 'Heart Rate' : 'Distance',
+                        value: isStrength
+                            ? '$_currentHeartRateBpm bpm'
+                            : _formattedDistance,
                       ),
                     ),
                     Expanded(
                       child: _TelemetryMetricCell(
-                        label: 'Speed (km/h)',
-                        value: _formattedSpeed,
+                        label: isStrength ? 'Muscles' : 'Speed (km/h)',
+                        value: isStrength
+                            ? '${_selectedMuscles.length} active'
+                            : _formattedSpeed,
                       ),
                     ),
                   ],
@@ -1026,25 +1186,33 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
         Expanded(
           child: InkWell(
             borderRadius: BorderRadius.circular(Radii.chip),
-            onTap: () => _showMessage('Add Route coming soon.'),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+            onTap: selectedSport.isStrengthMode
+                ? _openMuscleSelector
+                : () => _showMessage('Add Route coming soon.'),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    Icons.alt_route_rounded,
-                    color: Styles.textSecondary,
+                    selectedSport.isStrengthMode
+                        ? Icons.accessibility_new_rounded
+                        : Icons.alt_route_rounded,
+                    color: selectedSport.isStrengthMode
+                        ? Styles.primaryLight
+                        : Styles.textSecondary,
                     size: 24,
                   ),
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   Text(
-                    'Add Route',
+                    selectedSport.isStrengthMode ? 'Muscles' : 'Add Route',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Styles.textSecondary,
+                      color: selectedSport.isStrengthMode
+                          ? Styles.textPrimary
+                          : Styles.textSecondary,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
@@ -1062,6 +1230,12 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
     BuildContext context,
     RecordSportItem selectedSport,
   ) {
+    final isStrength = selectedSport.isStrengthMode;
+    final zone = HeartRateEngine.zoneForBpm(_currentHeartRateBpm);
+    final statusBadge = isStrength
+        ? '${_phase == _TrackingPhase.recording ? 'HR Sensor Active' : 'HR Ready'} · ${zone.shortLabel}'
+        : _gpsStatusLabel;
+
     return Scaffold(
       backgroundColor: Styles.canvas,
       body: SafeArea(
@@ -1088,7 +1262,7 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                       border: Border.all(color: Styles.border),
                     ),
                     child: Text(
-                      _gpsStatusLabel,
+                      statusBadge,
                       style: const TextStyle(
                         color: Styles.textSecondary,
                         fontSize: 12.5,
@@ -1141,9 +1315,9 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Text(
-                            'DISTANCE (KM)',
-                            style: TextStyle(
+                          Text(
+                            isStrength ? 'HEART RATE (BPM)' : 'DISTANCE (KM)',
+                            style: const TextStyle(
                               color: Styles.textSecondary,
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
@@ -1152,7 +1326,9 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            _distanceKm.toStringAsFixed(2),
+                            isStrength
+                                ? '$_currentHeartRateBpm'
+                                : _distanceKm.toStringAsFixed(2),
                             style: const TextStyle(
                               color: Styles.textPrimary,
                               fontSize: 40,
@@ -1169,9 +1345,9 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Text(
-                            'SPEED (KM/H)',
-                            style: TextStyle(
+                          Text(
+                            isStrength ? 'ACTIVE MUSCLES' : 'SPEED (KM/H)',
+                            style: const TextStyle(
                               color: Styles.textSecondary,
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
@@ -1180,7 +1356,9 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            _formattedSpeed,
+                            isStrength
+                                ? '${_selectedMuscles.length}'
+                                : _formattedSpeed,
                             style: const TextStyle(
                               color: Styles.textPrimary,
                               fontSize: 40,
