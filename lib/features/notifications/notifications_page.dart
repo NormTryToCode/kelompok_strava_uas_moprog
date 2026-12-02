@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/extensions/date_time_extensions.dart';
@@ -8,50 +10,92 @@ import 'package:kelompok_strava_uas_moprog/features/notifications/notification_p
 import 'package:kelompok_strava_uas_moprog/features/notifications/widgets/notification_tile.dart';
 import 'package:kelompok_strava_uas_moprog/shared/widgets/app_header.dart';
 
-class NotificationsPage extends ConsumerWidget {
+class NotificationsPage extends ConsumerStatefulWidget {
   const NotificationsPage({super.key});
 
-  Future<void> _acceptInvite(
-    BuildContext context,
-    WidgetRef ref,
-    ClubInvite invite,
-  ) async {
+  @override
+  ConsumerState<NotificationsPage> createState() => _NotificationsPageState();
+}
+
+class _NotificationsPageState extends ConsumerState<NotificationsPage> {
+  ScaffoldMessengerState? _messenger;
+  Timer? _snackBarTimer;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _messenger = ScaffoldMessenger.maybeOf(context);
+  }
+
+  @override
+  void dispose() {
+    _snackBarTimer?.cancel();
+    _messenger?.hideCurrentSnackBar();
+    super.dispose();
+  }
+
+  Future<void> _acceptInvite(ClubInvite invite) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(myPendingInvitesProvider.notifier).accept(invite);
-      final clubLabel = invite.clubName.isNotEmpty
-          ? invite.clubName
-          : 'the club';
+      final clubLabel =
+          invite.clubName.isNotEmpty ? invite.clubName : 'the club';
       ref
           .read(notificationsProvider.notifier)
           .notifyClubJoined(clubName: clubLabel);
-      messenger.showSnackBar(SnackBar(content: Text('Joined $clubLabel')));
+      if (!mounted) return;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            duration: const Duration(seconds: 2),
+            behavior: SnackBarBehavior.floating,
+            content: Text('Joined $clubLabel'),
+          ),
+        );
     } catch (_) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Failed to accept club invite.')),
-      );
+      if (!mounted) return;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            duration: Duration(seconds: 2),
+            behavior: SnackBarBehavior.floating,
+            content: Text('Failed to accept club invite.'),
+          ),
+        );
     }
   }
 
-  Future<void> _declineInvite(
-    BuildContext context,
-    WidgetRef ref,
-    ClubInvite invite,
-  ) async {
+  Future<void> _declineInvite(ClubInvite invite) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(myPendingInvitesProvider.notifier).decline(invite);
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Club invitation declined')),
-      );
+      if (!mounted) return;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            duration: Duration(seconds: 2),
+            behavior: SnackBarBehavior.floating,
+            content: Text('Club invitation declined'),
+          ),
+        );
     } catch (_) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Failed to decline club invite.')),
-      );
+      if (!mounted) return;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            duration: Duration(seconds: 2),
+            behavior: SnackBarBehavior.floating,
+            content: Text('Failed to decline club invite.'),
+          ),
+        );
     }
   }
 
-  Future<void> _confirmClearAll(BuildContext context, WidgetRef ref) async {
+  Future<void> _confirmClearAll() async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -94,12 +138,11 @@ class NotificationsPage extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final list = ref.watch(notificationsProvider);
     final pendingInvites = ref.watch(pendingClubInvitesProvider);
     final unreadNotifications = list.where((item) => !item.isRead).length;
     final notifier = ref.read(notificationsProvider.notifier);
-    final messenger = ScaffoldMessenger.of(context);
 
     return Scaffold(
       backgroundColor: Styles.canvas,
@@ -119,7 +162,7 @@ class NotificationsPage extends ConsumerWidget {
                 Icons.delete_sweep_outlined,
                 color: Styles.textSecondary,
               ),
-              onPressed: () => _confirmClearAll(context, ref),
+              onPressed: _confirmClearAll,
             ),
         ],
       ),
@@ -135,10 +178,8 @@ class NotificationsPage extends ConsumerWidget {
                   Center(
                     child: Text(
                       'No notifications yet',
-                      style: TextStyle(
-                        color: Styles.textSecondary,
-                        fontSize: 18,
-                      ),
+                      style:
+                          TextStyle(color: Styles.textSecondary, fontSize: 18),
                     ),
                   ),
                 ],
@@ -162,8 +203,8 @@ class NotificationsPage extends ConsumerWidget {
                     for (final invite in pendingInvites)
                       _ClubInviteCard(
                         invite: invite,
-                        onAccept: () => _acceptInvite(context, ref, invite),
-                        onDecline: () => _declineInvite(context, ref, invite),
+                        onAccept: () => _acceptInvite(invite),
+                        onDecline: () => _declineInvite(invite),
                       ),
                   ],
                   for (var i = 0; i < list.length; i++)
@@ -183,18 +224,28 @@ class NotificationsPage extends ConsumerWidget {
                         final removed = list[i];
                         final index = i;
                         notifier.remove(removed.id);
-                        messenger
-                          ..hideCurrentSnackBar()
-                          ..showSnackBar(
-                            SnackBar(
-                              content: const Text('Notification removed'),
-                              action: SnackBarAction(
-                                label: 'Undo',
-                                onPressed: () =>
-                                    notifier.restore(removed, index),
-                              ),
+                        _snackBarTimer?.cancel();
+                        final messenger = ScaffoldMessenger.of(context);
+                        messenger.hideCurrentSnackBar();
+                        final controller = messenger.showSnackBar(
+                          SnackBar(
+                            duration: const Duration(seconds: 3),
+                            behavior: SnackBarBehavior.floating,
+                            showCloseIcon: true,
+                            content: const Text('Notification removed'),
+                            action: SnackBarAction(
+                              label: 'Undo',
+                              onPressed: () {
+                                _snackBarTimer?.cancel();
+                                notifier.restore(removed, index);
+                              },
                             ),
-                          );
+                          ),
+                        );
+                        _snackBarTimer = Timer(
+                          const Duration(seconds: 3),
+                          () => controller.close(),
+                        );
                       },
                       child: NotificationTile(
                         item: list[i],
@@ -221,9 +272,8 @@ class _ClubInviteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final clubName = invite.clubName.isNotEmpty
-        ? invite.clubName
-        : 'a Stride club';
+    final clubName =
+        invite.clubName.isNotEmpty ? invite.clubName : 'a Stride club';
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       padding: const EdgeInsets.all(14),
