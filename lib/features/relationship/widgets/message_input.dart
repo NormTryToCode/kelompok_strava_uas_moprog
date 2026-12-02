@@ -1,25 +1,48 @@
 import 'package:flutter/material.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
+import 'dart:async';
 
 class MessageInput extends StatefulWidget {
-  final ValueChanged<String> onSend;
-
+  final Future<void> Function(String) onSend;
   const MessageInput({super.key, required this.onSend});
-
+  
   @override
   State<MessageInput> createState() => _MessageInputState();
 }
 
 class _MessageInputState extends State<MessageInput> {
   final _controller = TextEditingController();
+  bool _sending = false;
 
-  void _submit() {
+  Future<void> _submit() async {
     final text = _controller.text.trim();
-    if (text.isEmpty) return;
-    widget.onSend(text);
-    _controller.clear();
-  }
 
+    if (text.isEmpty || _sending) return;
+
+    setState(() => _sending = true);
+
+    try {
+      await widget.onSend(text).timeout(const Duration(seconds: 6));
+      if (!mounted) return;
+      _controller.clear();
+    } on TimeoutException {
+      if (!mounted) return;
+      _controller.clear();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Tidak ada koneksi. Pesan akan terkirim saat online.'),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      debugPrint('Message send failed: $error');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Pesan gagal dikirim. Coba lagi.')),
+      );
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
   @override
   void dispose() {
     _controller.dispose();
@@ -54,11 +77,23 @@ class _MessageInputState extends State<MessageInput> {
                     borderSide: BorderSide.none,
                   ),
                 ),
+                
               ),
             ),
             IconButton(
-              icon: const Icon(Icons.send, color: Styles.accent),
-              onPressed: _submit,
+              icon: _sending
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Icon(
+                      Icons.send,
+                      color: Styles.accent,
+                    ),
+              onPressed: _sending ? null : _submit,
             ),
           ],
         ),
