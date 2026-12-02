@@ -67,6 +67,7 @@ class _EventsTabState extends ConsumerState<EventsTab> {
             allEvents.where((e) => !e.startsAt.isBefore(now)).toList()
               ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
         final joinedUpcoming = upcoming.where((e) => e.isAttending).toList();
+        final registeredRaces = races.where((r) => r.isRegistered).toList();
 
         return LayoutBuilder(
           builder: (context, constraints) {
@@ -243,6 +244,47 @@ class _EventsTabState extends ConsumerState<EventsTab> {
                     ),
                   ],
                 ] else ...[
+                  if (registeredRaces.isNotEmpty) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Row(
+                        children: [
+                          const Expanded(
+                            child: Text(
+                              'My Registered Races',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: Styles.textPrimary,
+                              ),
+                            ),
+                          ),
+                          CountPill(count: registeredRaces.length),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: 92,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        itemCount: registeredRaces.length,
+                        separatorBuilder: (_, _) => const SizedBox(width: 10),
+                        itemBuilder: (_, index) {
+                          final race = registeredRaces[index];
+                          return _RegisteredRaceStripCard(
+                            race: race,
+                            width: registeredRaces.length == 1
+                                ? width - 32
+                                : (width * 0.74).clamp(240.0, 310.0),
+                            onTap: () => RaceDetailPage.open(context, race),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                  ],
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Row(
@@ -941,6 +983,131 @@ class _EmptyLocalEventsCard extends StatelessWidget {
             style: TextStyle(fontSize: 13, color: Styles.textSecondary),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _RegisteredRaceStripCard extends StatelessWidget {
+  final Race race;
+  final double width;
+  final VoidCallback onTap;
+
+  const _RegisteredRaceStripCard({
+    required this.race,
+    required this.width,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final bibNumber = 'STR-${(race.id.hashCode.abs() % 9000) + 1000}';
+
+    return SizedBox(
+      width: width,
+      child: Container(
+        decoration: Styles.cardDecoration(
+          radius: 16,
+          highlighted: true,
+          borderColor: Styles.borderGlow.withValues(alpha: 0.55),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: [
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      gradient: Styles.primaryGradient,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      race.sport.icon,
+                      size: 22,
+                      color: Styles.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Styles.primary.withValues(alpha: 0.24),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                bibNumber,
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w800,
+                                  color: Styles.primaryLight,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                formatDate(race.startDate).split(',').first,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: Styles.secondary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          race.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w800,
+                            color: Styles.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${race.city} \u00b7 ${race.distanceRangeLabel}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: Styles.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(
+                    Icons.confirmation_number_outlined,
+                    size: 18,
+                    color: Styles.primaryLight,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
