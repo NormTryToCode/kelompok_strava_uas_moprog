@@ -14,6 +14,8 @@ class RecordSportItem {
     required this.category,
     required this.icon,
   });
+
+  bool get isStrengthMode => category == 'Strength';
 }
 
 /// Groups related sports under a section heading inside the sport filter sheet.
@@ -423,4 +425,8 @@ class RecordSportCatalog {
     }
     return categories.first.sports.first;
   }
+
+  /// Returns whether [sportName] uses Strength & Heart Rate tracking mode.
+  static bool isStrengthSportName(String sportName) =>
+      byName(sportName).isStrengthMode;
 }
