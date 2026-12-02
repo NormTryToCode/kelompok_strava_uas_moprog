@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/extensions/date_time_extensions.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/models/club_invite_model.dart';
+import 'package:kelompok_strava_uas_moprog/features/groups/providers/club_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/providers/invite_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/notifications/notification_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/notifications/widgets/notification_tile.dart';
@@ -22,6 +24,12 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   Timer? _snackBarTimer;
 
   @override
+  void initState() {
+    super.initState();
+    Future.microtask(_refreshAll);
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _messenger = ScaffoldMessenger.maybeOf(context);
@@ -34,9 +42,23 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     super.dispose();
   }
 
+  Future<void> _refreshAll() async {
+    if (!mounted) return;
+    await ref.read(notificationsProvider.notifier).load();
+    try {
+      if (FirebaseAuth.instance.currentUser != null) {
+        ref.invalidate(myPendingInvitesProvider);
+        await ref.read(myPendingInvitesProvider.future);
+      }
+    } catch (_) {}
+  }
+
   Future<void> _acceptInvite(ClubInvite invite) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
+      try {
+        await ref.read(clubsProvider.future);
+      } catch (_) {}
       await ref.read(myPendingInvitesProvider.notifier).accept(invite);
       final clubLabel =
           invite.clubName.isNotEmpty ? invite.clubName : 'the club';
@@ -53,15 +75,16 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
             content: Text('Joined $clubLabel'),
           ),
         );
-    } catch (_) {
+    } catch (e) {
+      debugPrint('Accept club invite error: $e');
       if (!mounted) return;
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
-            duration: Duration(seconds: 2),
+          SnackBar(
+            duration: const Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
-            content: Text('Failed to accept club invite.'),
+            content: Text('Failed to accept: $e'),
           ),
         );
     }
@@ -169,7 +192,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
       body: RefreshIndicator(
         color: Styles.primary,
         backgroundColor: Styles.surface,
-        onRefresh: () => notifier.load(),
+        onRefresh: _refreshAll,
         child: list.isEmpty && pendingInvites.isEmpty
             ? ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
