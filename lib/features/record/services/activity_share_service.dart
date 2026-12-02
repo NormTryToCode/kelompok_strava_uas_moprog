@@ -7,11 +7,50 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+/// Metadata for an installed Android app capable of receiving shared template PNGs.
+class ActivityShareTarget {
+  final String label;
+  final String packageName;
+  final String activityName;
+  final Uint8List iconBytes;
+
+  const ActivityShareTarget({
+    required this.label,
+    required this.packageName,
+    required this.activityName,
+    required this.iconBytes,
+  });
+}
+
 /// Captures, copies, saves, and shares rendered [ActivityShareTemplateCard] PNGs.
 class ActivityShareService {
   static const MethodChannel _channel = MethodChannel(
     'kelompok_strava_uas_moprog/activity_share',
   );
+
+  Future<List<ActivityShareTarget>> getInstalledImageTargets() async {
+    try {
+      final raw = await _channel.invokeListMethod<dynamic>(
+        'getImageShareTargets',
+      );
+      if (raw == null) return const [];
+
+      return [
+        for (final item in raw)
+          if (item is Map)
+            ActivityShareTarget(
+              label: item['label'] as String? ?? '',
+              packageName: item['packageName'] as String? ?? '',
+              activityName: item['activityName'] as String? ?? '',
+              iconBytes: item['icon'] as Uint8List? ?? Uint8List(0),
+            ),
+      ];
+    } on PlatformException {
+      return const [];
+    } on MissingPluginException {
+      return const [];
+    }
+  }
 
   Future<Uint8List?> captureTemplatePng(
     GlobalKey repaintKey, {
@@ -118,6 +157,7 @@ class ActivityShareService {
     required String caption,
     required String subject,
     String? androidPackageName,
+    String? androidActivityName,
   }) async {
     final filePath = await writeTemplateToCache(
       pngBytes: pngBytes,
@@ -133,6 +173,7 @@ class ActivityShareService {
             'imagePath': filePath,
             'text': caption,
             'packageName': androidPackageName,
+            'activityName': androidActivityName,
           },
         );
         if (directOk == true) return true;
