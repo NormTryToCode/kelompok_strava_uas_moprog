@@ -123,6 +123,22 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
   }
 
   Future<void> _shareToChannel(_ShareChannel channel) async {
+    await _shareImageWithTarget(
+      androidPackageName: channel.androidPackageName,
+    );
+  }
+
+  Future<void> _shareToInstalledTarget(ActivityShareTarget target) async {
+    await _shareImageWithTarget(
+      androidPackageName: target.packageName,
+      androidActivityName: target.activityName,
+    );
+  }
+
+  Future<void> _shareImageWithTarget({
+    String? androidPackageName,
+    String? androidActivityName,
+  }) async {
     final pngBytes = await _captureCurrentTemplatePng();
     if (!mounted) return;
     if (pngBytes == null) {
@@ -137,7 +153,8 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
       variantSlug: _currentTemplateType.slug,
       caption: caption,
       subject: widget.activity.effectiveTitle,
-      androidPackageName: channel.androidPackageName,
+      androidPackageName: androidPackageName,
+      androidActivityName: androidActivityName,
     );
     if (!mounted) return;
     if (!ok) {
@@ -165,11 +182,17 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
   }
 
   void _showShareViaSheet() {
+    final installedFuture = _shareService.getInstalledImageTargets();
     const channels = <_ShareChannel>[
       _ShareChannel('Link', Icons.link_rounded),
       _ShareChannel(
-        'Instagram\nMessages',
-        Icons.send_rounded,
+        'WhatsApp',
+        Icons.chat_rounded,
+        androidPackageName: 'com.whatsapp',
+      ),
+      _ShareChannel(
+        'Instagram\nStories',
+        Icons.auto_awesome_rounded,
         androidPackageName: 'com.instagram.android',
       ),
       _ShareChannel(
@@ -178,24 +201,34 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
         androidPackageName: 'com.instagram.android',
       ),
       _ShareChannel(
-        'Instagram\nStories',
-        Icons.auto_awesome_rounded,
+        'Instagram\nMessages',
+        Icons.send_rounded,
         androidPackageName: 'com.instagram.android',
       ),
       _ShareChannel(
-        'Instagram\nReels',
-        Icons.movie_creation_outlined,
-        androidPackageName: 'com.instagram.android',
+        'Telegram',
+        Icons.near_me_rounded,
+        androidPackageName: 'org.telegram.messenger',
       ),
       _ShareChannel(
-        'Instagram\nEdits',
-        Icons.tune_rounded,
-        androidPackageName: 'com.instagram.android',
+        'LINE',
+        Icons.chat_bubble_rounded,
+        androidPackageName: 'jp.naver.line.android',
       ),
       _ShareChannel(
-        'X\nChat',
-        Icons.chat_bubble_outline_rounded,
-        androidPackageName: 'com.twitter.android',
+        'Discord',
+        Icons.headset_mic_rounded,
+        androidPackageName: 'com.discord',
+      ),
+      _ShareChannel(
+        'Facebook',
+        Icons.public_rounded,
+        androidPackageName: 'com.facebook.katana',
+      ),
+      _ShareChannel(
+        'TikTok',
+        Icons.music_note_rounded,
+        androidPackageName: 'com.zhiliaoapp.musically',
       ),
       _ShareChannel(
         'X\nPost',
@@ -203,15 +236,16 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
         androidPackageName: 'com.twitter.android',
       ),
       _ShareChannel(
+        'X\nChat',
+        Icons.chat_bubble_outline_rounded,
+        androidPackageName: 'com.twitter.android',
+      ),
+      _ShareChannel(
         'Gmail',
         Icons.mail_outline_rounded,
         androidPackageName: 'com.google.android.gm',
       ),
-      _ShareChannel(
-        'Gmail\nChat',
-        Icons.forum_outlined,
-        androidPackageName: 'com.google.android.gm',
-      ),
+      _ShareChannel('More Apps', Icons.ios_share_rounded),
     ];
 
     showModalBottomSheet<void>(
@@ -220,9 +254,9 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
       backgroundColor: Colors.transparent,
       builder: (_) {
         return DraggableScrollableSheet(
-          initialChildSize: 0.75,
+          initialChildSize: 0.78,
           minChildSize: 0.45,
-          maxChildSize: 0.90,
+          maxChildSize: 0.92,
           expand: false,
           builder: (sheetContext, scrollController) {
             return Material(
@@ -251,7 +285,7 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
                       ),
                     ),
                     const Padding(
-                      padding: EdgeInsets.fromLTRB(20, 14, 20, 12),
+                      padding: EdgeInsets.fromLTRB(20, 14, 20, 10),
                       child: Text(
                         'Share via',
                         style: TextStyle(
@@ -260,6 +294,103 @@ class _ActivitySharePageState extends State<ActivitySharePage> {
                           fontWeight: FontWeight.w800,
                         ),
                       ),
+                    ),
+                    FutureBuilder<List<ActivityShareTarget>>(
+                      future: installedFuture,
+                      builder: (context, snapshot) {
+                        final targets = snapshot.data ?? const [];
+                        if (targets.isEmpty) return const SizedBox.shrink();
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Padding(
+                              padding: EdgeInsets.fromLTRB(20, 2, 20, 8),
+                              child: Text(
+                                'INSTALLED APPS',
+                                style: TextStyle(
+                                  color: Styles.textMuted,
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.8,
+                                ),
+                              ),
+                            ),
+                            SizedBox(
+                              height: 86,
+                              child: ListView.separated(
+                                scrollDirection: Axis.horizontal,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 20,
+                                ),
+                                itemCount: targets.length,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(width: 10),
+                                itemBuilder: (context, index) {
+                                  final target = targets[index];
+                                  return InkWell(
+                                    key: Key('installed_app_${target.packageName}'),
+                                    borderRadius: BorderRadius.circular(
+                                      Radii.field,
+                                    ),
+                                    onTap: () {
+                                      Navigator.of(sheetContext).pop();
+                                      _shareToInstalledTarget(target);
+                                    },
+                                    child: Container(
+                                      width: 74,
+                                      padding: const EdgeInsets.all(8),
+                                      decoration: Styles.cardDecoration(
+                                        radius: Radii.field,
+                                      ),
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          if (target.iconBytes.isNotEmpty)
+                                            ClipOval(
+                                              child: Image.memory(
+                                                target.iconBytes,
+                                                width: 32,
+                                                height: 32,
+                                                fit: BoxFit.cover,
+                                              ),
+                                            )
+                                          else
+                                            const CircleAvatar(
+                                              radius: 16,
+                                              backgroundColor:
+                                                  Styles.surfaceHighlight,
+                                              child: Icon(
+                                                Icons.apps_rounded,
+                                                color: Styles.primaryLight,
+                                                size: 18,
+                                              ),
+                                            ),
+                                          const SizedBox(height: 6),
+                                          Flexible(
+                                            child: Text(
+                                              target.label,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              textAlign: TextAlign.center,
+                                              style: const TextStyle(
+                                                color: Styles.textPrimary,
+                                                fontSize: 10.5,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                        );
+                      },
                     ),
                     Expanded(
                       child: GridView.builder(
