@@ -6,7 +6,7 @@ import 'package:kelompok_strava_uas_moprog/features/record/record_track.dart';
 void main() {
   group('Strength live tracking widget tests', () {
     testWidgets(
-      'Weight Training hides GPS/Distance UI and renders Strength Heart Rate & Muscles mode',
+      'Weight Training starts unmeasured (-- BPM), never auto-simulates on timer, and hides GPS UI',
       (tester) async {
         await tester.pumpWidget(
           const ProviderScope(
@@ -21,12 +21,21 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
 
         expect(find.byKey(const Key('strength_tracking_canvas')), findsOneWidget);
+        expect(find.byKey(const Key('strength_current_bpm_text')), findsOneWidget);
+        expect(find.text('--'), findsOneWidget);
+        expect(find.text('No HR Measured'), findsWidgets);
         expect(find.text('Heart Rate'), findsOneWidget);
         expect(find.text('Muscles'), findsWidgets);
         expect(find.text('Distance'), findsNothing);
         expect(find.text('Speed (km/h)'), findsNothing);
         expect(find.text('Acquiring GPS'), findsNothing);
         expect(find.text('Add Route'), findsNothing);
+
+        // Start recording and advance 5 seconds — BPM must remain '--' (no fake auto-simulation)
+        await tester.tap(find.byIcon(Icons.play_arrow_rounded));
+        await tester.pump(const Duration(seconds: 5));
+        expect(find.text('--'), findsOneWidget);
+        expect(find.text('No HR Measured'), findsWidgets);
       },
     );
 
@@ -76,7 +85,7 @@ void main() {
     );
 
     testWidgets(
-      'Manual BPM +5, effort buttons, and full-screen Strength telemetry work',
+      'Measure Pulse sheet opens, manual +5 updates BPM with Manual Entry source, and full-screen telemetry works',
       (tester) async {
         await tester.pumpWidget(
           const ProviderScope(
@@ -90,13 +99,19 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 300));
 
-        expect(find.text('68'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('measure_pulse_button')));
+        await tester.pumpAndSettle();
+        expect(find.text('Measure Real Pulse'), findsOneWidget);
 
-        await tester.tap(find.byKey(const Key('hr_effort_highIntensity')));
+        // Close sheet and test manual +5 adjustment
+        Navigator.of(tester.element(find.text('Measure Real Pulse'))).pop();
+        await tester.pumpAndSettle();
+
         await tester.tap(find.byKey(const Key('hr_bpm_plus')));
         await tester.pump(const Duration(milliseconds: 250));
 
-        expect(find.text('73'), findsOneWidget);
+        expect(find.text('75'), findsOneWidget);
+        expect(find.text('Manual Entry'), findsWidgets);
 
         await tester.tap(find.byIcon(Icons.open_in_full_rounded));
         await tester.pump();

@@ -47,37 +47,20 @@ void main() {
   });
 
   group('HeartRateEngine & Strength telemetry builder', () {
-    test('zoneForBpm classifies Zones 1-5 and nextSimulatedBpm tracks effort', () {
+    test('zoneForBpm classifies Zones 1-5 and HeartRateSource labels are honest', () {
       expect(HeartRateEngine.zoneForBpm(95), HeartRateZone.warmup);
       expect(HeartRateEngine.zoneForBpm(120), HeartRateZone.fatBurn);
       expect(HeartRateEngine.zoneForBpm(140), HeartRateZone.aerobic);
       expect(HeartRateEngine.zoneForBpm(160), HeartRateZone.anaerobic);
       expect(HeartRateEngine.zoneForBpm(178), HeartRateZone.peak);
 
-      var bpm = HeartRateEngine.defaultRestingBpm;
-      for (var t = 1; t <= 12; t++) {
-        bpm = HeartRateEngine.nextSimulatedBpm(
-          currentBpm: bpm,
-          effort: StrengthEffortLevel.highIntensity,
-          elapsedSeconds: t,
-          activeMuscleCount: 3,
-        );
-      }
-      expect(bpm, greaterThan(105));
-
-      var recovered = bpm;
-      for (var t = 13; t <= 24; t++) {
-        recovered = HeartRateEngine.nextSimulatedBpm(
-          currentBpm: recovered,
-          effort: StrengthEffortLevel.resting,
-          elapsedSeconds: t,
-          activeMuscleCount: 3,
-        );
-      }
-      expect(recovered, lessThan(bpm));
+      expect(HeartRateSource.unmeasured.label, 'No HR Measured');
+      expect(HeartRateSource.cameraPpg.label, 'Camera PPG');
+      expect(HeartRateSource.tapPulse.label, 'Tap Pulse');
+      expect(HeartRateSource.manual.label, 'Manual Entry');
     });
 
-    test('zoneBreakdown sums to 100% and estimateStrengthCalories returns > 0', () {
+    test('zoneBreakdown sums to 100% and calorie estimates return > 0', () {
       final now = DateTime(2026, 6, 17, 7);
       final samples = [
         HeartRateSample(timestamp: now, bpm: 100, elapsedSeconds: 0),
@@ -95,16 +78,55 @@ void main() {
         duration: const Duration(minutes: 30),
       );
       expect(kcal, greaterThan(120));
+
+      final fallbackKcal = HeartRateEngine.estimateStrengthCaloriesFallback(
+        duration: const Duration(minutes: 30),
+      );
+      expect(fallbackKcal, greaterThan(100));
     });
 
-    test('ActivityTelemetryBuilder keeps 0 distance/GPS for Strength and preserves HR + muscles', () {
+    test('ActivityTelemetryBuilder keeps 0 HR when unmeasured and preserves measured HR + muscles', () {
       final start = DateTime(2026, 6, 17, 7);
+
+      final unmeasured = ActivityTelemetryBuilder.buildFinalized(
+        id: 'str-0',
+        sportName: 'Weight Training',
+        title: 'Unmeasured Session',
+        description: '',
+        privateNote: '',
+        startedAt: start,
+        endedAt: start.add(const Duration(minutes: 20)),
+        movingTime: const Duration(minutes: 20),
+        elapsedTime: const Duration(minutes: 20),
+        rawDistanceKm: 0,
+        rawElevationGainM: 0,
+        rawRoutePoints: const [],
+        mediaPaths: const [],
+        activityTags: const [],
+        perceivedExertion: null,
+        gear: null,
+        visibility: ActivityVisibility.everyone,
+        hideStartTime: false,
+        hidePace: false,
+        hideCalories: false,
+        muteFromFeeds: false,
+      );
+      expect(unmeasured.avgHeartRateBpm, 0);
+      expect(unmeasured.maxHeartRateBpm, 0);
+      expect(unmeasured.calories, greaterThan(0));
+
       final samples = [
-        HeartRateSample(timestamp: start, bpm: 118, elapsedSeconds: 0),
+        HeartRateSample(
+          timestamp: start,
+          bpm: 118,
+          elapsedSeconds: 0,
+          source: HeartRateSource.cameraPpg.name,
+        ),
         HeartRateSample(
           timestamp: start.add(const Duration(minutes: 10)),
           bpm: 146,
           elapsedSeconds: 600,
+          source: HeartRateSource.cameraPpg.name,
         ),
       ];
       final sets = [
@@ -128,7 +150,7 @@ void main() {
         endedAt: start.add(const Duration(minutes: 25)),
         movingTime: const Duration(minutes: 25),
         elapsedTime: const Duration(minutes: 25),
-        rawDistanceKm: 1.5, // should be ignored for Strength
+        rawDistanceKm: 1.5, // ignored for Strength
         rawElevationGainM: 40,
         rawRoutePoints: const [],
         mediaPaths: const [],
@@ -169,7 +191,12 @@ void main() {
         elapsedTime: const Duration(minutes: 20),
         distanceKm: 0,
         heartRateSamples: [
-          HeartRateSample(timestamp: start, bpm: 150, elapsedSeconds: 30),
+          HeartRateSample(
+            timestamp: start,
+            bpm: 150,
+            elapsedSeconds: 30,
+            source: HeartRateSource.tapPulse.name,
+          ),
         ],
         avgHeartRateBpm: 150,
         maxHeartRateBpm: 168,
@@ -190,7 +217,7 @@ void main() {
       expect(decoded.avgHeartRateBpm, 150);
       expect(decoded.maxHeartRateBpm, 168);
       expect(decoded.trainedMuscles, ['Quads', 'Abs']);
-      expect(decoded.heartRateSamples.length, 1);
+      expect(decoded.heartRateSamples.single.source, HeartRateSource.tapPulse.name);
       expect(decoded.strengthSets.single.exerciseName, 'Kettlebell Swing');
 
       final legacy = RecordedActivityModel.fromJson({
