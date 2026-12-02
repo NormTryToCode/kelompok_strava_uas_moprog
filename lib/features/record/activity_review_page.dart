@@ -11,6 +11,7 @@ import 'package:kelompok_strava_uas_moprog/features/record/models/route_camera_h
 import 'package:kelompok_strava_uas_moprog/features/record/providers/recorded_activity_provider.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/save_activity_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/widgets/activity_analysis_charts.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/widgets/streak_detail_sheet.dart';
 import 'package:latlong2/latlong.dart';
 
 enum _ReviewMenuAction {
@@ -562,51 +563,64 @@ class _ActivityReviewPageState extends ConsumerState<ActivityReviewPage> {
                         ),
                       ),
                     ],
-                    if (activity.streakWeeks > 0) ...[
-                      const SizedBox(height: 12),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
-                        ),
-                        decoration: Styles.cardDecoration(
-                          radius: Radii.field,
-                          highlighted: true,
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.local_fire_department_rounded,
-                              color: Styles.warning,
-                              size: 20,
+                    Builder(
+                      builder: (context) {
+                        final streakSummary = ref.watch(recordStreakProvider);
+                        final effectiveWeeks = activity.streakWeeks > 0
+                            ? activity.streakWeeks
+                            : streakSummary.weeklyStreak;
+                        if (effectiveWeeks <= 0) {
+                          return const SizedBox.shrink();
+                        }
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
                             ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                'You reached a ${activity.streakWeeks} week streak',
-                                style: const TextStyle(
-                                  color: Styles.textPrimary,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
+                            decoration: Styles.cardDecoration(
+                              radius: Radii.field,
+                              highlighted: true,
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.local_fire_department_rounded,
+                                  color: Styles.warning,
+                                  size: 20,
                                 ),
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: () => _showMessage(
-                                '${activity.streakWeeks}-week streak active!',
-                              ),
-                              child: const Text(
-                                'View',
-                                style: TextStyle(
-                                  color: Styles.primaryLight,
-                                  fontWeight: FontWeight.w700,
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'You reached a $effectiveWeeks week streak',
+                                    style: const TextStyle(
+                                      color: Styles.textPrimary,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
                                 ),
-                              ),
+                                TextButton(
+                                  onPressed: () => showActivityStreakSheet(
+                                    context: context,
+                                    summary: streakSummary,
+                                    activityStreakWeeks: effectiveWeeks,
+                                  ),
+                                  child: const Text(
+                                    'View',
+                                    style: TextStyle(
+                                      color: Styles.primaryLight,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                      ),
-                    ],
+                          ),
+                        );
+                      },
+                    ),
                     const SizedBox(height: 16),
                     Row(
                       children: [
