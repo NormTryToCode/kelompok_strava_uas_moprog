@@ -9,6 +9,7 @@ import 'package:kelompok_strava_uas_moprog/features/record/activity_review_page.
 import 'package:kelompok_strava_uas_moprog/features/record/activity_share_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/add_gear_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/providers/recorded_activity_provider.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/record_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/record_track.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/repositories/record_repository.dart';
 import 'package:kelompok_strava_uas_moprog/features/record/save_activity_page.dart';
@@ -327,5 +328,108 @@ void main() {
       ),
     );
     expect(find.text('Gmail'), findsOneWidget);
+  });
+
+  testWidgets(
+      'post-save Back on ActivityReviewPage returns to Record without paused RecordTrackPage',
+      (tester) async {
+    await tester.pumpWidget(_wrapWithStores(const Record()));
+    await tester.pump(const Duration(milliseconds: 200));
+
+    final recordContext = tester.element(find.byType(Record));
+    Navigator.of(recordContext).push(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: RecordTrackPage.routeName),
+        builder: (_) => RecordTrackPage(
+          initialSportName: 'Walk',
+          autoStart: true,
+          enableLiveLocation: false,
+          mapOverride: (_) => const ColoredBox(color: Colors.transparent),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.byType(RecordTrackPage), findsOneWidget);
+
+    await tester.tap(find.text('Pause'));
+    await tester.pump();
+    await tester.tap(find.text('Finish'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.byType(SaveActivityPage), findsOneWidget);
+
+    final saveButton = find.byKey(const Key('save_activity_submit_button'));
+    await tester.scrollUntilVisible(
+      saveButton,
+      250,
+      scrollable: _verticalScrollable(),
+    );
+    await tester.ensureVisible(saveButton);
+    await tester.pumpAndSettle();
+    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Good job!'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ActivityReviewPage), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.chevron_left));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(find.byType(ActivityReviewPage), findsNothing);
+    expect(find.byType(RecordTrackPage), findsNothing);
+    expect(find.text('Resume'), findsNothing);
+    expect(find.text('Finish'), findsNothing);
+    expect(find.text('More sports'), findsOneWidget);
+  });
+
+  testWidgets('discarding activity returns cleanly to Record without paused tracker',
+      (tester) async {
+    await tester.pumpWidget(_wrapWithStores(const Record()));
+    await tester.pump(const Duration(milliseconds: 200));
+
+    final recordContext = tester.element(find.byType(Record));
+    Navigator.of(recordContext).push(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: RecordTrackPage.routeName),
+        builder: (_) => RecordTrackPage(
+          initialSportName: 'Run',
+          autoStart: true,
+          enableLiveLocation: false,
+          mapOverride: (_) => const ColoredBox(color: Colors.transparent),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    await tester.tap(find.text('Pause'));
+    await tester.pump();
+    await tester.tap(find.text('Finish'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    await tester.scrollUntilVisible(
+      find.text('Discard Activity'),
+      250,
+      scrollable: _verticalScrollable(),
+    );
+    await tester.tap(find.text('Discard Activity'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(find.byType(SaveActivityPage), findsNothing);
+    expect(find.byType(RecordTrackPage), findsNothing);
+    expect(find.text('More sports'), findsOneWidget);
   });
 }
