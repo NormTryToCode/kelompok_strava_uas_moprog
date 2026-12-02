@@ -1,40 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/home/daily_challenge_page.dart';
 import 'package:kelompok_strava_uas_moprog/features/home/data/daily_challenge_target_data.dart';
+import 'package:kelompok_strava_uas_moprog/features/record/providers/recorded_activity_provider.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
-class DailyChallengeWidget extends StatefulWidget {
+class DailyChallengeWidget extends ConsumerWidget {
   const DailyChallengeWidget({super.key});
 
   @override
-  State<DailyChallengeWidget> createState() => _DailyChallengeWidgetState();
-}
-
-class _DailyChallengeWidgetState extends State<DailyChallengeWidget> {
-  double _targetKm = getTodayDistance();
-  double _currentKm = 0;
-
-  Future<void> _openChallengePage() async {
-    final updatedKm = await Navigator.of(context).push<double>(
-      MaterialPageRoute(
-        builder: (_) => DailyChallengePage(
-          initialDistanceKm: _currentKm,
-          targetDistanceKm: _targetKm,
-        ),
-      ),
-    );
-    if (updatedKm != null && mounted) {
-      setState(() {
-        _currentKm = updatedKm.clamp(0.0, _targetKm);
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final progress = (_currentKm / _targetKm).clamp(0.0, 1.0);
-    final isCompleted = _currentKm >= _targetKm;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final challenge = getTodayDailyChallenge();
+    final recorded = ref.watch(recordedActivitiesProvider);
+    final rawProgressKm = challenge.computeTodayProgressKm(recorded);
+    final currentKm = rawProgressKm.clamp(0.0, challenge.targetDistanceKm);
+    final progress = (currentKm / challenge.targetDistanceKm).clamp(0.0, 1.0);
+    final isCompleted = rawProgressKm >= challenge.targetDistanceKm;
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -71,8 +53,8 @@ class _DailyChallengeWidgetState extends State<DailyChallengeWidget> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  "Run ${_targetKm.toStringAsFixed(0)} km",
-                  style: TextStyle(
+                  challenge.title,
+                  style: const TextStyle(
                     color: Styles.textPrimary,
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
@@ -80,7 +62,7 @@ class _DailyChallengeWidgetState extends State<DailyChallengeWidget> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${_currentKm.toStringAsFixed(1)} / ${_targetKm.toStringAsFixed(1)} km',
+                  '${currentKm.toStringAsFixed(1)} / ${challenge.targetDistanceKm.toStringAsFixed(1)} km',
                   style: const TextStyle(
                     color: Styles.textSecondary,
                     fontSize: 14,
@@ -103,7 +85,13 @@ class _DailyChallengeWidgetState extends State<DailyChallengeWidget> {
           ),
           const SizedBox(width: 12),
           ElevatedButton(
-            onPressed: _openChallengePage,
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => DailyChallengePage(challenge: challenge),
+                ),
+              );
+            },
             style: ElevatedButton.styleFrom(
               backgroundColor: isCompleted ? Styles.success : Styles.primary,
               foregroundColor: Styles.textPrimary,
