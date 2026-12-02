@@ -137,14 +137,13 @@ class RecordWidget extends ConsumerWidget {
               series: RecordWorkoutCatalog.strengthIntroSeries,
               onSeriesTap: () => _showSeriesOverviewSheet(
                 context,
+                ref,
                 RecordWorkoutCatalog.strengthIntroSeries,
               ),
               onWorkoutTap: (workout) =>
-                  _showWorkoutPreviewSheet(context, workout),
-              onWorkoutPlay: (workout) => _showFeedback(
-                context,
-                'Starting ${workout.title} (${workout.duration})...',
-              ),
+                  _showWorkoutPreviewSheet(context, ref, workout),
+              onWorkoutPlay: (workout) =>
+                  _startGuidedStrengthWorkout(context, ref, workout),
             ),
           ],
         ),
@@ -189,27 +188,27 @@ class RecordWidget extends ConsumerWidget {
     );
   }
 
-  void _showFeedback(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: Styles.surfaceElevated,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Radii.chip),
-            side: const BorderSide(color: Styles.borderGlow),
-          ),
-          content: Text(
-            message,
-            style: const TextStyle(color: Styles.textPrimary),
-          ),
+  void _startGuidedStrengthWorkout(
+    BuildContext context,
+    WidgetRef ref,
+    WorkoutSessionModel workout,
+  ) {
+    ref.read(selectedRecordSportProvider.notifier).selectByName(workout.category);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: RecordTrackPage.routeName),
+        builder: (_) => RecordTrackPage(
+          initialSportName: workout.category,
+          initialTargetMuscles: workout.targetMuscles,
+          autoStart: true,
         ),
-      );
+      ),
+    );
   }
 
   void _showWorkoutPreviewSheet(
     BuildContext context,
+    WidgetRef ref,
     WorkoutSessionModel workout,
   ) {
     showModalBottomSheet<void>(
@@ -313,10 +312,7 @@ class RecordWidget extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(Radii.button),
                       onTap: () {
                         Navigator.of(sheetContext).pop();
-                        _showFeedback(
-                          context,
-                          'Starting ${workout.title} (${workout.duration})...',
-                        );
+                        _startGuidedStrengthWorkout(context, ref, workout);
                       },
                       child: const Center(
                         child: Row(
@@ -352,6 +348,7 @@ class RecordWidget extends ConsumerWidget {
 
   void _showSeriesOverviewSheet(
     BuildContext context,
+    WidgetRef ref,
     WorkoutSeriesModel series,
   ) {
     showModalBottomSheet<void>(
@@ -430,15 +427,12 @@ class RecordWidget extends ConsumerWidget {
                           ),
                           onPressed: () {
                             Navigator.of(sheetContext).pop();
-                            _showFeedback(
-                              context,
-                              'Starting ${workout.title} (${workout.duration})...',
-                            );
+                            _startGuidedStrengthWorkout(context, ref, workout);
                           },
                         ),
                         onTap: () {
                           Navigator.of(sheetContext).pop();
-                          _showWorkoutPreviewSheet(context, workout);
+                          _showWorkoutPreviewSheet(context, ref, workout);
                         },
                       ),
                     ),
