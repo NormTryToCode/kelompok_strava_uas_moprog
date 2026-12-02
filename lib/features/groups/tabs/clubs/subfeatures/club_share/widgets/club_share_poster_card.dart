@@ -1,10 +1,9 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
+import 'package:kelompok_strava_uas_moprog/core/theme/app_brand.dart';
 import 'package:kelompok_strava_uas_moprog/core/theme/styles.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/models/club_model.dart';
 import 'package:kelompok_strava_uas_moprog/features/groups/tabs/clubs/widgets/club_avatar.dart';
-import 'package:kelompok_strava_uas_moprog/core/theme/app_brand.dart';
+import 'package:kelompok_strava_uas_moprog/features/groups/widgets/club_image.dart';
 
 class ClubSharePosterCard extends StatelessWidget {
   final GlobalKey posterKey;
@@ -43,12 +42,7 @@ class ClubSharePosterCard extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                if (hasCover)
-                  Image.file(
-                    File(coverPath),
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                  ),
+                if (hasCover) ClubImage(path: coverPath),
                 DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
@@ -213,4 +207,3 @@ class ClubSharePosterCard extends StatelessWidget {
     );
   }
 }
-
