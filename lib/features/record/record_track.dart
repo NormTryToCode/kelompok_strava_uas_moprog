@@ -22,6 +22,8 @@ enum _TrackingPhase { idle, recording, paused }
 
 /// Live activity recording screen with map, GPS tracking, timer, and resizable controls.
 class RecordTrackPage extends ConsumerStatefulWidget {
+  static const String routeName = '/record/track';
+
   final String? initialSportName;
   final bool autoStart;
   final bool enableLiveLocation;
@@ -185,7 +187,26 @@ class _RecordTrackPageState extends ConsumerState<RecordTrackPage> {
       _resumeRecording();
     } else if (result == SaveActivityBackResult.discarded) {
       Navigator.of(context).pop();
+    } else {
+      setState(_resetTrackingState);
     }
+  }
+
+  void _resetTrackingState() {
+    _timer?.cancel();
+    _timer = null;
+    _phase = _TrackingPhase.idle;
+    _startedAt = null;
+    _movingSeconds = 0;
+    _elapsedSeconds = 0;
+    _distanceKm = 0;
+    _currentSpeedKmh = 0;
+    _elevationGainM = 0;
+    _smoothedAltitudeM = null;
+    _elevationAnchorM = null;
+    _lastRecordedPoint = null;
+    _lastRecordedAt = null;
+    _routePoints.clear();
   }
 
   Future<bool> _ensurePermission() async {

@@ -158,6 +158,7 @@ class RecordWidget extends ConsumerWidget {
     ref.read(selectedRecordSportProvider.notifier).selectByName(action);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
+        settings: const RouteSettings(name: RecordTrackPage.routeName),
         builder: (_) => RecordTrackPage(
           initialSportName: action,
           autoStart: autoStart,
