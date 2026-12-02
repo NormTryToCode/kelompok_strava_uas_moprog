@@ -26,13 +26,14 @@ enum HeartRateZone {
   };
 }
 
-/// Athlete-selected effort state driving realistic Strength BPM progression.
-enum StrengthEffortLevel {
-  resting('Rest'),
-  activeSet('Active Set'),
-  highIntensity('Max Effort');
+/// Provenance of the current heart-rate reading (never auto-simulated).
+enum HeartRateSource {
+  unmeasured('No HR Measured'),
+  cameraPpg('Camera PPG'),
+  tapPulse('Tap Pulse'),
+  manual('Manual Entry');
 
-  const StrengthEffortLevel(this.label);
+  const HeartRateSource(this.label);
   final String label;
 }
 
@@ -41,17 +42,20 @@ class HeartRateSample {
   final DateTime timestamp;
   final int bpm;
   final int elapsedSeconds;
+  final String source;
 
   const HeartRateSample({
     required this.timestamp,
     required this.bpm,
     required this.elapsedSeconds,
+    this.source = 'measured',
   });
 
   Map<String, dynamic> toJson() => {
     'timestamp': timestamp.toIso8601String(),
     'bpm': bpm,
     'elapsedSeconds': elapsedSeconds,
+    'source': source,
   };
 
   factory HeartRateSample.fromJson(Map<String, dynamic> json) {
@@ -61,6 +65,7 @@ class HeartRateSample {
           DateTime.now(),
       bpm: (json['bpm'] as num?)?.toInt() ?? 0,
       elapsedSeconds: (json['elapsedSeconds'] as num?)?.toInt() ?? 0,
+      source: json['source'] as String? ?? 'measured',
     );
   }
 }
@@ -78,11 +83,10 @@ class HeartRateZoneStat {
   });
 }
 
-/// Heart-rate zone classification, live BPM simulation, and calorie math.
+/// Heart-rate zone classification and calorie math from real measurements.
 class HeartRateEngine {
   const HeartRateEngine._();
 
-  static const int defaultRestingBpm = 68;
   static const int defaultMaxBpm = 190;
 
   static HeartRateZone zoneForBpm(int bpm, {int maxHr = defaultMaxBpm}) {
@@ -93,28 +97,6 @@ class HeartRateEngine {
     if (ratio < 0.80) return HeartRateZone.aerobic;
     if (ratio < 0.90) return HeartRateZone.anaerobic;
     return HeartRateZone.peak;
-  }
-
-  static int nextSimulatedBpm({
-    required int currentBpm,
-    required StrengthEffortLevel effort,
-    required int elapsedSeconds,
-    required int activeMuscleCount,
-    int maxHr = defaultMaxBpm,
-  }) {
-    final target = switch (effort) {
-      StrengthEffortLevel.resting => 74,
-      StrengthEffortLevel.activeSet => 126 + math.min(activeMuscleCount, 5) * 4,
-      StrengthEffortLevel.highIntensity =>
-        152 + math.min(activeMuscleCount, 4) * 4,
-    };
-
-    final delta = target - currentBpm;
-    final step = delta.abs() <= 2
-        ? delta
-        : (delta > 0 ? math.min(delta, 4) : math.max(delta, -3));
-    final oscillation = (math.sin(elapsedSeconds * 0.7) * 2).round();
-    return (currentBpm + step + oscillation).clamp(55, maxHr);
   }
 
   static int averageBpm(List<HeartRateSample> samples) {
@@ -168,5 +150,15 @@ class HeartRateEngine {
                 4.184)
             .clamp(2.0, 18.0);
     return math.max(1, (kcalPerMin * mins).round());
+  }
+
+  /// Duration-only calorie estimate when no heart-rate measurement was taken.
+  static int estimateStrengthCaloriesFallback({
+    required Duration duration,
+    double weightKg = 70.0,
+  }) {
+    if (duration.inSeconds <= 0) return 0;
+    final mins = duration.inSeconds / 60.0;
+    return math.max(1, (4.5 * (weightKg / 70.0) * mins).round());
   }
 }
